@@ -21,11 +21,21 @@ public class CelestialBody : MonoBehaviour
 
     void Awake()
     {
-        RB = GetComponent<Rigidbody>();
+        InitRigidbody();
         CelestialVelocity = CelestialInitialVelocity;
         RecalculateMass();
     }
 
+    private void InitRigidbody() //
+    {
+        RB = GetComponent<Rigidbody>(); //
+        RB.automaticCenterOfMass = true;
+        RB.automaticInertiaTensor = true;
+        RB.useGravity = false;
+        RB.isKinematic = true;
+        RB.interpolation = RigidbodyInterpolation.Interpolate;
+        RB.collisionDetectionMode = CollisionDetectionMode.Discrete;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

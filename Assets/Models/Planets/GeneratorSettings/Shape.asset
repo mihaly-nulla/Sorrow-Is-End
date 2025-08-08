@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 052a5016455c4de4bb42c7ea813c6565, type: 3}
+  m_Name: Shape
+  m_EditorClassIdentifier: 
+  randomize: 0
+  seed: 0
+  heightMapCompute: {fileID: 7200000, guid: cb850a6de4a1fb04da7d0642d0298ed1, type: 3}
+  perturbVertices: 1
+  perturbCompute: {fileID: 7200000, guid: abbbf36a69dc6fc4e825ef00bfcd84f7, type: 3}
+  perturbStrength: 1
+  oceanDepthMultiplier: 5
+  oceanFloorDepth: 4.64
+  oceanFloorSmoothing: 4
+  mountainBlend: -4.62
+  continentNoise:
+    numLayers: 12
+    lacunarity: 2
+    persistence: 0.5
+    scale: 1
+    elevation: 2
+    verticalShift: 0
+    offset: {x: 0, y: 0, z: 0}
+  maskNoise:
+    numLayers: 12
+    lacunarity: 2
+    persistence: 0.5
+    scale: 1
+    elevation: 1
+    verticalShift: 0
+    offset: {x: 0, y: 0, z: 0}
+  ridgeNoise:
+    numLayers: 12
+    lacunarity: 2
+    persistence: 0.5
+    scale: 1
+    power: 2
+    elevation: 1
+    gain: 1
+    verticalShift: 0
+    peakSmoothing: 0
+    offset: {x: 0, y: 0, z: 0}
+  testParams: {x: 0, y: 0, z: 0, w: 0}

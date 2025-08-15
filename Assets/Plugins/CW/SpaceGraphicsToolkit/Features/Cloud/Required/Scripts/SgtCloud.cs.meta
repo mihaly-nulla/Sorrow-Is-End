@@ -1,0 +1,26 @@
+fileFormatVersion: 2
+guid: c066d15bc639e8449a7a0222266b70f0
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - coverageTex: {instanceID: 0}
+  - sphereMesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727,
+      type: 3}
+  - albedoOldGradientTex: {instanceID: 0}
+  - albedoNewGradientTex: {instanceID: 0}
+  - albedoBundle: {instanceID: 0}
+  - albedoGradientTex: {instanceID: 0}
+  - model: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 323821
+  packageName: Gas Giant Forge
+  packageVersion: 1.2.9
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Cloud/Required/Scripts/SgtCloud.cs
+  uploadId: 775941

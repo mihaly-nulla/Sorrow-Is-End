@@ -18,7 +18,7 @@ MonoBehaviour:
   hasAtmosphere: 0
   atmosphereSettings: {fileID: 0}
   hasOcean: 1
-  oceanLevel: 0.84
+  oceanLevel: 0.969
   oceanSettings: {fileID: 11400000, guid: 74ea6b1c75c51e24b8dc82a1da0fba7c, type: 2}
   shadingDataCompute: {fileID: 7200000, guid: 4d64c407378575645a4f59767647f2d0, type: 3}
   customizedCols:
@@ -31,14 +31,14 @@ MonoBehaviour:
     steepLow: {r: 0.5294118, g: 0.49019608, b: 0.1882353, a: 0}
     steepHigh: {r: 0.14901961, g: 0.06666667, b: 0, a: 0}
   randomizedCols:
-    shoreColLow: {r: 0.94271874, g: 0.881034, b: 0.75082505, a: 1}
-    shoreColHigh: {r: 0.69975424, g: 0.7378828, b: 0.67619216, a: 1}
-    flatColLowA: {r: 0.5617606, g: 0.7793874, b: 0.3156046, a: 1}
-    flatColHighA: {r: 0.5787876, g: 0.47298947, b: 0.149381, a: 1}
-    flatColLowB: {r: 0.66397876, g: 0.3274984, b: 0.74091357, a: 1}
-    flatColHighB: {r: 0.39185303, g: 0.27769288, b: 0.5230375, a: 1}
-    steepLow: {r: 0.4805531, g: 0.36515498, b: 0.53356653, a: 1}
-    steepHigh: {r: 0.11681097, g: 0.12942117, b: 0.21802583, a: 1}
+    shoreColLow: {r: 0.94010615, g: 0.72013, b: 0.77795553, a: 1}
+    shoreColHigh: {r: 0.6809685, g: 0.47986215, b: 0.47536594, a: 1}
+    flatColLowA: {r: 0.48879686, g: 0.7357035, b: 0.3646073, a: 1}
+    flatColHighA: {r: 0.5192971, g: 0.45025828, b: 0.33524382, a: 1}
+    flatColLowB: {r: 0.30539107, g: 0.70311034, b: 0.5611071, a: 1}
+    flatColHighB: {r: 0.14199242, g: 0.48237717, b: 0.33300495, a: 1}
+    steepLow: {r: 0.46529108, g: 0.4120863, b: 0.16218708, a: 1}
+    steepHigh: {r: 0.16738692, g: 0.056942858, b: 0.096563585, a: 1}
   detailWarpNoise:
     numLayers: 4
     lacunarity: 2

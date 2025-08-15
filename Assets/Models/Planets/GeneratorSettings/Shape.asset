@@ -19,9 +19,9 @@ MonoBehaviour:
   perturbCompute: {fileID: 7200000, guid: abbbf36a69dc6fc4e825ef00bfcd84f7, type: 3}
   perturbStrength: 1
   oceanDepthMultiplier: 5
-  oceanFloorDepth: 4.64
-  oceanFloorSmoothing: 4
-  mountainBlend: -4.62
+  oceanFloorDepth: 1.36
+  oceanFloorSmoothing: 0.5
+  mountainBlend: 1.16
   continentNoise:
     numLayers: 12
     lacunarity: 2

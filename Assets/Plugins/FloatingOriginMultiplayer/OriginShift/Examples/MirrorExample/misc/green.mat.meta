@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 7bb17df277451c348ac339ac9233520f
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 204179
+  packageName: Origin Shift - Multiplayer Infinite World Solution
+  packageVersion: 1.3.7
+  assetPath: Assets/Plugins/FloatingOriginMultiplayer/OriginShift/Examples/MirrorExample/misc/green.mat
+  uploadId: 541984

@@ -23,6 +23,7 @@ public class SpaceShip : MonoBehaviour //
     private Quaternion smoothedRot; //
     private Vector3 thrusterInput; //
     private int numCollisionTouches; // (Mantido para suavidade de rotação ao "tocar" algo)
+    private bool lockRotation = false;
 
     void Awake()
     {
@@ -45,7 +46,6 @@ public class SpaceShip : MonoBehaviour //
 
     void Update()
     {
-        // A lógica de movimento agora é chamada incondicionalmente para controle direto
         HandleMovement(); //
 
         // Removida animação da escotilha
@@ -68,7 +68,7 @@ public class SpaceShip : MonoBehaviour //
 
         // Calculate rotation
         // A rotação é travada se a nave estiver em contato com algo
-        if (numCollisionTouches == 0) //
+        /*if (numCollisionTouches == 0) //
         {
             var yaw = Quaternion.AngleAxis(yawInput, transform.up); //
             var pitch = Quaternion.AngleAxis(-pitchInput, transform.right); //
@@ -83,6 +83,21 @@ public class SpaceShip : MonoBehaviour //
             // Se estiver em contato, a rotação é travada para a rotação atual da nave
             targetRot = transform.rotation; //
             smoothedRot = transform.rotation; //
+        }*/
+
+        if (!lockRotation)
+        {
+            var yaw = Quaternion.AngleAxis(yawInput, transform.up); //
+            var pitch = Quaternion.AngleAxis(-pitchInput, transform.right); //
+            var roll = Quaternion.AngleAxis(-rollInput, transform.forward); //
+
+            targetRot = yaw * pitch * roll * targetRot; //
+
+            smoothedRot = Quaternion.Slerp(transform.rotation, targetRot, Time.deltaTime * rotSmoothSpeed);
+        } else
+        {
+            targetRot = transform.rotation;
+            smoothedRot = transform.rotation;
         }
     }
 
@@ -99,7 +114,7 @@ public class SpaceShip : MonoBehaviour //
         rb.AddForce(thrustDir * thrustStrength, ForceMode.Acceleration);
 
         // Rotação
-        if (numCollisionTouches == 0) //
+        if (!lockRotation) //
         {
             rb.MoveRotation(smoothedRot); //
         }
@@ -133,9 +148,9 @@ public class SpaceShip : MonoBehaviour //
     // Métodos de colisão para controlar o 'numCollisionTouches'
     void OnCollisionEnter(Collision other) //
     {
-        if (groundedMask == (groundedMask | (1 << other.gameObject.layer)))
+        if (groundedMask == (groundedMask | 1 << other.gameObject.layer))
         {
-            numCollisionTouches++;
+            this.lockRotation = true;
         }
     }
 
@@ -143,7 +158,7 @@ public class SpaceShip : MonoBehaviour //
     {
         if (groundedMask == (groundedMask | (1 << other.gameObject.layer)))
         {
-            numCollisionTouches--;
+            this.lockRotation = false;
         }
     }
 

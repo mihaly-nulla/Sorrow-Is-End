@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 15e50117e292601478e979b8e7499d0d
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 204179
+  packageName: Origin Shift - Multiplayer Infinite World Solution
+  packageVersion: 1.3.7
+  assetPath: Assets/Plugins/FloatingOriginMultiplayer/OriginShift/Examples/MirrorExample/TestController.cs
+  uploadId: 541984

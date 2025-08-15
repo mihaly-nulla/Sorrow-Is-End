@@ -109,7 +109,7 @@ public class CelestialBody : MonoBehaviour
         RecalculateMass();
         CelestialMass = CelestialGravity * CelestialRadius * CelestialRadius / Universe.gravitationalConstant;
         MeshHolder = transform.GetChild(0);
-        MeshHolder.localScale = Vector3.one * CelestialRadius;
+        MeshHolder.localScale = Vector3.one * CelestialRadius * 2.0f;
         gameObject.name = CelestialBodyName;
     }
 

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 8cb99414aa049f94cbf0890a12fb351c
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 7400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 204179
+  packageName: Origin Shift - Multiplayer Infinite World Solution
+  packageVersion: 1.3.7
+  assetPath: Assets/Plugins/FloatingOriginMultiplayer/OriginShift/Examples/MirrorExample/hoistenize/claymanarmature_idle.anim
+  uploadId: 541984

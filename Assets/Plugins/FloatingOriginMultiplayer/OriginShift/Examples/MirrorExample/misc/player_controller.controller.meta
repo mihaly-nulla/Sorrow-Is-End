@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 0ff6cb9615aabef41bf70185ac6e0916
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 9100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 204179
+  packageName: Origin Shift - Multiplayer Infinite World Solution
+  packageVersion: 1.3.7
+  assetPath: Assets/Plugins/FloatingOriginMultiplayer/OriginShift/Examples/MirrorExample/misc/player_controller.controller
+  uploadId: 541984

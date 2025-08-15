@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e5762c3e0c88ec048a5b05f8310e1438
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 7400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 204179
+  packageName: Origin Shift - Multiplayer Infinite World Solution
+  packageVersion: 1.3.7
+  assetPath: Assets/Plugins/FloatingOriginMultiplayer/OriginShift/Examples/MirrorExample/hoistenize/claymanarmature_sprint.anim
+  uploadId: 541984

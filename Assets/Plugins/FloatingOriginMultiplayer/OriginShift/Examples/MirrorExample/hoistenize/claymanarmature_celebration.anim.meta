@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 359c234f32953aa46b8dd5077bfc40ef
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 7400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 204179
+  packageName: Origin Shift - Multiplayer Infinite World Solution
+  packageVersion: 1.3.7
+  assetPath: Assets/Plugins/FloatingOriginMultiplayer/OriginShift/Examples/MirrorExample/hoistenize/claymanarmature_celebration.anim
+  uploadId: 541984

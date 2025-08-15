@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 3284c51210f53fe4b8e14518ca45373a
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 204179
+  packageName: Origin Shift - Multiplayer Infinite World Solution
+  packageVersion: 1.3.7
+  assetPath: Assets/Plugins/FloatingOriginMultiplayer/OriginShift/Examples/Demo/demo-os.unity
+  uploadId: 541984

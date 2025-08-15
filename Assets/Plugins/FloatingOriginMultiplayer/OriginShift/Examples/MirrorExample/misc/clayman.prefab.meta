@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: f5b3039e8e1b6ea4ba0b0cd37946591f
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 204179
+  packageName: Origin Shift - Multiplayer Infinite World Solution
+  packageVersion: 1.3.7
+  assetPath: Assets/Plugins/FloatingOriginMultiplayer/OriginShift/Examples/MirrorExample/misc/clayman.prefab
+  uploadId: 541984

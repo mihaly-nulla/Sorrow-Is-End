@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: bab5d0f0209c31844a7e64a4671c64b1
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 323821
+  packageName: Gas Giant Forge
+  packageVersion: 1.2.9
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Sky/Examples/02 Simple
+    Lighting.unity
+  uploadId: 775941

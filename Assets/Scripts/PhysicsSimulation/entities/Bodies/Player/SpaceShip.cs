@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Unity.VisualScripting;
+using UnityEngine;
 using UnityEngine.InputSystem;
 // Não precisamos de System.Collections, System.Collections.Generic, NUnit.Framework, System.Linq para esta versão simplificada de Ship
 
@@ -25,6 +26,9 @@ public class SpaceShip : MonoBehaviour //
     private int numCollisionTouches; // (Mantido para suavidade de rotação ao "tocar" algo)
     private bool lockRotation = false;
 
+    private CelestialBody orbitingBody; //
+    private bool isOrbitLocked = false;
+
     void Awake()
     {
         InitRigidbody(); //
@@ -33,23 +37,54 @@ public class SpaceShip : MonoBehaviour //
         shipInput = new PlayerControls();
     }
 
-    void OnEnable()
+    private void DisableShipInput()
+    {
+        shipInput?.Ship.Disable();
+        OrbitEvents.OnPlayerEnteredOrbitFirstTime -= HandlePlayerEnterOrbit;
+    }
+
+    private void EnableShipInput()
     {
         shipInput?.Ship.Enable();
+        OrbitEvents.OnPlayerEnteredOrbitFirstTime += HandlePlayerEnterOrbit;
+    }
+
+    void OnEnable()
+    {
+        EnableShipInput();
+        shipInput.Debug.Enable();
     }
 
     void OnDisable()
     {
-        // Desabilita o Action Map para parar de receber inputs
-        shipInput?.Ship.Disable();
+        DisableShipInput();
+    }
+
+    private void HandlePlayerEnterOrbit(CelestialBody body) //
+    {
+        Debug.Log("LIDANDO COM ORBITA");
+        isOrbitLocked = true;
+        orbitingBody = body;
+        DisableShipInput();
     }
 
     void Update()
     {
-        HandleMovement(); //
+        if (!isOrbitLocked)
+        {
+            HandleMovement();
+        }
 
-        // Removida animação da escotilha
-        // Removida lógica de HandleCheats
+        else
+        {
+            if (shipInput.Debug.FreeOrbit.WasPressedThisFrame())
+            {
+                Debug.Log($"Tecla para destravar pressionada. Retomando o controle da nave.");
+                isOrbitLocked = false;
+                orbitingBody = null;
+                EnableShipInput();
+            }
+        }
     }
 
     void HandleMovement()
@@ -103,20 +138,32 @@ public class SpaceShip : MonoBehaviour //
 
     void FixedUpdate()
     {
-        // Gravidade
-        //
-        Vector3 gravity = NBodySimulation.CalculateAcceleration(rb.position); //
-        rb.AddForce(gravity, ForceMode.Acceleration); //
-
-        // Propulsores
-        //
-        Vector3 thrustDir = transform.TransformVector(thrusterInput);
-        rb.AddForce(thrustDir * thrustStrength, ForceMode.Acceleration);
-
-        // Rotação
-        if (!lockRotation) //
+        if (!isOrbitLocked) 
         {
-            rb.MoveRotation(smoothedRot); //
+            // Gravidade
+            //
+            Vector3 gravity = NBodySimulation.CalculateAcceleration(rb.position); //
+            rb.AddForce(gravity, ForceMode.Acceleration); //
+
+            // Propulsores
+            //
+            Vector3 thrustDir = transform.TransformVector(thrusterInput);
+            rb.AddForce(thrustDir * thrustStrength, ForceMode.Acceleration);
+
+            // Rotação
+            if (!lockRotation) //
+            {
+                rb.MoveRotation(smoothedRot); //
+            }
+        } else
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+
+            if (orbitingBody != null)
+            {
+                rb.linearVelocity = orbitingBody.CelestialVelocity;
+            }
         }
     }
 

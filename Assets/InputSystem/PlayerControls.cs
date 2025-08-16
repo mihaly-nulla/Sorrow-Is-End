@@ -315,6 +315,15 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""FreeOrbit"",
+                    ""type"": ""Button"",
+                    ""id"": ""0bfece7d-34da-40ef-b769-e9bbdc05738f"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -326,6 +335,17 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""ToggleEffect"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""384bd910-ca23-4d86-8b9d-2651694ae7ca"",
+                    ""path"": ""<Keyboard>/l"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""FreeOrbit"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -345,6 +365,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         // Debug
         m_Debug = asset.FindActionMap("Debug", throwIfNotFound: true);
         m_Debug_ToggleEffect = m_Debug.FindAction("ToggleEffect", throwIfNotFound: true);
+        m_Debug_FreeOrbit = m_Debug.FindAction("FreeOrbit", throwIfNotFound: true);
     }
 
     ~@PlayerControls()
@@ -578,6 +599,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     private readonly InputActionMap m_Debug;
     private List<IDebugActions> m_DebugActionsCallbackInterfaces = new List<IDebugActions>();
     private readonly InputAction m_Debug_ToggleEffect;
+    private readonly InputAction m_Debug_FreeOrbit;
     /// <summary>
     /// Provides access to input actions defined in input action map "Debug".
     /// </summary>
@@ -593,6 +615,10 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Debug/ToggleEffect".
         /// </summary>
         public InputAction @ToggleEffect => m_Wrapper.m_Debug_ToggleEffect;
+        /// <summary>
+        /// Provides access to the underlying input action "Debug/FreeOrbit".
+        /// </summary>
+        public InputAction @FreeOrbit => m_Wrapper.m_Debug_FreeOrbit;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -622,6 +648,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @ToggleEffect.started += instance.OnToggleEffect;
             @ToggleEffect.performed += instance.OnToggleEffect;
             @ToggleEffect.canceled += instance.OnToggleEffect;
+            @FreeOrbit.started += instance.OnFreeOrbit;
+            @FreeOrbit.performed += instance.OnFreeOrbit;
+            @FreeOrbit.canceled += instance.OnFreeOrbit;
         }
 
         /// <summary>
@@ -636,6 +665,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @ToggleEffect.started -= instance.OnToggleEffect;
             @ToggleEffect.performed -= instance.OnToggleEffect;
             @ToggleEffect.canceled -= instance.OnToggleEffect;
+            @FreeOrbit.started -= instance.OnFreeOrbit;
+            @FreeOrbit.performed -= instance.OnFreeOrbit;
+            @FreeOrbit.canceled -= instance.OnFreeOrbit;
         }
 
         /// <summary>
@@ -733,5 +765,12 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnToggleEffect(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "FreeOrbit" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnFreeOrbit(InputAction.CallbackContext context);
     }
 }

@@ -6,53 +6,70 @@ using UnityEngine.Rendering.Universal;
 using UnityEngine.Rendering;
 public class RendererFeatureController : MonoBehaviour
 {
-    [Header("Configuração")]
-    [Tooltip("Arraste seu asset de Input Actions aqui.")]
-    public InputActionAsset inputActions;
+
+    public static RendererFeatureController Instance { get; private set; }
+    public int CountUntil = 0;
+    private int GameStateRenderValue = 0;
+    private bool isPermanentlyDeactivated = false;
 
     [Tooltip("O nome da classe da sua Full Screen Pass Renderer Feature.")]
     public string featureName;
 
-    private InputAction toggleAction;
     private ScriptableRendererFeature featureToToggle;
-    private bool isFeatureActive = true;
 
     void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
         FindRendererFeature();
-
-        // Configura a Ação de Input
-        if (inputActions != null)
-        {
-            toggleAction = inputActions.FindActionMap("Debug").FindAction("ToggleEffect");
-        }
     }
 
-    private void OnEnable()
+    public void IncrementGameStateValue()
     {
-        if (toggleAction != null)
+        // Se já foi desativado permanentemente, não faz mais nada.
+        if (isPermanentlyDeactivated)
         {
-            toggleAction.performed += OnTogglePerformed;
-            toggleAction.Enable();
+            return;
+        }
+
+        GameStateRenderValue++;
+
+        if (GameStateRenderValue >= CountUntil)
+        {
+            Debug.Log("Condição atingida! Desativando a Render Feature permanentemente.");
+            DeactivateFeature();
+            isPermanentlyDeactivated = true; 
         }
     }
 
-    private void OnDisable()
+    public void ActivateFeature()
     {
-        if (toggleAction != null)
+        if (!isPermanentlyDeactivated)
         {
-            toggleAction.performed -= OnTogglePerformed;
-            toggleAction.Disable();
+            SetFeatureActive(true);
         }
     }
 
-    private void OnTogglePerformed(InputAction.CallbackContext context)
+    public void DeactivateFeature()
+    {
+        SetFeatureActive(false);
+    }
+
+    private void SetFeatureActive(bool active)
     {
         if (featureToToggle != null)
         {
-            isFeatureActive = !isFeatureActive;
-            featureToToggle.SetActive(isFeatureActive);
-            Debug.Log($"Renderer Feature '{featureName}' foi setado para: {isFeatureActive}");
+            if (featureToToggle.isActive != active)
+            {
+                featureToToggle.SetActive(active);
+            }
         }
         else
         {
@@ -98,7 +115,6 @@ public class RendererFeatureController : MonoBehaviour
             if (feature.GetType().Name == featureName)
             {
                 featureToToggle = feature;
-                isFeatureActive = feature.isActive;
                 Debug.Log($"Renderer Feature '{featureName}' encontrada e pronta para ser controlada.");
                 break;
             }

@@ -8,12 +8,15 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/Simulations/OrbitSimulation.unity
     guid: d87461d3f57f64c48ad042b71efa80eb
-  - enabled: 1
+  - enabled: 0
     path: Assets/Plugins/CW/Gas Giant Forge/Scenes/Borealos.unity
     guid: eb052a4e1d1595547b22985cb0aad555
   - enabled: 0
     path: Assets/Plugins/CW/Gas Giant Forge/Scenes/Aetherion.unity
     guid: 1a1de97d6c752574da5cbc0d71e9e58b
+  - enabled: 1
+    path: Assets/Scenes/Bodies/SampleTestBlackhole.unity
+    guid: d35a524748d3f7c4eaf19e050ce8c359
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 130a07a4f5f96744f96141d465c993b4, type: 3}
   m_UseUCBPForAssetBundles: 0

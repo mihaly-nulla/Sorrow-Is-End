@@ -36,10 +36,10 @@ public class CelestialData : MonoBehaviour
 
         var detection_area = GetComponent<SphereCollider>();
 
-        if (detection_area != null)
+        /*if (detection_area != null)
         {
             detection_area.radius = celestial_body.CelestialRadius + (celestial_body.CelestialRadius/2f);
-        }
+        }*/
     }
     void Start()
     {

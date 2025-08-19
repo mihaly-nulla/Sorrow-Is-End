@@ -71,9 +71,19 @@ namespace PlayerTools
 
         private void EnableSpaceNavigator()
         {
-            spaceShip.GetInputSystem.SpaceNavigator.Enable();
+            if(spaceShip.GetInputSystem != null)
+            {
+                if (!spaceShip.GetInputSystem.SpaceNavigator.enabled)
+                    spaceShip.GetInputSystem.SpaceNavigator.Enable();
+                Cursor.visible = false;
+                Cursor.lockState = CursorLockMode.Locked;
+            }
         }
 
+        private void Start()
+        {
+            EnableSpaceNavigator();
+        }
 
         void OnEnable()
         {
@@ -83,6 +93,8 @@ namespace PlayerTools
         private void OnDisable()
         {
             DisableSpaceNavigator();
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
         }
 
         private void ProcessUserInput()
@@ -256,7 +268,7 @@ namespace PlayerTools
 
             lockInformation.SetText($"Objeto: {celestialBodyName}\nDistância: {distanceToCelestialBody}\nVelocidade: {velocityToCelestialBody}");
             //lockInformation.text = $"Objeto: {celestialBodyName}\nDistância: {distanceToCelestialBody}\nVelocidade: {velocityToCelestialBody}";
-            Debug.Log($"Objeto: {celestialBodyName}\\nDistância: {distanceToCelestialBody}\\nVelocidade: {velocityToCelestialBody}");
+            //Debug.Log($"Objeto: {celestialBodyName}\\nDistância: {distanceToCelestialBody}\\nVelocidade: {velocityToCelestialBody}");
         }
 
         private void UpdateVelocityArrows()

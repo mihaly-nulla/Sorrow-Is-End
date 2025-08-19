@@ -574,92 +574,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 89614447}
   m_CullTransparentMesh: 1
---- !u!1 &98430940
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 98430941}
-  - component: {fileID: 98430943}
-  - component: {fileID: 98430942}
-  m_Layer: 0
-  m_Name: CockpitEquipments_Screen-1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &98430941
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 98430940}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.5224985, y: -0, z: -0, w: 0.8526402}
-  m_LocalPosition: {x: 0.2099, y: -0.000050783157, z: -0.0001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1653616853}
-  m_LocalEulerAnglesHint: {x: 63, y: 0, z: 0}
---- !u!23 &98430942
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 98430940}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 71fd284ccd852d643bb502f4663a0428, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 0
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &98430943
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 98430940}
-  m_Mesh: {fileID: 4300022, guid: 660686678d5f55947881d7fe1a8292c1, type: 3}
 --- !u!1 &121988272
 GameObject:
   m_ObjectHideFlags: 0
@@ -1132,16 +1046,24 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: Temperature
+      value: NaN
+      objectReference: {fileID: 0}
+    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: EnvironmentID
-      value: lete
+      value: lethe
       objectReference: {fileID: 0}
     - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: EnvironmentName
-      value: Lete
+      value: Lethe
       objectReference: {fileID: 0}
     - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: EnvironmentType
       value: Buraco Negro
+      objectReference: {fileID: 0}
+    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: Locations.Array.size
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: EnvironmentDescription
@@ -2758,6 +2680,37 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!1 &875798206
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 875798207}
+  m_Layer: 0
+  m_Name: Atlas
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &875798207
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 875798206}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1571523572}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &952241091
 GameObject:
   m_ObjectHideFlags: 0
@@ -2991,26 +2944,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 2716307391104716911, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
-      propertyPath: m_text
-      value: 'Buscando coordenadas
-
-        >...
-
-        >...'
-      objectReference: {fileID: 0}
-    - target: {fileID: 4305070865244563846, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 60
-      objectReference: {fileID: 0}
-    - target: {fileID: 4305070865244563846, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -25
-      objectReference: {fileID: 0}
-    - target: {fileID: 5210652614211170660, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
-      propertyPath: m_text
-      value: "( \u2022\u1DC4\u1D17\u2022\u0301)"
-      objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalPosition.x
       value: 4921
@@ -3051,16 +2984,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6597261568890050673, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: m_text
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7385102714550972791, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_Name
       value: ShipTest
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 4104485250749343302, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
-      insertIndex: 1
-      addedObject: {fileID: 98430941}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
 --- !u!1 &1054365317
@@ -3136,67 +3070,6 @@ Transform:
   - {fileID: 548479884}
   m_Father: {fileID: 1256772621}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1123972009
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1123972010}
-  - component: {fileID: 1123972011}
-  m_Layer: 0
-  m_Name: TestSplit
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1123972010
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1123972009}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1571523572}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1123972011
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1123972009}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4c71cb328ca63d42971a851b441dcbb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  largeText: "Finalmente chegamos! Eu acho que antes de voc\xEA conseguir voltar
-    a ver um pouquinho de luz, n\xF3s passamos batido. Eu queria muito te mostrar
-    Lethe, pois acho que ele possui uma beleza, ainda que diferente.\n\n|\n\nO nome
-    dele, Lethe, \xE9 uma refer\xEAncia ao rio do esquecimento da mitologia grega,
-    simbolizando o apagamento da mem\xF3ria e da identidade. A escurid\xE3o dele
-    \xE9 como uma met\xE1fora para a depress\xE3o, uma for\xE7a que distorce a realidade
-    e da qual parece dif\xEDcil escapar.\n\n|\n\nEle \xE9 um buraco negro que surgiu
-    no centro do sistema, tomando o lugar da estrela. Por mais que ele devore os
-    restos estelares, de forma an\xF4mala, as \xF3rbitas dos planetas ao redor permaneceram
-    completamente inalteradas, coexistindo com ele em perfeita harmonia.\n\n|\n\nA
-    sua \xFAnica fonte de luz \xE9 o seu disco de acre\xE7\xE3o, que, paradoxalmente,
-    ilumina todo o sistema. Sua presen\xE7a, mesmo sendo destrutiva, nos lembra que
-    a beleza ainda pode existir. A jornada para super\xE1-lo \xE9 uma luta para se
-    lembrar de que as coisas boas da vida valem o esfor\xE7o. Queria que voc\xEA
-    visse isso para que nunca se esque\xE7a que, mesmo quando sentir que \xE9 imposs\xEDvel
-    sair dessa escurid\xE3o, sempre existir\xE1 uma luz, e coisas pelas quais vale
-    a pena lutar."
 --- !u!1001 &1191645071
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3315,7 +3188,7 @@ Transform:
   m_GameObject: {fileID: 1198635746}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -27669.055, y: 0, z: -13699.027}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3331,6 +3204,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1256772621}
   - component: {fileID: 1256772620}
+  - component: {fileID: 1256772622}
   m_Layer: 0
   m_Name: NBodySimulation
   m_TagString: Untagged
@@ -3369,6 +3243,23 @@ Transform:
   - {fileID: 1121755676}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1256772622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1256772619}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8adbbb3586b1deb42b5c577d036d926e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterSaveDirectory: database/characters
+  raceSaveDirectory: database/universe/races
+  environmentSaveDirectory: database/universe/environments
+  systemName: Lethe
+  systemID: lethe
 --- !u!1 &1294968139
 GameObject:
   m_ObjectHideFlags: 0
@@ -4233,13 +4124,13 @@ Transform:
   m_GameObject: {fileID: 1571523571}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 27669.055, y: 0, z: 13699.027}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1198635748}
   - {fileID: 1785848499}
-  - {fileID: 1123972010}
+  - {fileID: 875798207}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1616981736
@@ -4288,11 +4179,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2128e923e2a66f5428f199fd3a12a019, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!4 &1653616853 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4104485250749343302, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
-  m_PrefabInstance: {fileID: 1027570648}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1750574343
 GameObject:
   m_ObjectHideFlags: 0

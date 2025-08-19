@@ -27,21 +27,13 @@ public class OrbitTrigger : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            if(EnvironmentIntel.EnvironmentName == "?")
-            {
-                if(FirstTime)
-                {
-                    FirstTime = false;
-                    RendererFeatureController.Instance.IncrementGameStateValue();
-                    OrbitEvents.OnPlayerEnteredOrbitFirstTime?.Invoke(celestialBody);
-                    Debug.Log("DEVE TER O CODIGO DE FLUXO DE DIALOGO");
-                }
 
-
-                Debug.Log("Influência gravitacional de objeto desconhecido detectada.");
-            } else
+            if(FirstTime)
             {
-                Debug.Log($"Influência gravitacional de {EnvironmentIntel.EnvironmentName} detectada!");
+                FirstTime = false;
+                RendererFeatureController.Instance.IncrementGameStateValue();
+                OrbitEvents.OnPlayerEnteredOrbitFirstTime?.Invoke(celestialBody);
+                Debug.Log("DEVE TER O CODIGO DE FLUXO DE DIALOGO");
             }
 
             RendererFeatureController.Instance.DeactivateFeature();

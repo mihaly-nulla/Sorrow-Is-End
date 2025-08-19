@@ -264,6 +264,34 @@
                     "isPartOfComposite": false
                 }
             ]
+        },
+        {
+            "name": "SpaceNavigator",
+            "id": "60bc3fb2-5ce3-485b-913c-b4f4ca6fe7d7",
+            "actions": [
+                {
+                    "name": "LeftClick",
+                    "type": "Button",
+                    "id": "fac24092-d14d-4b1d-aaf9-0d8ec7832084",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "e3bdfa99-6ab9-4c99-9381-07be2b7299e8",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "LeftClick",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
         }
     ],
     "controlSchemes": []

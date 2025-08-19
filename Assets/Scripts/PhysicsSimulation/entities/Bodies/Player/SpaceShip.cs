@@ -6,8 +6,10 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody))]
 public class SpaceShip : MonoBehaviour //
 {
+
     private PlayerControls shipInput;
     public LayerMask groundedMask;
+    private bool shipIsPiloted = true;
 
     [Header("Handling")]
     public float mouseSensitivity = 0.1f; // Sensibilidade do mouse para controle de rotação
@@ -28,6 +30,7 @@ public class SpaceShip : MonoBehaviour //
 
     private CelestialBody orbitingBody; //
     private bool isOrbitLocked = false;
+    public float lockOrbitSmoothTime = 0.5f;
 
     void Awake()
     {
@@ -150,6 +153,11 @@ public class SpaceShip : MonoBehaviour //
             Vector3 thrustDir = transform.TransformVector(thrusterInput);
             rb.AddForce(thrustDir * thrustStrength, ForceMode.Acceleration);
 
+            /*if (rb.linearVelocity.magnitude > maxSpeed)
+            {
+                rb.linearVelocity = rb.linearVelocity.normalized * maxSpeed;
+            }*/
+
             // Rotação
             if (!lockRotation) //
             {
@@ -157,12 +165,14 @@ public class SpaceShip : MonoBehaviour //
             }
         } else
         {
-            rb.linearVelocity = Vector3.zero;
+
+            //rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
 
             if (orbitingBody != null)
             {
-                rb.linearVelocity = orbitingBody.CelestialVelocity;
+                //rb.linearVelocity = orbitingBody.CelestialVelocity;
+                rb.linearVelocity = Vector3.Lerp(rb.linearVelocity, orbitingBody.CelestialVelocity, Time.fixedDeltaTime / lockOrbitSmoothTime);
             }
         }
     }
@@ -223,6 +233,22 @@ public class SpaceShip : MonoBehaviour //
             // Opcional: Adicionar lazy initialization aqui se 'rb' puder ser nulo depois de Awake.
             // No entanto, como InitRigidbody é chamado em Awake, geralmente já está inicializado.
             return rb;
+        }
+    }
+
+    public bool ShowHUD
+    {
+        get
+        {
+            return shipIsPiloted;
+        }
+    }
+
+    public PlayerControls GetInputSystem
+    {
+        get
+        {
+            return shipInput;
         }
     }
 }

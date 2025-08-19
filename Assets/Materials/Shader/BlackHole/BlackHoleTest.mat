@@ -25,20 +25,20 @@ Material:
     m_TexEnvs:
     - _DiscTex:
         m_Texture: {fileID: 2800000, guid: fa01891973b40624d98dc58f2e293a06, type: 3}
-        m_Scale: {x: 3, y: 1}
+        m_Scale: {x: 4, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _DiscInnerRadius: 0.3
+    - _DiscInnerRadius: 0.19
     - _DiscOuterRadius: 1
     - _DiscSpeed: 2
     - _DiscWidth: 0.01
     - _DopplerBeamingFactor: 66
-    - _GConst: 32.6
-    - _HueRadius: 0.75
+    - _GConst: 78
+    - _HueRadius: 0.249
     - _HueShiftFactor: -0.03
-    - _SSRadius: 0.143
-    - _StepSize: 4
+    - _SSRadius: 0.09
+    - _StepSize: 7
     - _Steps: 256
     m_Colors:
     - _DiscColor: {r: 12.528303, g: 5.968507, b: 2.541118, a: 1}

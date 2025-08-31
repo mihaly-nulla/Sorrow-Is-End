@@ -4,10 +4,67 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.Rendering;
-public class RendererFeatureController : MonoBehaviour
+public class PostProcessingController : MonoBehaviour
 {
+    public Volume postProcessingVolume;
+    private const float TargetedVignetteIntensity = 0.238f;
+    private const float TargetedSaturation = 30f;
+    public static PostProcessingController Instance { get; private set; }
 
-    public static RendererFeatureController Instance { get; private set; }
+    private ColorAdjustments colorAdjustments;
+    private Vignette vignette;
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
+        if (!postProcessingVolume.profile.TryGet(out colorAdjustments))
+        {
+            Debug.LogError("ColorAdjustments não foi encontrada no perfil do volume!");
+        }
+
+        if (!postProcessingVolume.profile.TryGet(out vignette))
+        {
+            Debug.LogError("Vignette não foi encontrada no perfil do volume!");
+        }
+    }
+
+    public void AugmentSaturationIntensity()
+    {
+        if (this.colorAdjustments.saturation.value + 17f <= TargetedSaturation)
+        {
+            this.colorAdjustments.saturation.value += 17f;
+        }
+        else
+        {
+            if (this.colorAdjustments.saturation.value != TargetedSaturation)
+            {
+                this.colorAdjustments.saturation.value = TargetedSaturation;
+            }
+        }
+    }
+
+    public void ReduceVignetteIntensity()
+    {
+        if (this.vignette.intensity.value - 0.127f >= TargetedVignetteIntensity)
+        {
+            this.vignette.intensity.value -= 0.127f;
+        }
+        else
+        {
+            if (this.vignette.intensity.value != TargetedVignetteIntensity)
+            {
+                this.vignette.intensity.value = TargetedVignetteIntensity;
+            }
+        }
+    }
+    /*
+    public static PostProcessingController Instance { get; private set; }
     public int CountUntil = 0;
     private int GameStateRenderValue = 0;
     private bool isPermanentlyDeactivated = false;
@@ -119,5 +176,5 @@ public class RendererFeatureController : MonoBehaviour
                 break;
             }
         }
-    }
+    }*/
 }

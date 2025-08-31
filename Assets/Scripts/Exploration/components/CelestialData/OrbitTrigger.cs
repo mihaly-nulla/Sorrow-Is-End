@@ -31,12 +31,12 @@ public class OrbitTrigger : MonoBehaviour
             if(FirstTime)
             {
                 FirstTime = false;
-                RendererFeatureController.Instance.IncrementGameStateValue();
+                //PostProcessingController.Instance.IncrementGameStateValue();
                 OrbitEvents.OnPlayerEnteredOrbitFirstTime?.Invoke(celestialBody);
                 Debug.Log("DEVE TER O CODIGO DE FLUXO DE DIALOGO");
             }
 
-            RendererFeatureController.Instance.DeactivateFeature();
+            //PostProcessingController.Instance.DeactivateFeature();
         }
     }
 
@@ -53,7 +53,7 @@ public class OrbitTrigger : MonoBehaviour
                 Debug.Log($"Deixando influência gravitacional de {EnvironmentIntel.EnvironmentName} detectada!");
             }
 
-            RendererFeatureController.Instance.ActivateFeature();
+            //PostProcessingController.Instance.ActivateFeature();
         }
     }
 

@@ -10,6 +10,7 @@ public class OrbitTrigger : MonoBehaviour
     private CelestialData EnvironmentIntel;
     private bool FirstTime = true;
     private CelestialBody celestialBody;
+    public bool shouldCountToGameState = true;
 
     private void Awake()
     {
@@ -31,7 +32,8 @@ public class OrbitTrigger : MonoBehaviour
             if(FirstTime)
             {
                 FirstTime = false;
-                //PostProcessingController.Instance.IncrementGameStateValue();
+                if(shouldCountToGameState)
+                    PostProcessingController.Instance.IncrementGameStateValue();
                 OrbitEvents.OnPlayerEnteredOrbitFirstTime?.Invoke(celestialBody);
                 Debug.Log("DEVE TER O CODIGO DE FLUXO DE DIALOGO");
             }

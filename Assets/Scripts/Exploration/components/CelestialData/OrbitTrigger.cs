@@ -32,8 +32,12 @@ public class OrbitTrigger : MonoBehaviour
             if(FirstTime)
             {
                 FirstTime = false;
-                if(shouldCountToGameState)
+                if (shouldCountToGameState)
+                {
                     PostProcessingController.Instance.IncrementGameStateValue();
+                    PostProcessingController.Instance.AugmentSaturationIntensity();
+                    PostProcessingController.Instance.ReduceVignetteIntensity();
+                }
                 OrbitEvents.OnPlayerEnteredOrbitFirstTime?.Invoke(celestialBody);
                 Debug.Log("DEVE TER O CODIGO DE FLUXO DE DIALOGO");
             }

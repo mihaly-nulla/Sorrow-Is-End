@@ -43,11 +43,17 @@ public class PostProcessingController : MonoBehaviour
         FindRendererFeature();
     }
 
+    public bool GetState()
+    {
+        return this.isPermanentlyDeactivated;
+    }
+
     public void AugmentSaturationIntensity()
     {
-        if (this.colorAdjustments.saturation.value + 17f <= TargetedSaturation)
+        float increaseFactor = (100 + TargetedSaturation) / CountUntil;
+        if (this.colorAdjustments.saturation.value + increaseFactor <= TargetedSaturation)
         {
-            this.colorAdjustments.saturation.value += 17f;
+            this.colorAdjustments.saturation.value += increaseFactor;
         }
         else
         {
@@ -60,9 +66,10 @@ public class PostProcessingController : MonoBehaviour
 
     public void ReduceVignetteIntensity()
     {
-        if (this.vignette.intensity.value - 0.127f >= TargetedVignetteIntensity)
+        float reduceFactor = (1 - TargetedVignetteIntensity) / CountUntil;
+        if (this.vignette.intensity.value - reduceFactor >= TargetedVignetteIntensity)
         {
-            this.vignette.intensity.value -= 0.127f;
+            this.vignette.intensity.value -= reduceFactor;
         }
         else
         {

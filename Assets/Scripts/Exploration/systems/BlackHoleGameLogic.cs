@@ -20,12 +20,12 @@ public class BlackHoleGameLogic : MonoBehaviour
     {
         if (this.shouldObserve)
         {
-            Debug.Log("Observing PostProcessingController state...");
+            //Debug.Log("Observing PostProcessingController state...");
             if (this.ControllerInstance != null)
             {
                 if (ControllerInstance.GetState())
                 {
-                    Debug.Log("State changed to BlackHole mode. Activating BlackHole and deactivating Star.");
+                    //Debug.Log("State changed to BlackHole mode. Activating BlackHole and deactivating Star.");
                     Star.SetActive(false);
                     BlackHole.SetActive(true);
 

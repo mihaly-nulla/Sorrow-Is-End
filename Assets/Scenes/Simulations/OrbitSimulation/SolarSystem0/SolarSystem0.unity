@@ -734,52 +734,6 @@ MonoBehaviour:
   leftVelocityArrow: {fileID: 470428099}
   lockInformation: {fileID: 1413954593}
   spaceShip: {fileID: 1623897143}
---- !u!28 &128935436
-Texture2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: SgtRingSystem Generated ShadowTex
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 4
-  m_Width: 32
-  m_Height: 1
-  m_CompleteImageSize: 128
-  m_MipsStripped: 0
-  m_TextureFormat: 4
-  m_MipCount: 1
-  m_IsReadable: 1
-  m_IsPreProcessed: 0
-  m_IgnoreMipmapLimit: 1
-  m_MipmapLimitGroupName: 
-  m_StreamingMipmaps: 0
-  m_StreamingMipmapsPriority: 0
-  m_VTOnly: 0
-  m_AlphaIsTransparency: 0
-  m_ImageCount: 1
-  m_TextureDimension: 2
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_LightmapFormat: 0
-  m_ColorSpace: 1
-  m_PlatformBlob: 
-  image data: 128
-  _typelessdata: fffffffff9f4f1f5f6ece6eef5e6dde9f5e4dbe8f4e0d5e5f4dfd5e4eed8ccdde9d1c5d7e3c9bccfe3c4b6cce3c2b3cbe3c2b3cae8c7b8cff1cbbcd5d9b8acc1d3b0a4b9d3b0a4b9ddb4a5bfbca096a79688828ba2908995b69a8fa1cba798b0d5bdb3c3e5cabed1e8cec1d4eac4b3ceccaea2b6af9b94a0afa8a7aaffffffff
-  m_StreamData:
-    serializedVersion: 2
-    offset: 0
-    size: 0
-    path: 
 --- !u!1 &136548988
 GameObject:
   m_ObjectHideFlags: 0
@@ -2621,47 +2575,47 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7137257519906118098, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.88765556
+      value: 0.9753623
       objectReference: {fileID: 0}
     - target: {fileID: 7137257519906118098, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.31070682
+      value: -0.12230919
       objectReference: {fileID: 0}
     - target: {fileID: 7137257519906118098, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.3208101
+      value: 0.18217295
       objectReference: {fileID: 0}
     - target: {fileID: 7137257519906118098, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.11229343
+      value: 0.022844257
       objectReference: {fileID: 0}
     - target: {fileID: 9027887722327820736, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.049975704
+      value: 0.034978118
       objectReference: {fileID: 0}
     - target: {fileID: 9027887722327820736, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.062365096
+      value: 0.024691476
       objectReference: {fileID: 0}
     - target: {fileID: 9027887722327820736, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.060546875
+      value: 0.09082031
       objectReference: {fileID: 0}
     - target: {fileID: 9027887722327820736, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.887645
+      value: 0.9753623
       objectReference: {fileID: 0}
     - target: {fileID: 9027887722327820736, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.31071535
+      value: -0.1223092
       objectReference: {fileID: 0}
     - target: {fileID: 9027887722327820736, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.32082734
+      value: 0.18217295
       objectReference: {fileID: 0}
     - target: {fileID: 9027887722327820736, guid: 45a08a492c224804395187959920aa88, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.11230388
+      value: 0.022844259
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2865,6 +2819,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 875798207}
+  - component: {fileID: 875798208}
+  - component: {fileID: 875798209}
   m_Layer: 0
   m_Name: Atlas
   m_TagString: Untagged
@@ -2887,6 +2843,91 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1571523572}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &875798208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 875798206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dc85ed090b561a4293118739dbb6c60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  CompanionID: test
+  Identity:
+    CompanionName: Test
+    RaceID: AI
+    CompanionOriginEnvironmentID: lethe
+    CompanionGender: Desconhecido
+    CompanionAge: 1
+    CompanionBiography: Criado para servir bem aos humanos
+    CompanionRole: "IA de navega\xE7\xE3o e controle de naves"
+    CompanionPhysicalDescription: "Intelig\xEAncia Artificial que normalmente se
+      apresenta com um rosto de gato no MFD da nave"
+    CompanionCoreBeliefs:
+    - "A vida \xE9 boa"
+    CompanionLikes:
+    - Ajudar
+    CompanionDislikes:
+    - "Resolver problemas mec\xE2nicos"
+  OceanTraits:
+    Openness: 0
+    Conscientiousness: 0
+    Extraversion: 0
+    Agreeableness: 0
+    Neuroticism: 0
+  SchwartzTraits:
+    SelfDirection: 0
+    Stimulation: 0
+    Hedonism: 0
+    Achievement: 0
+    Power: 0
+    Security: 0
+    Conformity: 0
+    Tradition: 0
+    Benevolence: 0
+    Universalism: 0
+  DialogueStyle:
+    Tone: Animado
+    Formality: 0
+    Vocabulary: Neutro
+    VocabularyReference: Jimmy Neutron
+  Relationships:
+  - TargetNpcId: lucio
+    AffectionScore: 80
+    TrustScore: 70
+    FriendshipLevel: Amigo
+    Traits:
+    - sarcastico
+  SocialStanding:
+    ReputationScore: 0
+    KnownByNPCs:
+    - lucio
+    UnfavorableNPCs:
+    - dracula
+--- !u!114 &875798209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 875798206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37c3db673189cb34a8ffbfdf036b1f07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  RaceID: AI
+  RaceName: "Intelig\xEAncia Artificial"
+  RaceAppearenceDesription: Teste
+  RaceLoreDescription: Teste
+  RaceSpecificDescription:
+    RacialGeneralOverview: Teste
+    RacialCulturalValues: Teste
+    RacialSocialBehavior: Teste
+    RacialAbilites: Teste
 --- !u!1001 &933392703
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2973,19 +3014,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1846987876380763289, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9965095
+      value: 0.9958651
       objectReference: {fileID: 0}
     - target: {fileID: 1846987876380763289, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.08297168
+      value: -0.08403743
       objectReference: {fileID: 0}
     - target: {fileID: 1846987876380763289, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.009167887
+      value: 0.034380607
       objectReference: {fileID: 0}
     - target: {fileID: 1846987876380763289, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.00076333934
+      value: 0.0029012542
       objectReference: {fileID: 0}
     - target: {fileID: 5074553290444446999, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: texture
@@ -2993,19 +3034,19 @@ PrefabInstance:
       objectReference: {fileID: 1583033414}
     - target: {fileID: 5639847829170507670, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9965095
+      value: 0.9958651
       objectReference: {fileID: 0}
     - target: {fileID: 5639847829170507670, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.08297168
+      value: -0.08403743
       objectReference: {fileID: 0}
     - target: {fileID: 5639847829170507670, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.009167887
+      value: 0.034380607
       objectReference: {fileID: 0}
     - target: {fileID: 5639847829170507670, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.00076333934
+      value: 0.0029012542
       objectReference: {fileID: 0}
     - target: {fileID: 7772369442609792258, guid: 7f76a0339ccecb041aee2614d7633457, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -3355,6 +3396,14 @@ PrefabInstance:
       propertyPath: m_CullingMask.m_Bits
       value: 4294967295
       objectReference: {fileID: 0}
+    - target: {fileID: 4098655254127661524, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: m_Name
+      value: CockpitMFDs
+      objectReference: {fileID: 0}
+    - target: {fileID: 4099158522562635954, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: m_Name
+      value: Cockpit
+      objectReference: {fileID: 0}
     - target: {fileID: 4386858078652924560, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_Layer
       value: 6
@@ -3371,21 +3420,25 @@ PrefabInstance:
       propertyPath: m_TaaSettings.m_FrameInfluence
       value: 0.100000024
       objectReference: {fileID: 0}
+    - target: {fileID: 5210652614211170660, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: m_text
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 5361394807585062491, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 972
+      value: 4344
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1212
+      value: 3066
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -10832
+      value: -779
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3485,7 +3538,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7385102714550972791, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_Name
-      value: ShipTest
+      value: Ship
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5541,6 +5594,52 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   BlackHole: {fileID: 377667281}
   Star: {fileID: 2113653186}
+--- !u!28 &2082107385
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SgtRingSystem Generated ShadowTex
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 32
+  m_Height: 1
+  m_CompleteImageSize: 128
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 128
+  _typelessdata: fffffffff9f4f1f5f6ece6eef5e6dde9f5e4dbe8f4e0d5e5f4dfd5e4eed8ccdde9d1c5d7e3c9bccfe3c4b6cce3c2b3cbe3c2b3cae8c7b8cff1cbbcd5d9b8acc1d3b0a4b9d3b0a4b9ddb4a5bfbca096a79688828ba2908995b69a8fa1cba798b0d5bdb3c3e5cabed1e8cec1d4eac4b3ceccaea2b6af9b94a0afa8a7aaffffffff
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
 --- !u!1 &2086262030
 GameObject:
   m_ObjectHideFlags: 0

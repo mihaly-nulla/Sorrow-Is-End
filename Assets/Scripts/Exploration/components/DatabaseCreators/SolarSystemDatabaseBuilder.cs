@@ -22,6 +22,8 @@ public class SolarSystemDatabaseBuilder : DatabaseCreator
     {
         base.Awake();
 
+        Atlas.Instance.SetFileStorageSystem(this);
+
         this.serializer = new NewtonsoftSerializer();
 
         this.CelestialDataList = FindObjectsByType<CelestialData>(FindObjectsSortMode.None).ToList();

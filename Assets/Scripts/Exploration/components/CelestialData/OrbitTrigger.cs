@@ -39,7 +39,7 @@ public class OrbitTrigger : MonoBehaviour
                     PostProcessingController.Instance.ReduceVignetteIntensity();
                 }
                 OrbitEvents.OnPlayerEnteredOrbitFirstTime?.Invoke(celestialBody);
-                Debug.Log("DEVE TER O CODIGO DE FLUXO DE DIALOGO");
+                DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "test", "Olá, viajante! Vejo que você está explorando o sistema solar. Se precisar de alguma informação sobre este ambiente ou quiser conversar, estou aqui para ajudar!").ConfigureAwait(false);
             }
 
             //PostProcessingController.Instance.DeactivateFeature();
@@ -62,7 +62,5 @@ public class OrbitTrigger : MonoBehaviour
             //PostProcessingController.Instance.ActivateFeature();
         }
     }
-
-
 }
 

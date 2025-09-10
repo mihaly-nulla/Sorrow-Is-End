@@ -15,6 +15,7 @@ using UnityEngine;
 
 public static class DialogueBuilder
 {
+
     private static string BuildPrompt(string environmentJson, string sampleDialogue)
     {
         StringBuilder prompt = new StringBuilder();
@@ -126,7 +127,7 @@ public static class DialogueBuilder
         try
         {
             // A linha onde a execução está parando
-            response = await atlas.CommunicateWithCharacter("test", prompt, "");
+            response = await atlas.CommunicateWithCharacter("test", prompt, "AIzaSyCNj8tgO5AqHIGT2uTw9dMvLG2Wl_4DyM8");
         }
         catch (System.Exception ex)
         {

@@ -5390,6 +5390,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!28 &1971355112
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SgtRingSystem Generated ShadowTex
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 32
+  m_Height: 1
+  m_CompleteImageSize: 128
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 128
+  _typelessdata: fffffffff9f4f1f5f6ece6eef5e6dde9f5e4dbe8f4e0d5e5f4dfd5e4eed8ccdde9d1c5d7e3c9bccfe3c4b6cce3c2b3cbe3c2b3cae8c7b8cff1cbbcd5d9b8acc1d3b0a4b9d3b0a4b9ddb4a5bfbca096a79688828ba2908995b69a8fa1cba798b0d5bdb3c3e5cabed1e8cec1d4eac4b3ceccaea2b6af9b94a0afa8a7aaffffffff
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
 --- !u!1 &1995167697
 GameObject:
   m_ObjectHideFlags: 0
@@ -5594,52 +5640,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   BlackHole: {fileID: 377667281}
   Star: {fileID: 2113653186}
---- !u!28 &2082107385
-Texture2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: SgtRingSystem Generated ShadowTex
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 4
-  m_Width: 32
-  m_Height: 1
-  m_CompleteImageSize: 128
-  m_MipsStripped: 0
-  m_TextureFormat: 4
-  m_MipCount: 1
-  m_IsReadable: 1
-  m_IsPreProcessed: 0
-  m_IgnoreMipmapLimit: 1
-  m_MipmapLimitGroupName: 
-  m_StreamingMipmaps: 0
-  m_StreamingMipmapsPriority: 0
-  m_VTOnly: 0
-  m_AlphaIsTransparency: 0
-  m_ImageCount: 1
-  m_TextureDimension: 2
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_LightmapFormat: 0
-  m_ColorSpace: 1
-  m_PlatformBlob: 
-  image data: 128
-  _typelessdata: fffffffff9f4f1f5f6ece6eef5e6dde9f5e4dbe8f4e0d5e5f4dfd5e4eed8ccdde9d1c5d7e3c9bccfe3c4b6cce3c2b3cbe3c2b3cae8c7b8cff1cbbcd5d9b8acc1d3b0a4b9d3b0a4b9ddb4a5bfbca096a79688828ba2908995b69a8fa1cba798b0d5bdb3c3e5cabed1e8cec1d4eac4b3ceccaea2b6af9b94a0afa8a7aaffffffff
-  m_StreamData:
-    serializedVersion: 2
-    offset: 0
-    size: 0
-    path: 
 --- !u!1 &2086262030
 GameObject:
   m_ObjectHideFlags: 0

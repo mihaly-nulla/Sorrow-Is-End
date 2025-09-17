@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &7940785872550575135
+--- !u!1001 &2820973693819881899
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -8,6 +8,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 875416412111891456, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 875416412111891456, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1131515595466969088, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_LocalRotation.w
       value: 0.9622502
@@ -38,7 +46,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1787506994010719340, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: color.b
-      value: 0.9995886
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1787506994010719340, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: color.g
@@ -46,7 +54,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1787506994010719340, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: color.r
-      value: 0.995283
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1787506994010719340, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: albedoStrataY
@@ -58,7 +66,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1787506994010719340, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: albedoVariationX
-      value: 0.285
+      value: 0.434
       objectReference: {fileID: 0}
     - target: {fileID: 1787506994010719340, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: albedoVariationY
@@ -67,7 +75,7 @@ PrefabInstance:
     - target: {fileID: 1787506994010719340, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: albedoGradientTex
       value: 
-      objectReference: {fileID: 2800000, guid: 3647932a5b5097a4ba6f63a324d45a51, type: 3}
+      objectReference: {fileID: 2800000, guid: 46f524d13a03afa489c0e49dc47e552e, type: 3}
     - target: {fileID: 1787506994010719340, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: cloudLayers.Array.size
       value: 4
@@ -290,19 +298,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3008362746410772116, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.000000041887716
+      value: -0.000000040610747
       objectReference: {fileID: 0}
     - target: {fileID: 3008362746410772116, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0000000124941995
+      value: 0.000000016169503
       objectReference: {fileID: 0}
     - target: {fileID: 3008362746410772116, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9582792
+      value: 0.9290656
       objectReference: {fileID: 0}
     - target: {fileID: 3008362746410772116, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.28583398
+      value: 0.3699151
       objectReference: {fileID: 0}
     - target: {fileID: 4079022563824124018, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: constants.x
@@ -312,9 +320,17 @@ PrefabInstance:
       propertyPath: initialTexture
       value: 
       objectReference: {fileID: 2800000, guid: 1b8c6c87abbd97e428959a56ea636728, type: 3}
+    - target: {fileID: 6254146598043811878, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7713519422950336294, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_Name
-      value: 1 1
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7713519422950336294, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8012266113367879534, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: color.b
@@ -402,22 +418,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9104813839869971867, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.000000041887716
+      value: -0.000000040610747
       objectReference: {fileID: 0}
     - target: {fileID: 9104813839869971867, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0000000124941995
+      value: 0.000000016169503
       objectReference: {fileID: 0}
     - target: {fileID: 9104813839869971867, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9582792
+      value: 0.9290656
       objectReference: {fileID: 0}
     - target: {fileID: 9104813839869971867, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.28583398
+      value: 0.3699151
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 8984330883459244373, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: fae64dc06bba4b74ab4e6157786ccfaf, type: 3}

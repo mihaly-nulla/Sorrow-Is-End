@@ -11,23 +11,130 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public static class DialogueBuilder
 {
-
-    private static string BuildPrompt(string environmentJson, string sampleDialogue)
+    private static string BuildIntroductionToUser(string companionContext)
     {
         StringBuilder prompt = new StringBuilder();
-        prompt.AppendLine($"Gere, a partir das informações do JSON que representa uma localização de um sistema solar.");
-        prompt.AppendLine($"Você deve falar sobre o lugar.");
-        prompt.AppendLine("- Dados da localidade (JSON) -");
+        prompt.AppendLine("Você e o jogador acabaram de entrar na órbita de um corpo celeste ainda inexplorado.");
+        prompt.AppendLine("Gere um diálogo introdutório para que o jogador faça a descrição do corpo celeste para você, dado o seu contexto de persona.");
+        prompt.AppendLine($"- Contexto da sua persona -");
+        prompt.AppendLine(companionContext);
+        return prompt.ToString();
+    }
+
+    private static string BuildDescriptionPrompt(string environmentJson, string companionContext, string emotion)
+    {
+        StringBuilder prompt = new StringBuilder();
+        prompt.AppendLine("A partir das informações do JSON que representa a localização atualmente observada, gere uma resposta que a descreva de forma detalhada.");
+        prompt.AppendLine("Faça uma análise profunda do ambiente, destacando suas características únicas e qualquer elemento notável.");
+        prompt.AppendLine("Também faça um comparativo referente às informações do ambiente com a emoção que o jogador está sentindo no momento.");
+        prompt.AppendLine($"- Dados da localidade (JSON) -");
         prompt.AppendLine("```json");
         prompt.AppendLine(environmentJson);
         prompt.AppendLine("```");
+        prompt.AppendLine($"- Emoção atual do jogador -");
+
+        switch(emotion)
+        {
+            case "A":
+                prompt.AppendLine("Apatia");
+                break;
+            case "C":
+                prompt.AppendLine("Calma");
+                break;
+            case "E":
+                prompt.AppendLine("Esperança");
+                break;
+            case "F":
+                prompt.AppendLine("Felicidade");
+                break;
+            case "T":
+                prompt.AppendLine("Tristeza");
+                break;
+        }
+
+        prompt.AppendLine($"- Contexto da sua persona -");
+        prompt.AppendLine(companionContext);
+
         return prompt.ToString();
     }
-    public static async Task<List<string>> BuildNPCResponse(string environmentId, string npcId, string sampleDialogue)
+
+    private static string CheckPlayerEmotion(string userInput)
+    {
+        StringBuilder prompt = new StringBuilder();
+        prompt.AppendLine("Faça uma análise da emoção predominante do input do jogador, dentre Apatia, Calma, Esperança, Felicidade e Tristeza.");
+        prompt.AppendLine("Responda apenas com a letra correspondente à emoção: A para Apatia, C para Calma, E para Esperança, F para Felicidade e T para Tristeza.");
+        prompt.AppendLine("Em hipótese alguma adicione algo além da letra na resposta.");
+        prompt.AppendLine($"- ´Descrição feita pelo jogador -");
+        prompt.AppendLine(userInput);
+
+        return prompt.ToString();
+    }
+
+
+
+    public static async Task<string> BuildNPCResponse(string environmentId, string npcId, CompanionCreator companionCreator, string userInput, string emotion)
+    {
+        Atlas atlas = Atlas.Instance;
+
+        NewtonsoftSerializer newtonsoftSerializer = new NewtonsoftSerializer();
+
+        atlas.SetDataSerializer(newtonsoftSerializer);
+
+        if(atlas.GetCharacterManager().GetNPCBrain(npcId) == null)
+        {
+            companionCreator.CreateCharacter();
+        }
+
+        var curEnvironment = atlas.GetEnvironmentManager().GetEnvironmentById(environmentId);
+
+        EnvironmentMapper environmentMapper = new EnvironmentMapper();
+        var environmentDTO = environmentMapper.ToDTO(curEnvironment);
+
+        NewtonsoftSerializer serializer = new NewtonsoftSerializer();
+
+        string prompt;
+
+        if (userInput == string.Empty)
+        {
+            prompt = BuildIntroductionToUser(companionCreator.CharacterGameContext);
+        }
+        else if (emotion == "A" || emotion == "C" || emotion == "E" || emotion == "F" || emotion == "T")
+        {
+            prompt = BuildDescriptionPrompt(serializer.Serialize(environmentDTO), companionCreator.CharacterGameContext, userInput);
+        } else
+        {
+            prompt = CheckPlayerEmotion(userInput);
+        }
+
+        Debug.Log($"Prompt que será enviado para IA:{prompt}");
+        Debug.Log($"Carregando personagem NPC ID: {npcId}");
+        string loadedCharacter = atlas.LoadSystemData((int)SaveDataType.Character, npcId);
+        Debug.Log($"Personagem carregado: {loadedCharacter}");
+
+        string response = "";
+        try
+        {
+            // A linha onde a execução está parando
+            response = await atlas.CommunicateWithCharacter("test", prompt, "");
+        }
+        catch (System.Exception ex)
+        {
+            // Se uma exceção for capturada, ela será exibida
+            // no console do Unity e a execução continuará.
+            Debug.LogError($"Erro na comunicação com a IA: {ex.Message}");
+            Debug.Log("Execução do BuildNPCResponse interrompida.");
+            return "Desculpe, não consigo responder agora.";
+        }
+
+        return response;
+    }
+
+    /*public static async Task<List<string>> BuildNPCResponseFromSample(string environmentId, string npcId, string sampleDialogue)
     {
         Atlas atlas = Atlas.Instance;
 
@@ -147,5 +254,5 @@ public static class DialogueBuilder
 
         return responses;
 
-    }
+    }*/
 }

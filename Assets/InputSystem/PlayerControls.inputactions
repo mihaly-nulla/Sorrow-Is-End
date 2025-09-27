@@ -255,7 +255,7 @@
                 {
                     "name": "",
                     "id": "384bd910-ca23-4d86-8b9d-2651694ae7ca",
-                    "path": "<Keyboard>/l",
+                    "path": "<Keyboard>/f9",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -283,6 +283,34 @@
                 {
                     "name": "",
                     "id": "e3bdfa99-6ab9-4c99-9381-07be2b7299e8",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "LeftClick",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "UI",
+            "id": "8ffcdca8-8dbc-4aec-b53f-1f5bd0602666",
+            "actions": [
+                {
+                    "name": "LeftClick",
+                    "type": "Button",
+                    "id": "2449afa3-dddb-4fdb-a4fc-c9ffaf25cf8b",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "f7da9ba2-077e-4066-ba7a-d81ae9b4e18a",
                     "path": "<Mouse>/leftButton",
                     "interactions": "",
                     "processors": "",

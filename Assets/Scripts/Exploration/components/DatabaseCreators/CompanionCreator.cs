@@ -31,6 +31,9 @@ public class CompanionCreator : MonoBehaviour
     public List<CompanionRelationshipEntry> Relationships = new List<CompanionRelationshipEntry>();
     public CompanionSocialStandingEntry SocialStanding = new CompanionSocialStandingEntry();
 
+    [Header("Character Game Context")]
+    public string CharacterGameContext = string.Empty;
+
     [System.Serializable]
     public class CompanionIdentityEntry
     {
@@ -117,8 +120,7 @@ public class CompanionCreator : MonoBehaviour
         return relationships;
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void CreateCharacter()
     {
         Atlas atlas = Atlas.Instance;
 
@@ -128,7 +130,7 @@ public class CompanionCreator : MonoBehaviour
 
             //Configure Identity Data
             createdCharacter.NpcIdentity.NpcName = Identity.CompanionName;
-            createdCharacter.NpcIdentity.RaceID = Identity.RaceID;  
+            createdCharacter.NpcIdentity.RaceID = Identity.RaceID;
             createdCharacter.NpcIdentity.EnvironmentID = Identity.CompanionOriginEnvironmentID;
             createdCharacter.NpcIdentity.Gender = Identity.CompanionGender;
             createdCharacter.NpcIdentity.Age = Identity.CompanionAge;
@@ -188,12 +190,18 @@ public class CompanionCreator : MonoBehaviour
 
             var npcDatabase = atlas.GetCharacterManager().GetAllNPCBrains();
 
-            foreach(var npc in npcDatabase)
+            foreach (var npc in npcDatabase)
             {
                 Debug.Log($"NPC ID: {npc.GetNPCID()}, Name: {npc.NpcIdentity.NpcName}");
             }
 
         }
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        CreateCharacter();
     }
 
     // Update is called once per frame

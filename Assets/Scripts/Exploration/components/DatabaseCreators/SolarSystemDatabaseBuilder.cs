@@ -26,39 +26,47 @@ public class SolarSystemDatabaseBuilder : DatabaseCreator
 
         this.serializer = new NewtonsoftSerializer();
 
+        BuildSolarSystem();
+    }
+
+    public void BuildSolarSystem()
+    {
         this.CelestialDataList = FindObjectsByType<CelestialData>(FindObjectsSortMode.None).ToList();
         this.environmentFactory = Atlas.Instance.GetEnvironmentManager();
 
         foreach (var environment in this.CelestialDataList)
         {
-            var locationsDictionary = new Dictionary<string, Location>();
-            foreach (var location in environment.Locations)
+            if(environment.EnvironmentID != string.Empty)
             {
-                locationsDictionary.Add(location.LocationID, environmentFactory.CreateEnvironmentLocation(
-                        location.LocationID,
-                        location.LocationName,
-                        location.LocationType,
-                        location.LocationDescription,
-                        location.LocationKeyFeatures
-                    )
+                var locationsDictionary = new Dictionary<string, Location>();
+                foreach (var location in environment.Locations)
+                {
+                    locationsDictionary.Add(location.LocationID, environmentFactory.CreateEnvironmentLocation(
+                            location.LocationID,
+                            location.LocationName,
+                            location.LocationType,
+                            location.LocationDescription,
+                            location.LocationKeyFeatures
+                        )
+                    );
+                }
+                var atlasEnvironment = this.environmentFactory.CreateEnvironment(
+                    environment.EnvironmentID,
+                    environment.EnvironmentName,
+                    environment.EnvironmentType,
+                    environment.EnvironmentDescription,
+                    environment.EnvironmentCharacteristics,
+                    environment.EnvironmentHistoryTheory,
+                    locationsDictionary
                 );
             }
-            var atlasEnvironment = this.environmentFactory.CreateEnvironment(
-                environment.EnvironmentID,
-                environment.EnvironmentName,
-                environment.EnvironmentType,
-                environment.EnvironmentDescription,
-                environment.EnvironmentCharacteristics,
-                environment.EnvironmentHistoryTheory,
-                locationsDictionary
-            );
+
+            UniverseMapper universeMapper = new UniverseMapper();
+
+            var environmentDTO = universeMapper.ToDTO(this.environmentFactory.EnvironmentDatabase);
+
+            string json = this.serializer.Serialize(environmentDTO);
+            Save(SaveData, systemName, json);
         }
-
-        UniverseMapper universeMapper = new UniverseMapper();
-
-        var environmentDTO = universeMapper.ToDTO(this.environmentFactory.EnvironmentDatabase);
-
-        string json = this.serializer.Serialize(environmentDTO);
-        Save(SaveData, systemName, json);
     }
 }

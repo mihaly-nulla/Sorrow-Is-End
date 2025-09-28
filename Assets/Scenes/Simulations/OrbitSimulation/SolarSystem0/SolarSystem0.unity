@@ -1050,6 +1050,10 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: Temperature
       value: NaN
       objectReference: {fileID: 0}
@@ -1141,7 +1145,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -1628,11 +1633,11 @@ PrefabInstance:
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: OutputScreen
       value: 
-      objectReference: {fileID: 1277643801}
+      objectReference: {fileID: 1027570650}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: OutputTextField
       value: 
-      objectReference: {fileID: 1277643803}
+      objectReference: {fileID: 1027570649}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: CelestialResourceID
       value: ClosestPlanet
@@ -1913,6 +1918,7 @@ GameObject:
   - component: {fileID: 377667282}
   - component: {fileID: 377667284}
   - component: {fileID: 377667283}
+  - component: {fileID: 377667285}
   m_Layer: 11
   m_Name: BlackHole
   m_TagString: Untagged
@@ -1988,6 +1994,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 377667281}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &377667285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377667281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: sorrow
+  EnvironmentName: Sorrow
+  EnvironmentType: Buraco Negro
+  EnvironmentDescription: "Lethe \xE9 um buraco negro pequeno e singular no centro
+    do sistema. Acredita-se que tenha surgido misteriosamente, tomando o lugar da
+    estrela central. Ele devora os restos estelares, enquanto as \xF3rbitas dos planetas
+    permanecem inalteradas. Lethe possui uma luz fraca vinda de seu disco de acre\xE7\xE3o,
+    que \xE9 suficiente para iluminar todo o sistema."
+  EnvironmentHistoryTheory: "O nome de Lethe, o buraco negro, \xE9 uma refer\xEAncia
+    ao rio do esquecimento da mitologia grega, simbolizando o apagamento da mem\xF3ria
+    e da identidade. Sua escurid\xE3o implac\xE1vel \xE9 uma met\xE1fora para a depress\xE3o,
+    uma for\xE7a que distorce a realidade e da qual \xE9 dif\xEDcil escapar. No entanto,
+    sua \xFAnica fonte de luz, o disco de acre\xE7\xE3o, prova que mesmo em sua presen\xE7a,
+    ainda pode haver beleza \u2014 os planetas que ele ilumina. A jornada para superar
+    Lethe \xE9 a luta para se lembrar de que as coisas boas da vida valem o esfor\xE7o,
+    mesmo diante de um vazio t\xE3o avassalador."
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
 --- !u!1 &382595777 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2655012436121007391, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
@@ -2864,7 +2902,7 @@ MonoBehaviour:
   Identity:
     CompanionName: Test
     RaceID: AI
-    CompanionOriginEnvironmentID: lethe
+    CompanionOriginEnvironmentID: unknown
     CompanionGender: Desconhecido
     CompanionAge: 1
     CompanionBiography: Criado para servir bem aos humanos
@@ -3232,6 +3270,22 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+--- !u!114 &1027570649 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2790781827323763019, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+  m_PrefabInstance: {fileID: 1027570648}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!1 &1027570650 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8340529198768157458, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+  m_PrefabInstance: {fileID: 1027570648}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1054365317
 GameObject:
   m_ObjectHideFlags: 0
@@ -3508,22 +3562,6 @@ MonoBehaviour:
   environmentSaveDirectory: database/universe/environments
   systemName: Lethe
   systemID: lethe
---- !u!1 &1277643801 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5361394807585062491, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
-  m_PrefabInstance: {fileID: 1027570648}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1277643803 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6597261568890050673, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
-  m_PrefabInstance: {fileID: 1027570648}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1277643801}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1294968139
 GameObject:
   m_ObjectHideFlags: 0
@@ -5303,6 +5341,7 @@ GameObject:
   - component: {fileID: 2113653190}
   - component: {fileID: 2113653189}
   - component: {fileID: 2113653188}
+  - component: {fileID: 2113653191}
   m_Layer: 0
   m_Name: Star
   m_TagString: Untagged
@@ -5399,6 +5438,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2113653186}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &2113653191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113653186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: savitar
+  EnvironmentName: Savitar
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
 --- !u!1 &2119002975
 GameObject:
   m_ObjectHideFlags: 0

@@ -14,7 +14,7 @@ public class CelestialSpawner : MonoBehaviour
     /// Ativa um prefab aleatório da pasta de emoção especificada.
     /// </summary>
     /// <param name="emotionToLoad">A letra da emoção (ex: "A").</param>
-    public void LoadCelestialVariant(string emotionToLoad)
+    public CelestialData LoadCelestialVariant(string emotionToLoad)
     {
         // Encontra o nó filho (pasta de emoção)
         Transform emotionNode = transform.Find(emotionToLoad);
@@ -22,7 +22,7 @@ public class CelestialSpawner : MonoBehaviour
         if (emotionNode == null)
         {
             Debug.LogError($"Nó '{emotionToLoad}' não encontrado como filho de '{gameObject.name}'. Verifique a hierarquia.");
-            return;
+            return null;
         }
 
         // Pega todos os prefabs de variante do nó de emoção
@@ -39,10 +39,12 @@ public class CelestialSpawner : MonoBehaviour
             variants[randomIndex].gameObject.SetActive(true);
 
             Debug.Log($"Variante '{variants[randomIndex].name}' da emoção '{emotionToLoad}' ativada com sucesso.");
+            return variants[randomIndex].GetComponent<CelestialData>();
         }
         else
         {
             Debug.LogError($"Nenhuma variante encontrada no nó '{emotionNode.name}'.");
+            return null; 
         }
     }
 }

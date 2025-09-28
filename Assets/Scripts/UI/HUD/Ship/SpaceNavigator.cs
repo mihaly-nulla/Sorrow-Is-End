@@ -262,7 +262,7 @@ namespace PlayerTools
 
         private void UpdateLockText()
         {
-            string celestialBodyName = lockedCelestialBody.name;
+            string celestialBodyName = lockedCelestialBody.GetComponentInChildren<CelestialData>().EnvironmentName;
             string distanceToCelestialBody = GetDistanceToCelestialBodyText();
             string velocityToCelestialBody = GetVelocityMagnitudeToCelestialBodyText();
 

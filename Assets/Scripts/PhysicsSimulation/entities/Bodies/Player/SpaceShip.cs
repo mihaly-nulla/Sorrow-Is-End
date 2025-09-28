@@ -32,6 +32,8 @@ public class SpaceShip : MonoBehaviour //
     private bool isOrbitLocked = false;
     public float lockOrbitSmoothTime = 0.5f;
 
+    public bool OrbitControlFlag = false;
+
     void Awake()
     {
         InitRigidbody(); //
@@ -80,12 +82,13 @@ public class SpaceShip : MonoBehaviour //
 
         else
         {
-            if (shipInput.Debug.FreeOrbit.WasPressedThisFrame())
+            if (this.OrbitControlFlag)
             {
                 Debug.Log($"Tecla para destravar pressionada. Retomando o controle da nave.");
                 isOrbitLocked = false;
                 orbitingBody = null;
                 EnableShipInput();
+                this.OrbitControlFlag = false;
             }
         }
     }

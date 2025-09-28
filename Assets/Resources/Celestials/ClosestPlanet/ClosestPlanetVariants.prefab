@@ -87,6 +87,62 @@ PrefabInstance:
       propertyPath: speed
       value: 0.002
       objectReference: {fileID: 0}
+    - target: {fileID: 3162450221145379006, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.6893643
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162450221145379006, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.25469646
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162450221145379006, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.6361348
+      objectReference: {fileID: 0}
+    - target: {fileID: 3162450221145379006, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.23502998
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 370
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 370
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 370
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.075733475
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.06501787
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.005859375
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.6893644
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.25469643
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.6361348
+      objectReference: {fileID: 0}
+    - target: {fileID: 3865889840875782316, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.23502994
+      objectReference: {fileID: 0}
     - target: {fileID: 4003875697221285927, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
       propertyPath: speed
       value: 0.002
@@ -135,6 +191,14 @@ PrefabInstance:
       propertyPath: speed
       value: 0.002
       objectReference: {fileID: 0}
+    - target: {fileID: 5005298618515105240, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5621971320038819785, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6813771356668676477, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
       propertyPath: speed
       value: 0.002
@@ -147,16 +211,314 @@ PrefabInstance:
       propertyPath: speed
       value: 0.002
       objectReference: {fileID: 0}
+    - target: {fileID: 7840968089404810457, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: carveEdge
+      value: 0.259
+      objectReference: {fileID: 0}
+    - target: {fileID: 9195166660339205464, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8960640694751029869, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3881612390518076933}
+    - targetCorrespondingSourceObject: {fileID: 621192028287659804, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7653572962333601416}
+    - targetCorrespondingSourceObject: {fileID: 816730179231466071, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 55830043299012419}
+    - targetCorrespondingSourceObject: {fileID: 797739059996867362, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5927601180646667670}
+    - targetCorrespondingSourceObject: {fileID: 2093483172856669121, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3160089158668654130}
+    - targetCorrespondingSourceObject: {fileID: 4934539575458580257, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3213708556436520481}
+    - targetCorrespondingSourceObject: {fileID: 3269835492492947653, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1334638666708444337}
+    - targetCorrespondingSourceObject: {fileID: 2865097548111452747, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 11372772843815663}
+    - targetCorrespondingSourceObject: {fileID: 5621971320038819785, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8055485128221725324}
+    - targetCorrespondingSourceObject: {fileID: 1532746102557449015, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2491615935576479516}
   m_SourcePrefab: {fileID: 100100000, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+--- !u!1 &363214531938124342 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 797739059996867362, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5927601180646667670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 363214531938124342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: umoros
+  EnvironmentName: Umoros
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
+--- !u!1 &382204564953201475 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 816730179231466071, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &55830043299012419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 382204564953201475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: kalarion
+  EnvironmentName: Kalarion
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
+--- !u!1 &470252431404193288 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 621192028287659804, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7653572962333601416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 470252431404193288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: abarion
+  EnvironmentName: Abarion
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
+--- !u!1 &1375230768801815253 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2093483172856669121, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3160089158668654130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1375230768801815253}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: dunal
+  EnvironmentName: Dunal
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
+--- !u!1 &1971783571382379043 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1532746102557449015, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2491615935576479516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1971783571382379043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: albarto
+  EnvironmentName: Albarto
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
+--- !u!1 &2555947604185582033 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3269835492492947653, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1334638666708444337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2555947604185582033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: valos
+  EnvironmentName: Valos
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
+--- !u!1 &3015891992501101407 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2865097548111452747, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &11372772843815663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3015891992501101407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: mumba
+  EnvironmentName: Mumba
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
 --- !u!4 &3960265410347557765 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4102206050037914257, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
   m_PrefabInstance: {fileID: 1015639521720514836}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &4619857462204743389 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5621971320038819785, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8055485128221725324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4619857462204743389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: sumbra
+  EnvironmentName: Sumbra
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
+--- !u!1 &5360206437445238325 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4934539575458580257, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3213708556436520481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5360206437445238325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: lathos
+  EnvironmentName: Lathos
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
+--- !u!1 &8233373962159313785 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8960640694751029869, guid: 1361b7f450672224faf8c3f50a984b73, type: 3}
+  m_PrefabInstance: {fileID: 1015639521720514836}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3881612390518076933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8233373962159313785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: gabros
+  EnvironmentName: Gabros
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
 --- !u!1001 &1884734286994188772
 PrefabInstance:
   m_ObjectHideFlags: 0

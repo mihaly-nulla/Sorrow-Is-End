@@ -29,6 +29,7 @@ public static class DialogueBuilder
     private static string BuildDescriptionPrompt(string environmentJson, string companionContext, string emotion)
     {
         StringBuilder prompt = new StringBuilder();
+        prompt.AppendLine("Você inferiu que estão na órbita do corpo celeste em questão e deve iniciar sua fala com frases que evidenciem isso.");
         prompt.AppendLine("A partir das informações do JSON que representa a localização atualmente observada, gere uma resposta que a descreva de forma detalhada.");
         prompt.AppendLine("Faça uma análise profunda do ambiente, destacando suas características únicas e qualquer elemento notável.");
         prompt.AppendLine("Também faça um comparativo referente às informações do ambiente com a emoção que o jogador está sentindo no momento.");
@@ -60,6 +61,7 @@ public static class DialogueBuilder
         prompt.AppendLine($"- Contexto da sua persona -");
         prompt.AppendLine(companionContext);
 
+        Debug.Log($"Prompt construído:{prompt.ToString()}");
         return prompt.ToString();
     }
 
@@ -90,13 +92,6 @@ public static class DialogueBuilder
             companionCreator.CreateCharacter();
         }
 
-        var curEnvironment = atlas.GetEnvironmentManager().GetEnvironmentById(environmentId);
-
-        EnvironmentMapper environmentMapper = new EnvironmentMapper();
-        var environmentDTO = environmentMapper.ToDTO(curEnvironment);
-
-        NewtonsoftSerializer serializer = new NewtonsoftSerializer();
-
         string prompt;
 
         if (userInput == string.Empty)
@@ -105,7 +100,14 @@ public static class DialogueBuilder
         }
         else if (emotion == "A" || emotion == "C" || emotion == "E" || emotion == "F" || emotion == "T")
         {
-            prompt = BuildDescriptionPrompt(serializer.Serialize(environmentDTO), companionCreator.CharacterGameContext, userInput);
+            var curEnvironment = atlas.GetEnvironmentManager().GetEnvironmentById(environmentId);
+
+            EnvironmentMapper environmentMapper = new EnvironmentMapper();
+            var environmentDTO = environmentMapper.ToDTO(curEnvironment);
+
+            NewtonsoftSerializer serializer = new NewtonsoftSerializer();
+
+            prompt = BuildDescriptionPrompt(serializer.Serialize(environmentDTO), companionCreator.CharacterGameContext, emotion);
         } else
         {
             prompt = CheckPlayerEmotion(userInput);

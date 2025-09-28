@@ -1,4 +1,6 @@
-﻿using PlayerTools;
+﻿using Genesis;
+using Genesis.Factory.Universe.CreationModule.entities.region;
+using PlayerTools;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,6 +34,7 @@ public class OrbitTrigger : MonoBehaviour
     [SerializeField] private SpaceShip spaceShip;
     private InputAction leftClickAction;
 
+    private SolarSystemDatabaseBuilder databaseBuilder;
     private void Awake()
     {
         celestialBody = GetComponentInParent<CelestialBody>();
@@ -45,6 +48,8 @@ public class OrbitTrigger : MonoBehaviour
 
 
         this.EnvironmentIntel = GetComponent<CelestialData>();
+
+        this.databaseBuilder = FindAnyObjectByType<SolarSystemDatabaseBuilder>();
     }
 
     private Task WaitForClick(InputAction action)
@@ -63,6 +68,19 @@ public class OrbitTrigger : MonoBehaviour
 
         action.performed += OnClick;
         return tcs.Task;
+    }
+
+    private void CopyEnvironmentContents(CelestialData source)
+    {
+        this.EnvironmentIntel.EnvironmentID = source.EnvironmentID;
+        this.EnvironmentIntel.EnvironmentName = source.EnvironmentName;
+        this.EnvironmentIntel.EnvironmentType = source.EnvironmentType;
+        this.EnvironmentIntel.EnvironmentDescription = source.EnvironmentDescription;
+        this.EnvironmentIntel.EnvironmentHistoryTheory = source.EnvironmentHistoryTheory;
+        this.EnvironmentIntel.EnvironmentCharacteristics = new List<string>(source.EnvironmentCharacteristics);
+        this.EnvironmentIntel.Temperature = source.Temperature;
+        this.EnvironmentIntel.PredominantElements = new List<string>(source.PredominantElements);
+        this.EnvironmentIntel.Locations = new List<LocationData>(source.Locations);
     }
 
     private async void HandleFirstTimeEntry()
@@ -112,11 +130,47 @@ public class OrbitTrigger : MonoBehaviour
             string secondResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "test", this.GAICompanionCreator, userInputText, "");
 
             this.InputScreen.SetActive(false);
+
             if (this.SimpleMeshReferenceHolder != null)
             {
                 SimpleMeshReferenceHolder.SetActive(false);
                 // Sua lógica de spawner precisa de um ID de emoção (ex: "F" para Felicidade)
-                Spawner.LoadCelestialVariant(secondResponse);
+                CelestialData celestialData = Spawner.LoadCelestialVariant(secondResponse);
+
+                Debug.Log($"CelestialData carregado: {celestialData.EnvironmentName}, ID: {celestialData.EnvironmentID}");
+
+                if(celestialData != null)
+                {
+                    CopyEnvironmentContents(celestialData);
+
+                    if(this.databaseBuilder != null)
+                    {
+                       this.databaseBuilder.BuildSolarSystem();
+                    }
+                    else
+                    {
+                        Debug.LogError("SolarSystemDatabaseBuilder não encontrado na cena.");
+                    }
+                }
+
+                string thirdResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "test", this.GAICompanionCreator, userInputText, secondResponse);
+
+                Debug.Log($"Resposta final da IA: {thirdResponse}");
+
+                this.OutputTextField.text = thirdResponse;
+
+                this.OutputScreen.SetActive(true);
+
+                await WaitForClick(leftClickAction);
+
+                this.OutputTextField.text = string.Empty;
+                this.OutputScreen.SetActive(false);
+
+                spaceShip.GetInputSystem.UI.Disable();
+                leftClickAction.Disable();
+                this.PlayerSpaceNavigator.SetActive(true);
+
+                this.spaceShip.OrbitControlFlag = true;
             }
 
         }

@@ -46,13 +46,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sourceMaterial: {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
-  upperColor: {r: 0, g: 0, b: 1, a: 1}
-  lowerColor: {r: 1, g: 1, b: 1, a: 1}
+  upperColor: {r: 0.9481132, g: 1, b: 0.9986627, a: 1}
+  lowerColor: {r: 1, g: 0.9703052, b: 0.8537736, a: 1}
   brightness: 1
   innerMeshRadius: 300
   outerMesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727, type: 3}
   outerMeshRadius: 1
-  height: 30
+  height: 70
   density: 20
   clouds: {fileID: 4052103374315045696}
   weight: 3
@@ -90,7 +90,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1132371391802639575
 Transform:
   m_ObjectHideFlags: 0
@@ -107,7 +107,6 @@ Transform:
   - {fileID: 6079722918718027048}
   - {fileID: 8298394092366461345}
   - {fileID: 8880369236888150118}
-  - {fileID: 2901734264012035791}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2687967245627099150
@@ -137,8 +136,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2687967245627099150}
   serializedVersion: 2
-  m_LocalRotation: {x: 1.4884437e-10, y: 0.9999942, z: 0.0034051621, w: -0.000000043711136}
-  m_LocalPosition: {x: 0, y: 0.00068102847, z: -0.099997684}
+  m_LocalRotation: {x: -0.0015695653, y: 0.9984117, z: 0.03664323, w: 0.042765673}
+  m_LocalPosition: {x: 0.008527971, y: 0.007330376, z: -0.09936569}
   m_LocalScale: {x: 330, y: 330, z: 330}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -159,7 +158,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2687967245627099150}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -212,141 +211,6 @@ MonoBehaviour:
   parent: {fileID: 1217279075250494433}
   cachedMeshFilter: {fileID: 2131933002159645441}
   cachedMeshRenderer: {fileID: 1492713359067579260}
---- !u!1 &5416556626784457700
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2901734264012035791}
-  - component: {fileID: 8643441997049481242}
-  - component: {fileID: 1020387160246630803}
-  - component: {fileID: 2423519820401184089}
-  m_Layer: 0
-  m_Name: Ocean
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2901734264012035791
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5416556626784457700}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1132371391802639575}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8643441997049481242
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5416556626784457700}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5de2855d40c4cfa4da722a6c7ae99c9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  radius: 296
-  detail: 1.2
-  cloudShadow: {fileID: 4052103374315045696}
-  observers: []
-  surfaceMaterial: {fileID: 2100000, guid: 34fa7823db602ed43b123c622be1ddbf, type: 2}
-  surfaceColor: {r: 0.007843138, g: 0.3647059, b: 0.5019608, a: 1}
-  surfaceDensity: 1
-  surfaceMinimumOpacity: 0
-  surfaceSmoothness: 0.9
-  surfaceTexture: {fileID: 2800000, guid: 14f5906f302fa6e4c96d738618666ff5, type: 3}
-  surfaceTiling: {x: 100, y: 1000, z: 0, w: 0}
-  surfaceRange: {x: 200, y: 10, z: 0, w: 0}
-  surfaceStrength: {x: 0.5, y: 0, z: 0, w: 0}
-  underwaterColor: {r: 0.007843138, g: 0.3647059, b: 0.5019608, a: 1}
-  underwaterExtinction: {x: 1, y: 1, z: 2, w: 0.1}
-  underwaterExtinctionRange: 10
-  underwaterDensity: 0.5
-  underwaterMinimumOpacity: 0
-  underwaterLightingSharpness: 5
-  underwaterShadowRange: 10
-  wavesTexture: {fileID: 2800000, guid: 14f5906f302fa6e4c96d738618666ff5, type: 3}
-  wavesOffset: {fileID: 2800000, guid: 41156fa711f40054f94fecbd12f53c57, type: 3}
-  wavesSpeed: 3
-  wavesTiling: 100
-  wavesDisplacement: 0
-  ripplesStrength: 0.5
-  ripplesTiling: 10
-  fade: 0
-  fadeDistance: 1000
-  caustics: 1
-  causticsTexture: {fileID: 11700000, guid: f968585bd4a33c64e9699bc8a9c15972, type: 3}
-  causticsLight: {fileID: 0}
-  causticsSpeed: 0.5
-  causticsTiling: 0.5
-  causticsOpacity: 1
-  causticsPower: 2
-  causticsMaxDepth: 10
-  causticsSurfaceSharpness: 10
-  causticsDeepSharpness: 10
---- !u!114 &1020387160246630803
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5416556626784457700}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 96c98371174714d42a843115bb1a40f4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  material: {fileID: 2100000, guid: a902ebd8a60aae44ab89768a890ae962, type: 2}
-  brightness: 0.01
-  count: 5000
-  rayLight: {fileID: 0}
-  range: 10
-  thickness: 0.1
-  length: 3
-  drift: 1
-  maxDepth: 5
-  surfaceSharpness: 11
-  deepSharpness: 11
-  flickerRateMin: 10
-  flickerRateMax: 50
-  brightnessMin: 0
---- !u!114 &2423519820401184089
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5416556626784457700}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c8ac913cb969b2c46ad94fb406fbed77, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  material: {fileID: 2100000, guid: 21b7ce6eeb880614ab2fd340ed34ec79, type: 2}
-  brightness: 0.2
-  mainTex: {fileID: 2800000, guid: e30128ebb20cd4140bae1bf7400d5ddb, type: 3}
-  cells: {x: 8, y: 8}
-  count: 5000
-  range: 10
-  radius: 0.01
-  drift: 1
-  maxDepth: 20
-  surfaceSharpness: 500
-  deepSharpness: 600
-  brightnessMin: 0
 --- !u!1 &5850501138692572624
 GameObject:
   m_ObjectHideFlags: 0
@@ -391,8 +255,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7196e84cb76419e4d8e78e00afe49e83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  coverageTex: {fileID: 2800000, guid: 3ef121d68cacb2c46be7309b294d73c3, type: 3}
-  carveEdge: 0
+  coverageTex: {fileID: 2800000, guid: 16989394c82b5b94aba6d02b6bbc69d5, type: 3}
+  carveEdge: 0.6
   carveCore: 1
   scale: 0.1
   speed: 0
@@ -425,7 +289,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6583947798262558718}
   serializedVersion: 2
-  m_LocalRotation: {x: 1.4884437e-10, y: 0.9999942, z: 0.0034051621, w: -0.000000043711136}
+  m_LocalRotation: {x: -0.0015695405, y: 0.9984117, z: 0.03664296, w: 0.042765312}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -447,7 +311,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6583947798262558718}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 3
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -599,7 +463,7 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 22a78d284d0584347b177b84eb20c50f, type: 3}
   maskTextures: []
   gradientTextures:
-  - {fileID: 2800000, guid: c0e810ae7c1a94a48849c880ba4bb33f, type: 3}
+  - {fileID: 2800000, guid: 59d3a0e77727fb344a1ecb152282c6e3, type: 3}
   detailTextures: []
 --- !u!1 &8127653077475889791
 GameObject:

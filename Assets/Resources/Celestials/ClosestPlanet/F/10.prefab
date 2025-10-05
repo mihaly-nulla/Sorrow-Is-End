@@ -13,6 +13,10 @@ PrefabInstance:
       value: 0.734
       objectReference: {fileID: 0}
     - target: {fileID: 575426485634540285, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
+      propertyPath: speed
+      value: 0.002
+      objectReference: {fileID: 0}
+    - target: {fileID: 575426485634540285, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: carveEdge
       value: 0.49
       objectReference: {fileID: 0}
@@ -61,16 +65,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
+      propertyPath: brightness
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: lowerColor.b
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: lowerColor.g
-      value: 0.92156863
+      value: 0.9700333
       objectReference: {fileID: 0}
     - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: lowerColor.r
-      value: 0
+      value: 0.6179246
       objectReference: {fileID: 0}
     - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: upperColor.g
@@ -82,7 +90,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1492713359067579260, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1501422668172248646, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: heightTextures.Array.size
@@ -99,18 +107,18 @@ PrefabInstance:
     - target: {fileID: 1501422668172248646, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: 'gradientTextures.Array.data[0]'
       value: 
-      objectReference: {fileID: 2800000, guid: 916c13b2c4e871745a15d1a2dea34c41, type: 3}
+      objectReference: {fileID: 2800000, guid: 2aaa3417536d19a43b9d58cc955c87c3, type: 3}
     - target: {fileID: 2677852431205106157, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: m_Name
       value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 2677852431205106157, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3340124095900820476, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4670129462267172506, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: m_LocalRotation.w

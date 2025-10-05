@@ -3261,6 +3261,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7260483217851289179, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: thrustStrength
+      value: 35
+      objectReference: {fileID: 0}
     - target: {fileID: 7385102714550972791, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_Name
       value: Ship

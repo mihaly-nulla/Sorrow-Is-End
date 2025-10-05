@@ -13,6 +13,10 @@ PrefabInstance:
       value: 0.372
       objectReference: {fileID: 0}
     - target: {fileID: 575426485634540285, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
+      propertyPath: speed
+      value: 0.005
+      objectReference: {fileID: 0}
+    - target: {fileID: 575426485634540285, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: carveEdge
       value: 0.171
       objectReference: {fileID: 0}
@@ -61,16 +65,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
+      propertyPath: brightness
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: lowerColor.b
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: lowerColor.g
-      value: 0.58605623
+      value: 0.78000003
       objectReference: {fileID: 0}
     - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: lowerColor.r
-      value: 0.11764705
+      value: 0.5330188
       objectReference: {fileID: 0}
     - target: {fileID: 1217279075250494433, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: upperColor.b
@@ -86,7 +94,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1492713359067579260, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1501422668172248646, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: heightTextures.Array.size
@@ -110,11 +118,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2677852431205106157, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3340124095900820476, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4670129462267172506, guid: 5473f73f5229be04ca36d4d2ad586375, type: 3}
       propertyPath: m_LocalRotation.w

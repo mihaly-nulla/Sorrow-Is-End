@@ -31,6 +31,7 @@ public class SolarSystemLoader : MonoBehaviour
                     {
                         string key = $"{planetName}_{emotion}_{i}";
                         LoadedPrefabs.Add(key, prefabs[i]);
+
                     }
                 }
             }

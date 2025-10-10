@@ -1502,6 +1502,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 289902862}
   m_CullTransparentMesh: 0
+--- !u!114 &315259278 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4457881411965068356, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+  m_PrefabInstance: {fileID: 1027570648}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &340858210
 GameObject:
   m_ObjectHideFlags: 0
@@ -1635,13 +1646,13 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1027570650}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: InputTextField
+      value: 
+      objectReference: {fileID: 315259278}
+    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: OutputTextField
       value: 
       objectReference: {fileID: 1027570649}
-    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: CelestialResourceID
-      value: ClosestPlanet
-      objectReference: {fileID: 0}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: PlayerSpaceNavigator
       value: 
@@ -1653,26 +1664,6 @@ PrefabInstance:
     - target: {fileID: 1072152825625253163, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Name
       value: Celestial Data
-      objectReference: {fileID: 0}
-    - target: {fileID: 1072152825625253163, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1929118332307058392, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_Radius
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 600
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 600
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 600
       objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3261,9 +3252,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5678263399939067261, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: m_text
+      value: ...
+      objectReference: {fileID: 0}
+    - target: {fileID: 7260483217851289179, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: ignoreBody
+      value: 
+      objectReference: {fileID: 1785308190}
     - target: {fileID: 7260483217851289179, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: thrustStrength
-      value: 35
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 7385102714550972791, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_Name
@@ -3376,9 +3375,33 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 240479031}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: spaceShip
+      value: 
+      objectReference: {fileID: 1623897143}
+    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: InputScreen
+      value: 
+      objectReference: {fileID: 382595777}
+    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: OutputScreen
+      value: 
+      objectReference: {fileID: 1027570650}
+    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: InputTextField
+      value: 
+      objectReference: {fileID: 315259278}
+    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: OutputTextField
+      value: 
+      objectReference: {fileID: 1027570649}
+    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: CelestialResourceID
       value: GasGiant
       objectReference: {fileID: 0}
+    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: PlayerSpaceNavigator
+      value: 
+      objectReference: {fileID: 124958955}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: SimpleMeshReferenceHolder
       value: 

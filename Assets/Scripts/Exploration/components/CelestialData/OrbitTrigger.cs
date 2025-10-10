@@ -27,6 +27,7 @@ public class OrbitTrigger : MonoBehaviour
 
     public GameObject OutputScreen;
     public TMP_Text OutputTextField;
+    public TMP_Text InputTextField;
 
     private CompanionCreator GAICompanionCreator;
 
@@ -130,6 +131,7 @@ public class OrbitTrigger : MonoBehaviour
             string secondResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "test", this.GAICompanionCreator, userInputText, "");
 
             this.InputScreen.SetActive(false);
+            this.InputTextField.text = string.Empty;
 
             if (this.SimpleMeshReferenceHolder != null)
             {

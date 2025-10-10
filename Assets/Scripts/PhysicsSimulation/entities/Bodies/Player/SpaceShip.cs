@@ -30,6 +30,7 @@ public class SpaceShip : MonoBehaviour //
 
     private CelestialBody orbitingBody; //
     private bool isOrbitLocked = false;
+    public CelestialBody ignoreBody;
     public float lockOrbitSmoothTime = 0.5f;
 
     public bool OrbitControlFlag = false;
@@ -148,7 +149,7 @@ public class SpaceShip : MonoBehaviour //
         {
             // Gravidade
             //
-            Vector3 gravity = NBodySimulation.CalculateAcceleration(rb.position); //
+            Vector3 gravity = NBodySimulation.CalculateAcceleration(rb.position, ignoreBody); //
             rb.AddForce(gravity, ForceMode.Acceleration); //
 
             // Propulsores

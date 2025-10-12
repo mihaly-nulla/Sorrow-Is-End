@@ -143,7 +143,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 547887391676492878, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 626462245547194526, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
       propertyPath: 'heightTextures.Array.data[0]'
@@ -213,6 +213,14 @@ PrefabInstance:
       propertyPath: radius
       value: 490
       objectReference: {fileID: 0}
+    - target: {fileID: 2769839908405484737, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
+      propertyPath: material
+      value: 
+      objectReference: {fileID: 2100000, guid: 60e082802f0437646b349f4d2cd75529, type: 2}
+    - target: {fileID: 2769839908405484737, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
+      propertyPath: oceanFade
+      value: 
+      objectReference: {fileID: 1091629073438897992}
     - target: {fileID: 2769839908405484737, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
       propertyPath: globalTiling.x
       value: 3079
@@ -319,7 +327,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4978585909635142747, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4978585909635142747, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -399,7 +407,7 @@ PrefabInstance:
       objectReference: {fileID: 2800000, guid: d47575988fe253c429f1de0a5f122359, type: 3}
     - target: {fileID: 8813964310067672476, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -410,8 +418,48 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2981958974918965224, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2320317250562198955}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 547887391676492878, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -1310337829388248394}
   m_SourcePrefab: {fileID: 100100000, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
+--- !u!114 &1091629073438897992 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1972104072343634066, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
+  m_PrefabInstance: {fileID: 1475048652940818394}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5de2855d40c4cfa4da722a6c7ae99c9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!1 &1432725503977872276 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 547887391676492878, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}
+  m_PrefabInstance: {fileID: 1475048652940818394}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &-1310337829388248394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1432725503977872276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: 
+  EnvironmentName: '?'
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
 --- !u!4 &4402944887786405938 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2981958974918965224, guid: fd7f8adcd1b5add49b654f768410aa5f, type: 3}

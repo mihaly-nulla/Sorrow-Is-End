@@ -9,6 +9,7 @@ public class TextInputGrabber : MonoBehaviour
 
     public void GrabInputField(string input)
     {
+        this.InputText = string.Empty;
         this.InputText = input;
 
         if (tcs != null && !tcs.Task.IsCompleted)
@@ -16,6 +17,11 @@ public class TextInputGrabber : MonoBehaviour
             tcs.SetResult(this.InputText);
             tcs = null;
         }
+    }
+
+    public void ClearInputField()
+    {
+        this.InputText = string.Empty;
     }
 
     public Task<string> WaitUntilInputReceivedAsync()

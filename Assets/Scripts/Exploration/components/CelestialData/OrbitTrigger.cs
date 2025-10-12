@@ -35,6 +35,7 @@ public class OrbitTrigger : MonoBehaviour
     [SerializeField] private SpaceShip spaceShip;
     private InputAction leftClickAction;
 
+    public List<CelestialBody> CelestialSatelites = new List<CelestialBody>();
     private SolarSystemDatabaseBuilder databaseBuilder;
     private void Awake()
     {
@@ -95,12 +96,6 @@ public class OrbitTrigger : MonoBehaviour
 
         FirstTime = false;
 
-        if (shouldCountToGameState)
-        {
-            PostProcessingController.Instance.IncrementGameStateValue();
-            PostProcessingController.Instance.AugmentSaturationIntensity();
-            PostProcessingController.Instance.ReduceVignetteIntensity();
-        }
         OrbitEvents.OnPlayerEnteredOrbitFirstTime?.Invoke(celestialBody);
 
         this.OutputScreen.SetActive(false);
@@ -125,18 +120,30 @@ public class OrbitTrigger : MonoBehaviour
 
         if (textGrabber != null)
         {
-
+            this.InputTextField.text = string.Empty;
             string userInputText = await textGrabber.WaitUntilInputReceivedAsync();
 
             string secondResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "test", this.GAICompanionCreator, userInputText, "");
 
             this.InputScreen.SetActive(false);
-            this.InputTextField.text = string.Empty;
 
             if (this.SimpleMeshReferenceHolder != null)
             {
                 SimpleMeshReferenceHolder.SetActive(false);
                 // Sua lógica de spawner precisa de um ID de emoção (ex: "F" para Felicidade)
+                if(this.CelestialSatelites.Count > 0)
+                {
+                    foreach(var satelite in this.CelestialSatelites)
+                    {
+                        var spawner = satelite.GetComponentInChildren<CelestialSpawner>();
+                        var simpleMeshRef = satelite.GetComponentInChildren<SimpleMeshReference>();
+                        simpleMeshRef.gameObject.SetActive(false);
+
+                        spawner.LoadCelestialVariant("A");
+                    }
+                    
+                }
+
                 CelestialData celestialData = Spawner.LoadCelestialVariant(secondResponse);
 
                 Debug.Log($"CelestialData carregado: {celestialData.EnvironmentName}, ID: {celestialData.EnvironmentID}");
@@ -170,6 +177,14 @@ public class OrbitTrigger : MonoBehaviour
 
                 spaceShip.GetInputSystem.UI.Disable();
                 leftClickAction.Disable();
+
+                if (shouldCountToGameState)
+                {
+                    PostProcessingController.Instance.IncrementGameStateValue();
+                    PostProcessingController.Instance.AugmentSaturationIntensity();
+                    PostProcessingController.Instance.ReduceVignetteIntensity();
+                }
+
                 this.PlayerSpaceNavigator.SetActive(true);
 
                 this.spaceShip.OrbitControlFlag = true;

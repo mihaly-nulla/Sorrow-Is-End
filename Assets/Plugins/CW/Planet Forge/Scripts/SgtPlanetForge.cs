@@ -23,29 +23,16 @@ namespace SpaceGraphicsToolkit
 	public class SgtPlanetForge : MonoBehaviour
 	{
 #if UNITY_EDITOR
-
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 300)", false, 10)]
-        public static void CreateMenuItem300()
-        {
-            GetInstance().CreatePlanet(300.0f);
-        }
-
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 500)", false, 10)]
+		[UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 500)", false, 10)]
 		public static void CreateMenuItem500()
 		{
 			GetInstance().CreatePlanet(500.0f);
 		}
 
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 1,000)", false, 10)]
+        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 1000)", false, 10)]
         public static void CreateMenuItem1000()
         {
             GetInstance().CreatePlanet(1000.0f);
-        }
-
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 2,000)", false, 10)]
-        public static void CreateMenuItem2000()
-        {
-            GetInstance().CreatePlanet(2000.0f);
         }
 
         [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 3,000)", false, 10)]
@@ -54,38 +41,11 @@ namespace SpaceGraphicsToolkit
             GetInstance().CreatePlanet(3000.0f);
         }
 
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 4,000)", false, 10)]
-        public static void CreateMenuItem4000()
-        {
-            GetInstance().CreatePlanet(4000.0f);
-        }
-
         [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 5,000)", false, 10)]
 		public static void CreateMenuItem5000()
 		{
 			GetInstance().CreatePlanet(5000.0f);
 		}
-
-
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 6,000)", false, 10)]
-        public static void CreateMenuItem6000()
-        {
-            GetInstance().CreatePlanet(6000.0f);
-        }
-
-
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 7,000)", false, 10)]
-        public static void CreateMenuItem7000()
-        {
-            GetInstance().CreatePlanet(7000.0f);
-        }
-
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 8,000)", false, 10)]
-        public static void CreateMenuItem8000()
-        {
-            GetInstance().CreatePlanet(8000.0f);
-        }
-
 
         [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 9,000)", false, 10)]
         public static void CreateMenuItem9000()
@@ -93,13 +53,11 @@ namespace SpaceGraphicsToolkit
             GetInstance().CreatePlanet(9000.0f);
         }
 
-
         [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 10,000)", false, 10)]
         public static void CreateMenuItem10000()
         {
             GetInstance().CreatePlanet(10000.0f);
         }
-
 
         [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 15,000)", false, 10)]
         public static void CreateMenuItem15000()
@@ -107,28 +65,11 @@ namespace SpaceGraphicsToolkit
             GetInstance().CreatePlanet(15000.0f);
         }
 
-
         [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 20,000)", false, 10)]
         public static void CreateMenuItem20000()
         {
             GetInstance().CreatePlanet(20000.0f);
         }
-
-
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 25,000)", false, 10)]
-        public static void CreateMenuItem25000()
-        {
-            GetInstance().CreatePlanet(25000.0f);
-        }
-
-
-        [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 30,000)", false, 10)]
-        public static void CreateMenuItem30000()
-        {
-            GetInstance().CreatePlanet(30000.0f);
-        }
-
-
 
         [UnityEditor.MenuItem("GameObject/CW/Planet Forge/Planet (Radius = 5,000,000)", false, 10)]
 		public static void CreateMenuItem5000000()
@@ -185,17 +126,15 @@ namespace SpaceGraphicsToolkit
 
 			biome.Color     = true;
 			biome.Variation = 0.336f;
-			biome.Layers.Add(new SgtLandscapeBiome.SgtLandscapeBiomeLayer() { Enabled = true, Displace = true , HeightIndex = 1, HeightMidpoint = 1, HeightRange = 10.0f, GlobalSize = 1000, LocalTiling = new Vector2(1, 1), Strata = 1.0f });
-			biome.Layers.Add(new SgtLandscapeBiome.SgtLandscapeBiomeLayer() { Enabled = true, Displace = true , HeightIndex = 0, HeightMidpoint = 0, HeightRange =  1.0f, GlobalSize = 100 , LocalTiling = new Vector2(1, 1), Strata = 0.2f });
-			biome.Layers.Add(new SgtLandscapeBiome.SgtLandscapeBiomeLayer() { Enabled = true, Displace = false, HeightIndex = 0, HeightMidpoint = 0, HeightRange =  0.1f, GlobalSize = 50  , LocalTiling = new Vector2(1, 1), Strata = 0.2f });
+			biome.Layers.Add(new SgtLandscapeBiome.SgtLandscapeBiomeLayer() { Enabled = true, Displace = true , HeightIndex = 1, HeightMidpoint = 0.5f, HeightRange = 10.0f, GlobalSize = 1000, LocalTiling = new Vector2(1, 1), Strata = 1.0f });
+			biome.Layers.Add(new SgtLandscapeBiome.SgtLandscapeBiomeLayer() { Enabled = true, Displace = true , HeightIndex = 0, HeightMidpoint = 0.0f, HeightRange =  1.0f, GlobalSize = 100 , LocalTiling = new Vector2(1, 1), Strata = 0.2f });
+			biome.Layers.Add(new SgtLandscapeBiome.SgtLandscapeBiomeLayer() { Enabled = true, Displace = false, HeightIndex = 0, HeightMidpoint = 0.0f, HeightRange =  0.1f, GlobalSize = 50  , LocalTiling = new Vector2(1, 1), Strata = 0.2f });
 
-			sky.Clouds          = cloud;
 			sky.InnerMeshRadius = radius;
-			sky.Height          = radius / 10.0f;
-			sky.Lighting        = SgtLight.InstanceCount > 0;
+			sky.Height          = radius / 20.0f;
 
 			ocean.CloudShadow          = cloud;
-			ocean.Radius               = radius - 4;
+			ocean.Radius               = radius;
 			ocean.SurfaceDensity       = 0.2f;
 			ocean.UnderwaterDensity    = 0.2f;
 			ocean.UnderwaterExtinction = new Vector4(1.0f, 1.0f, 2.0f, 0.1f);
@@ -203,9 +142,12 @@ namespace SpaceGraphicsToolkit
 			debris.MainTex = MarineSnowTexture;
 			debris.Cells   = MarineSnowCells;
 
-			cloud.CloudLayers.Add(new SgtCloud.CloudLayerType() { Height = 0.2f, Thickness = 0.3f, Density = 1.0f, Shadow = 2.0f, Shape = 1.0f });
+			cloud.Coverage    = true;
+			cloud.OuterRadius = sky.InnerMeshRadius + sky.Height * 0.55f;
+			cloud.InnerRadius = sky.InnerMeshRadius + sky.Height * 0.45f;
 
 			detail.CoverageTex = ExampleCloudDetail;
+			detail.CarveEdge   = 0.5f;
 			detail.CarveCore   = 1.0f;
 			detail.Channels    = new Vector4(1.3f, 1.0f, 1.0f, 1.0f);
 

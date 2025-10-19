@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 15252a3197e7a5949a2a23e4da1fa9bf
+guid: 8ae6dcdaecd5613459172d8b4e72d68a
 ShaderImporter:
   externalObjects: {}
   defaultTextures: []
@@ -12,6 +12,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 323821
   packageName: Gas Giant Forge
-  packageVersion: 1.2.9
-  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Sky/Required/Shaders/Resources/SgtSky.shader
-  uploadId: 775941
+  packageVersion: 1.3.1
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Cloud/Required/Shaders/SgtCloud.shader
+  uploadId: 793624

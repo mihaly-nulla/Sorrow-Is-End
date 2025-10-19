@@ -1,13 +1,16 @@
 using UnityEngine;
 using CW.Common;
 using System.Collections.Generic;
+using SpaceGraphicsToolkit.Sky;
+using SpaceGraphicsToolkit.LightAndShadow;
+using SpaceGraphicsToolkit.Volumetrics;
 
 namespace SpaceGraphicsToolkit.Cloud
 {
 	/// <summary>This component renders a layer of volumetric clouds around a planet.</summary>
 	[ExecuteInEditMode]
 	[AddComponentMenu("Space Graphics Toolkit/SGT Cloud")]
-	public class SgtCloud : MonoBehaviour, CwChild.IHasChildren
+	public class SgtCloud : SgtVolumeEffect
 	{
 		[System.Serializable]
 		public struct CloudLayerType
@@ -24,7 +27,7 @@ namespace SpaceGraphicsToolkit.Cloud
 		}
 
 		[System.Serializable]
-		public class AlbedoLayerType
+		public class CoverageLayerType
 		{
 			public int Visual;
 
@@ -43,49 +46,73 @@ namespace SpaceGraphicsToolkit.Cloud
 			public Vector4 Layers;
 		}
 
-		[System.Serializable]
-		public class CarveLayerType
-		{
-			public Texture3D Texture;
-
-			public float Tiling;
-
-			[Range(0.0f, 1.0f)] public float Strength;
-
-			public Vector4 Channels;
-		}
+		/// <summary>The Material used to render the cloud.
+		/// NOTE: This must use the <b>SGT / Cloud</b> shader.</summary>
+		public Material Material { set { material = value; } get { return material; } } [SerializeField] private Material material;
 
 		/// <summary>This texture defines where clouds appear around the planet.
 		/// NOTE: This texture should use the equirectangular/cylindrical projection.</summary>
 		public Texture CoverageTex { set { coverageTex = value; } get { return coverageTex; } } [SerializeField] private Texture coverageTex;
 
-		/// <summary>The mesh used to render the clouds.
-		/// NOTE: This should have a radius of one.</summary>
-		public Mesh SphereMesh { set { sphereMesh = value; } get { return sphereMesh; } } [SerializeField] private Mesh sphereMesh;
+		/// <summary>The outer radius of the clouds in local space.</summary>
+		public float OuterRadius { set { outerRadius = value; } get { return outerRadius; } } [SerializeField] private float outerRadius = 500.0f;
+
+		/// <summary>The inner radius of the clouds in local space.</summary>
+		public float InnerRadius { set { innerRadius = value; } get { return innerRadius; } } [SerializeField] private float innerRadius = 490.0f;
+
+		/// <summary>If your clouds are for a gas giant without a solid core, you can specify the altitude where the clouds are culled out to improve performance and reduce graphical issues.</summary>
+		public float CullStrength { set { cullStrength = value; } get { return cullStrength; } } [SerializeField] private float cullStrength = 128;
+
+		/// <summary>The volumetric sorting offset, to make sure it renders in the correct order relative to the sky.</summary>
+		public float SortOffset { set { sortOffset = value; } get { return sortOffset; } } [SerializeField] private float sortOffset = 0.01f;
+
+		/// <summary>The erosion texture is tiled this many times around the planet.
+		/// NOTE: This requires the <b>Material</b> setting to have <b>ERODE</b> enabled.</summary>
+		public float ErodeTiling { set { erodeTiling = value; } get { return erodeTiling; } } [SerializeField] private float erodeTiling = 70.0f;
+
+		/// <summary>The erosion will begin when the camera is within this distance of the clouds.
+		/// NOTE: This requires the <b>Material</b> setting to have <b>ERODE</b> enabled.</summary>
+		public float ErodeRange { set { erodeRange = value; } get { return erodeRange; } } [SerializeField] [Range(0.01f, 0.5f)] private float erodeRange = 0.2f;
+
+		/// <summary>The erosion texture will cut away this much from the cloud cover.
+		/// NOTE: This requires the <b>Material</b> setting to have <b>ERODE</b> enabled.</summary>
+		public float ErodeStrength { set { erodeStrength = value; } get { return erodeStrength; } } [SerializeField] [Range(0.1f, 2.0f)] private float erodeStrength = 2.0f;
 
 		/// <summary>The maximum density of clouds.</summary>
 		public float Density { set { density = value; } get { return density; } } [SerializeField] private float density = 5000.0f;
 
-		/// <summary>The width/height of the generated cloud texture.</summary>
-		public int Resolution { set { resolution = value; } get { return resolution; } } [SerializeField] private int resolution = 512;
+		/// <summary>The height of the generated cloud texture. The width will be set to double this.</summary>
+		public int Resolution { set { resolution = value; } get { return resolution; } } [SerializeField] private int resolution = 1024;
 
 		/// <summary>Use a high precision cloud texture for smoother results?</summary>
 		public bool HighPrecision { set { highPrecision = value; } get { return highPrecision; } } [SerializeField] private bool highPrecision = true;
 
-		/// <summary>If your clouds need higher detail up close you can increase the </summary>
-		public float Warp { set { warp = value; } get { return warp; } } [SerializeField] [Range(0.0f, 2.0f)] private float warp = 1.0f;
-
 		/// <summary>The color of the clouds.</summary>
 		public Color Color { set { color = value; } get { return color; } } [SerializeField] private Color color = Color.white;
 
-		/// <summary>The density of the clouds when calculating lighting.</summary>
-		public float ShadowDensity { set { shadowDensity = value; } get { return shadowDensity; } } [SerializeField] private float shadowDensity = 10.0f;
+		/// <summary>The color values will be multiplied by this.</summary>
+		public Color Color2 { set { color2 = value; } get { return color2; } } [SerializeField] private Color color2 = Color.white;
 
-		/// <summary>The depth of the light samples, which changes how the lighting looks.</summary>
-		public float ShadowOffset { set { shadowOffset = value; } get { return shadowOffset; } } [SerializeField] private float shadowOffset = 0.5f;
+		/// <summary>The color of the clouds.</summary>
+		public float Brightness { set { brightness = value; } get { return brightness; } } [SerializeField] private float brightness = 1.0f;
 
-		/// <summary>This allows you to control the settings for each cloud layer. Cloud layers are defined in the <b>Coverage</b> texture's RGBA channels up to a maximum of 4 cloud layers.</summary>
-		public List<CloudLayerType> CloudLayers { get { if (cloudLayers == null) cloudLayers = new List<CloudLayerType>(); return cloudLayers; } } [SerializeField] private List<CloudLayerType> cloudLayers;
+		/// <summary>How much sunlight is blocked underneath clouds.</summary>
+		public float ShadowDensity { set { shadowDensity = value; } get { return shadowDensity; } } [SerializeField] [Range(0.0f, 1.0f)] private float shadowDensity = 0.1f;
+
+		/// <summary>How much the shadows darken the planet or ocean.</summary>
+		public float ShadowOpacity { set { shadowOpacity = value; } get { return shadowOpacity; } } [SerializeField] [Range(0.0f, 10.0f)] private float shadowOpacity = 1.0f;
+
+		/// <summary>How much the shadows darken the planet or ocean.</summary>
+		public float ShadowOffset { set { shadowOffset = value; } get { return shadowOffset; } } [SerializeField] [Range(0.001f, 1.0f)] private float shadowOffset = 0.6f;
+
+		/// <summary>The detail of the shadows when ray marching.</summary>
+		public float ShadowDetail { set { shadowDetail = value; } get { return shadowDetail; } } [SerializeField] [Range(0.0f, 1.0f)] private float shadowDetail = 0.8f;
+
+		/// <summary>The near detail of the clouds when ray marching.</summary>
+		public float NearDetail { set { nearDetail = value; } get { return nearDetail; } } [SerializeField] [Range(0.0f, 1.0f)] private float nearDetail = 0.07f;
+
+		/// <summary>The distant detail of the clouds when ray marching.</summary>
+		public float FarDetail { set { farDetail = value; } get { return farDetail; } } [SerializeField] [Range(0.0f, 1.0f)] private float farDetail = 0.0f;
 
 		/// <summary>Generate a coverage texture for the cloud rendering?</summary>
 		public bool Coverage { set { coverage = value; } get { return coverage; } } [SerializeField] private bool coverage;
@@ -94,28 +121,7 @@ namespace SpaceGraphicsToolkit.Cloud
 		public SgtCloudBundle CoverageBundle { set { coverageBundle = value; } get { return coverageBundle; } } [SerializeField] private SgtCloudBundle coverageBundle;
 
 		/// <summary>This allows you to add bands of texture from the <b>CoverageBundle</b>.</summary>
-		public List<AlbedoLayerType> CoverageLayers { get { if (coverageLayers == null) coverageLayers = new List<AlbedoLayerType>(); return coverageLayers; } } [SerializeField] [UnityEngine.Serialization.FormerlySerializedAs("albedoLayers")] private List<AlbedoLayerType> coverageLayers;
-
-		/// <summary>Generate an albedo texture for the cloud rendering?</summary>
-		public bool Albedo { set { albedo = value; } get { return albedo; } } [SerializeField] private bool albedo;
-
-		/// <summary>If you want the <b>CoverageTex</b> to be colored, you can specify a gradient texture.</summary>
-		public Texture2D AlbedoGradientTex { set { albedoGradientTex = value; } get { return albedoGradientTex; } } [SerializeField] private Texture2D albedoGradientTex;
-
-		/// <summary>The <b>GradientTex</b> will begin from this coordinate.</summary>
-		public float AlbedoVariationX { set { albedoVariationX = value; } get { return albedoVariationX; } } [SerializeField] [Range(0.0f, 1.0f)] private float albedoVariationX;
-
-		/// <summary>The <b>GradientTex</b> will begin from this coordinate.</summary>
-		public float AlbedoVariationY { set { albedoVariationY = value; } get { return albedoVariationY; } } [SerializeField] [Range(0.0f, 1.0f)] private float albedoVariationY;
-
-		/// <summary>The <b>GradientTex</b> will be offset by this amount based on the planet latitude.</summary>
-		public float AlbedoLatitudeX { set { albedoLatitudeX = value; } get { return AlbedoLatitudeX; } } [SerializeField] [Range(0.0f, 1.0f)] private float albedoLatitudeX = 0.1f;
-
-		/// <summary>The <b>GradientTex</b> will offset by this amount based on the <b>AlbedoGradientTex</b>.</summary>
-		public float AlbedoStrataY { set { albedoStrataY = value; } get { return albedoStrataY; } } [SerializeField] [Range(0.0f, 1.0f)] private float albedoStrataY = 0.1f;
-
-		/// <summary>Carve the clouds with 3D noise textures?</summary>
-		public List<CarveLayerType> CarveLayers { get { if (carveLayers == null) carveLayers = new List<CarveLayerType>(); return carveLayers; } } [SerializeField] private List<CarveLayerType> carveLayers;
+		public List<CoverageLayerType> CoverageLayers { get { if (coverageLayers == null) coverageLayers = new List<CoverageLayerType>(); return coverageLayers; } } [SerializeField] [UnityEngine.Serialization.FormerlySerializedAs("albedoLayers")] private List<CoverageLayerType> coverageLayers;
 
 		/// <summary>If the <b>SgtCloudDetail</b> components have changed, calling this will force them to update.</summary>
 		public void MarkDetailDirty()
@@ -124,62 +130,57 @@ namespace SpaceGraphicsToolkit.Cloud
 		}
 
 		[System.NonSerialized]
+		private static Mesh sphereMesh;
+
+		[System.NonSerialized]
+		private MaterialPropertyBlock properties;
+
+		[System.NonSerialized]
 		private bool dirtyDetail = true;
 
 		[System.NonSerialized]
-		private RenderTexture generatedTexture;
+		private RenderTexture generatedCoverageTexture;
 
 		[System.NonSerialized]
-		private RenderTexture generatedAlbedoTexture;
+		private Matrix4x4 generatedMatrix;
 
 		[System.NonSerialized]
-		private Matrix4x4 generatedMatrix = Matrix4x4.identity;
-
-		[System.NonSerialized]
-		private Vector4 generatedOpacity;
-
-		[System.NonSerialized]
-		private Vector4 generatedHeight;
-
-		[SerializeField]
-		private SgtCloudModel model;
+		private Vector3 generatedDirection;
 
 		[System.NonSerialized]
 		private List<SgtCloudDetail> detailLayers = new List<SgtCloudDetail>();
 
 		[System.NonSerialized]
-		private static Material coverageMaterial;
+		private Material coverageMaterial;
 
-		private static MaterialPropertyBlock tempProperties;
+		private static readonly int _SGT_CoverageTex          = Shader.PropertyToID("_SGT_CoverageTex");
+		private static readonly int _SGT_CoverageTex_Size     = Shader.PropertyToID("_SGT_CoverageTex_Size");
+		private static readonly int _SGT_Size                 = Shader.PropertyToID("_SGT_Size");
+		private static readonly int _SGT_CullStrength         = Shader.PropertyToID("_SGT_CullStrength");
+		private static readonly int _SGT_CoverageSize         = Shader.PropertyToID("_SGT_CoverageSize");
+		private static readonly int _SGT_Density              = Shader.PropertyToID("_SGT_Density");
+		private static readonly int _SGT_LightStep            = Shader.PropertyToID("_SGT_LightStep");
+		private static readonly int _SGT_Color                = Shader.PropertyToID("_SGT_Color");
+		private static readonly int _SGT_Color2               = Shader.PropertyToID("_SGT_Color2");
+		private static readonly int _SGT_RectCount            = Shader.PropertyToID("_SGT_RectCount");
+		private static readonly int _SGT_RectDataA            = Shader.PropertyToID("_SGT_RectDataA");
+		private static readonly int _SGT_RectDataB            = Shader.PropertyToID("_SGT_RectDataB");
+		private static readonly int _SGT_RectDataC            = Shader.PropertyToID("_SGT_RectDataC");
+		private static readonly int _SGT_WorldToCloud         = Shader.PropertyToID("_SGT_WorldToCloud");
+		private static readonly int _SGT_CloudToWorld         = Shader.PropertyToID("_SGT_CloudToWorld");
+		private static readonly int _SGT_Detail               = Shader.PropertyToID("_SGT_Detail");
+		private static readonly int _SGT_ShadowDensity        = Shader.PropertyToID("_SGT_ShadowDensity");
+		private static readonly int _SGT_CloudShadowTex       = Shader.PropertyToID("_SGT_CloudShadowTex");
+		private static readonly int _SGT_CloudShadowMatrix    = Shader.PropertyToID("_SGT_CloudShadowMatrix");
+		private static readonly int _SGT_CloudShadowDirection = Shader.PropertyToID("_SGT_CloudShadowDirection");
+		private static readonly int _SGT_CloudShadowOpacity   = Shader.PropertyToID("_SGT_CloudShadowOpacity");
+		private static readonly int _SGT_ErodeData            = Shader.PropertyToID("_SGT_ErodeData");
 
-		private static int _SGT_CoverageTex          = Shader.PropertyToID("_SGT_CoverageTex");
-		private static int _SGT_OldGradientTex       = Shader.PropertyToID("_SGT_OldGradientTex");
-		private static int _SGT_NewGradientTex       = Shader.PropertyToID("_SGT_NewGradientTex");
-		private static int _SGT_OldNewTransition     = Shader.PropertyToID("_SGT_OldNewTransition");
-		private static int _SGT_CoverageSize         = Shader.PropertyToID("_SGT_CoverageSize");
-		private static int _SGT_CloudWarp            = Shader.PropertyToID("_SGT_CloudWarp");
-		private static int _SGT_Matrix               = Shader.PropertyToID("_SGT_Matrix");
-		private static int _SGT_CloudCoverageTex     = Shader.PropertyToID("_SGT_CloudCoverageTex");
-		private static int _SGT_GradientTex          = Shader.PropertyToID("_SGT_GradientTex");
-		private static int _SGT_Variation            = Shader.PropertyToID("_SGT_Variation");
-		private static int _SGT_RectCount            = Shader.PropertyToID("_SGT_RectCount");
-		private static int _SGT_RectDataA            = Shader.PropertyToID("_SGT_RectDataA");
-		private static int _SGT_RectDataB            = Shader.PropertyToID("_SGT_RectDataB");
-		private static int _SGT_RectDataC            = Shader.PropertyToID("_SGT_RectDataC");
-
-		public RenderTexture GeneratedTexture
+		public RenderTexture GeneratedCoverageTexture
 		{
 			get
 			{
-				return generatedTexture;
-			}
-		}
-
-		public RenderTexture GeneratedAlbedoTexture
-		{
-			get
-			{
-				return generatedAlbedoTexture;
+				return generatedCoverageTexture;
 			}
 		}
 
@@ -191,33 +192,12 @@ namespace SpaceGraphicsToolkit.Cloud
 			}
 		}
 
-		public Vector4 GeneratedHeight
+		public Vector3 GeneratedDirection
 		{
 			get
 			{
-				return generatedHeight;
+				return generatedDirection;
 			}
-		}
-
-		public Vector4 GeneratedOpacity
-		{
-			get
-			{
-				return generatedOpacity;
-			}
-		}
-
-		public SgtCloudModel Model
-		{
-			get
-			{
-				return model;
-			}
-		}
-
-		public bool HasChild(CwChild child)
-		{
-			return child == model;
 		}
 
 		public static SgtCloud Create(int layer = 0, Transform parent = null)
@@ -230,114 +210,229 @@ namespace SpaceGraphicsToolkit.Cloud
 			return CwHelper.CreateGameObject("Cloud", layer, parent, localPosition, localRotation, localScale).AddComponent<SgtCloud>();
 		}
 
+		public List<SgtLight> GetLights()
+		{
+			var mask   = 1 << gameObject.layer;
+			var lights = SgtLight.Find(mask, transform.position);
+
+			SgtLight.FilterOut(transform.position);
+			SgtLight.Write(transform.position, 1.0f, transform, null, SgtLight.MAX_LIGHTS);
+
+			return lights;
+		}
+
+		public override void CalculateSortDistance(Vector3 worldPoint)
+		{
+			sortDistance = Vector3.Distance(worldPoint, transform.position) - sortOffset;
+		}
+
+		public override void RenderWaterBuffers(SgtVolumeManager manager, Camera finalCamera, int frame, Vector2Int renderSize)
+		{
+		}
+
+		public override void RenderBuffers(SgtVolumeManager manager, Camera finalCamera, int frame, Vector2Int renderSize)
+		{
+			if (material != null)
+			{
+				CwHelper.SetTempMaterial(properties);
+
+				if (generatedCoverageTexture != null)
+				{
+					properties.SetTexture(_SGT_CoverageTex, generatedCoverageTexture);
+					properties.SetVector(_SGT_CoverageTex_Size, new Vector4(generatedCoverageTexture.width, generatedCoverageTexture.height));
+				}
+				else if (coverageTex != null)
+				{
+					properties.SetTexture(_SGT_CoverageTex, coverageTex);
+					properties.SetVector(_SGT_CoverageTex_Size, new Vector4(coverageTex.width, coverageTex.height));
+				}
+				
+				var inflate = 1.02f;
+				var radO = 1.0f;
+				var radI = radO * (innerRadius / outerRadius);
+
+				var mat = transform.localToWorldMatrix * Matrix4x4.Scale(Vector3.one * outerRadius);
+
+				var scale      = outerRadius * 2.0f;
+				var worldToSky = Matrix4x4.Scale(new Vector3(scale, scale, scale)) * transform.worldToLocalMatrix;
+				var detailX    = (radO - radI) / radO / Mathf.Lerp(5, 100, nearDetail);
+				var detailY    = Mathf.Lerp(1.05f, 1.0f, farDetail);
+				var detailZ    = detailX * Mathf.Lerp(200.0f, 1.0f, shadowDetail);
+
+				properties.SetMatrix(_SGT_WorldToCloud, mat.inverse);
+				properties.SetMatrix(_SGT_CloudToWorld, mat);
+
+				properties.SetFloat(_SGT_Density, density);
+				properties.SetFloat(_SGT_LightStep, (radO - radI) / radO * shadowOffset);
+				properties.SetColor(_SGT_Color, color * brightness);
+				properties.SetColor(_SGT_Color2, color2 * brightness);
+				properties.SetVector(_SGT_Detail, new Vector4(detailX, detailY, detailZ));
+				properties.SetFloat(_SGT_ShadowDensity, shadowDensity);
+				properties.SetVector(_SGT_Size, new Vector4((radI + radO) * 0.5f, 2.0f / (radO - radI), radO, radI));
+				properties.SetFloat(_SGT_CullStrength, cullStrength);
+
+				// Erode
+				properties.SetVector(_SGT_ErodeData, new Vector4(erodeTiling, erodeStrength, erodeRange, 1.0f / erodeRange));
+
+				SgtVolumeCamera.AddDrawMesh(sphereMesh, 0, transform.localToWorldMatrix * Matrix4x4.Scale(Vector3.one * outerRadius * inflate * 2.0f), material, 0, properties);
+			}
+		}
+
+		public void RandomizeColorHue()
+		{
+			var h = 0.0f;
+			var s = 0.0f;
+			var v = 0.0f;
+
+			Color.RGBToHSV(color, out h, out s, out v);
+
+			h = UnityEngine.Random.value;
+
+			color = Color.HSVToRGB(h, s, v);
+		}
+
+		public void RandomizeColor2Hue()
+		{
+			var h = 0.0f;
+			var s = 0.0f;
+			var v = 0.0f;
+
+			Color.RGBToHSV(color2, out h, out s, out v);
+
+			h = UnityEngine.Random.value;
+
+			color2 = Color.HSVToRGB(h, s, v);
+		}
+
 		public void RandomizeCoverageLayers()
 		{
 			if (coverageLayers != null)
 			{
-				foreach (var albedoLayer in coverageLayers)
+				foreach (var coverageLayer in coverageLayers)
 				{
-					if (albedoLayer != null)
+					if (coverageLayer != null)
 					{
 						var maxVisual = coverageBundle != null ? coverageBundle.Slices.Count : int.MaxValue;
 
-						albedoLayer.Visual    = Random.Range(0, maxVisual);
-						albedoLayer.Height    = Random.Range(0.1f, 0.9f);
-						albedoLayer.Thickness = Random.Range(0.02f, 0.2f);
-						albedoLayer.Offset    = Random.Range(0.0f, 1.0f);
-						albedoLayer.Speed     = Random.Range(-0.001f, 0.001f);
-						albedoLayer.Tiling    = Random.Range(1, 5);
-						albedoLayer.Opacity   = Random.Range(0.5f, 1.0f);
-						albedoLayer.Layers    = new Vector4(Random.Range(0.5f, 1.0f), Random.Range(0.5f, 1.0f), Random.Range(0.5f, 1.0f), Random.Range(0.5f, 1.0f));
+						coverageLayer.Visual    = Random.Range(0, maxVisual);
+						coverageLayer.Height    = Random.Range(0.1f, 0.9f);
+						coverageLayer.Thickness = Random.Range(0.02f, 0.2f);
+						coverageLayer.Offset    = Random.Range(0.0f, 1.0f);
+						coverageLayer.Speed     = Random.Range(-0.001f, 0.001f);
+						coverageLayer.Tiling    = Random.Range(1, 5);
+						coverageLayer.Opacity   = Random.Range(0.5f, 1.0f);
+						coverageLayer.Layers    = new Vector4(Random.Range(0.5f, 1.0f), Random.Range(0.5f, 1.0f), Random.Range(0.5f, 1.0f), Random.Range(0.5f, 1.0f));
 					}
 				}
 			}
 		}
 
-		protected virtual void OnEnable()
+		public void ApplyShadowSettings(MaterialPropertyBlock properties)
 		{
-			CheckGeneratedTexture();
-			CheckGeneratedAlbedoTexture();
-
-			if (model == null)
+			if (coverage == true)
 			{
-				model = SgtCloudModel.Create(this);
-			}
-
-			if (tempProperties == null) tempProperties = new MaterialPropertyBlock();
-
-			model.CachedMeshRenderer.enabled           = true;
-			model.CachedMeshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-		}
-
-		private void CheckGeneratedTexture()
-		{
-			var format = highPrecision == true ? RenderTextureFormat.ARGBFloat : RenderTextureFormat.ARGB32;
-
-			if (generatedTexture != null)
-			{
-				if (generatedTexture.width != resolution || generatedTexture.height != resolution || generatedTexture.format != format)
+				if (generatedCoverageTexture == null)
 				{
-					generatedTexture.Release();
-
-					generatedTexture.format = format;
-					generatedTexture.width  = resolution;
-					generatedTexture.height = resolution;
-
-					generatedTexture.Create();
+					UpdateCoverage();
 				}
+
+				properties.SetTexture(_SGT_CloudShadowTex, generatedCoverageTexture);
+				properties.SetMatrix(_SGT_CloudShadowMatrix, generatedMatrix);
+				properties.SetVector(_SGT_CloudShadowDirection, generatedDirection);
+				properties.SetVector(_SGT_CloudShadowOpacity, new Vector4(shadowOpacity, 0.0f, 0.0f, 0.0f));
+			}
+			else if (coverageTex != null)
+			{
+				properties.SetTexture(_SGT_CloudShadowTex, coverageTex);
+				properties.SetMatrix(_SGT_CloudShadowMatrix, generatedMatrix);
+				properties.SetVector(_SGT_CloudShadowDirection, generatedDirection);
+				properties.SetVector(_SGT_CloudShadowOpacity, new Vector4(shadowOpacity, 0.0f, 0.0f, 0.0f));
 			}
 			else
 			{
-				var mips = Mathf.FloorToInt(Mathf.Log(Mathf.Max(resolution, resolution), 2)) + 1;
-				var desc = new RenderTextureDescriptor(resolution, resolution, format, 0, mips);
-
-				desc.sRGB = false;
-
-				generatedTexture = new RenderTexture(desc);
-				generatedTexture.hideFlags         = HideFlags.DontSave;
-				generatedTexture.enableRandomWrite = true;
-				generatedTexture.wrapMode          = TextureWrapMode.Clamp;
-				generatedTexture.useMipMap         = true;
-				generatedTexture.autoGenerateMips  = false;
-
-				generatedTexture.Create();
+				ClearShadowSettings(properties);
 			}
 		}
 
-		private void CheckGeneratedAlbedoTexture()
+		public static void ClearShadowSettings(MaterialPropertyBlock properties)
 		{
-			if (albedo == false || resolution <= 0)
+			properties.SetVector(_SGT_CloudShadowOpacity, new Vector4(0.0f, 0.0f, 0.0f, 0.0f));
+		}
+
+		protected override void OnEnable()
+		{
+			base.OnEnable();
+
+			if (sphereMesh == null)
 			{
-				DestroyImmediate(generatedAlbedoTexture);
+				var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+
+				go.hideFlags = HideFlags.DontSave;
+
+				sphereMesh = go.GetComponent<MeshFilter>().sharedMesh;
+
+				DestroyImmediate(go);
 			}
 
-			if (generatedAlbedoTexture != null)
+			if (properties == null)
 			{
-				if (generatedAlbedoTexture.width != resolution || generatedAlbedoTexture.height != resolution)
+				properties = new MaterialPropertyBlock();
+			}
+		}
+
+		protected override void OnDisable()
+		{
+			base.OnDisable();
+
+			if (generatedCoverageTexture != null)
+			{
+				generatedCoverageTexture.Release();
+
+				DestroyImmediate(generatedCoverageTexture);
+			}
+
+			DestroyImmediate(coverageMaterial);
+		}
+
+		private void CheckGeneratedCoverageTexture()
+		{
+			var format = highPrecision == true ? RenderTextureFormat.ARGBFloat : RenderTextureFormat.ARGB32;
+			var width  = resolution * 2;
+			var height = resolution;
+
+			if (coverage == false || resolution <= 0)
+			{
+				DestroyImmediate(generatedCoverageTexture);
+			}
+
+			if (generatedCoverageTexture != null)
+			{
+				if (generatedCoverageTexture.width != width || generatedCoverageTexture.height != height || generatedCoverageTexture.format != format)
 				{
-					generatedAlbedoTexture.Release();
+					generatedCoverageTexture.Release();
 
-					generatedAlbedoTexture.width  = resolution;
-					generatedAlbedoTexture.height = resolution;
+					generatedCoverageTexture.format = format;
+					generatedCoverageTexture.width  = width;
+					generatedCoverageTexture.height = height;
 
-					generatedAlbedoTexture.Create();
+					generatedCoverageTexture.Create();
 				}
 			}
-			else if (albedo == true && resolution > 0)
+			else if (coverage == true && resolution > 0)
 			{
-				var mips = Mathf.FloorToInt(Mathf.Log(Mathf.Max(resolution, resolution), 2)) + 1;
-				var desc = new RenderTextureDescriptor(resolution, resolution, RenderTextureFormat.ARGB32, 0, mips);
+				var mips = Mathf.FloorToInt(Mathf.Log(Mathf.Max(width, height), 2)) + 1;
+				var desc = new RenderTextureDescriptor(width, height, format, 0, mips);
 
 				desc.sRGB = false;
 
-				generatedAlbedoTexture = new RenderTexture(desc);
-				generatedAlbedoTexture.hideFlags         = HideFlags.DontSave;
-				generatedAlbedoTexture.enableRandomWrite = true;
-				generatedAlbedoTexture.wrapMode          = TextureWrapMode.Clamp;
-				generatedAlbedoTexture.useMipMap         = true;
-				generatedAlbedoTexture.autoGenerateMips  = false;
+				generatedCoverageTexture = new RenderTexture(desc);
+				generatedCoverageTexture.hideFlags         = HideFlags.DontSave;
+				generatedCoverageTexture.enableRandomWrite = true;
+				generatedCoverageTexture.wrapMode          = TextureWrapMode.Clamp;
+				generatedCoverageTexture.useMipMap         = true;
+				generatedCoverageTexture.autoGenerateMips  = false;
 
-				generatedAlbedoTexture.Create();
+				generatedCoverageTexture.Create();
 			}
 		}
 
@@ -351,14 +446,14 @@ namespace SpaceGraphicsToolkit.Cloud
 
 		protected virtual void LateUpdate()
 		{
+			UpdateCoverage();
+		}
+
+		private void UpdateCoverage()
+		{
 			if (coverageBundle != null)
 			{
 				coverageBundle.HandleLateUpdate();
-			}
-
-			if (Camera.main == null)
-			{
-				return;
 			}
 
 			if (coverageMaterial == null) coverageMaterial = CwHelper.CreateTempMaterial("Blit Mat2", "Hidden/SgtCloud_Coverage");
@@ -367,35 +462,8 @@ namespace SpaceGraphicsToolkit.Cloud
 			var oldWrite  = GL.sRGBWrite;
 			var oldActive = RenderTexture.active;
 
-			var del = Vector3.Normalize(transform.InverseTransformVector(Camera.main.transform.position - model.transform.position));
-			var lon = Mathf.Atan2(del.x, del.z) * Mathf.Rad2Deg;
-			var lat = -Mathf.Asin(del.y) * Mathf.Rad2Deg;
-			model.transform.localRotation = Quaternion.Euler(lat, lon, 0.0f);
-			//model.transform.localScale = Vector3.one * (radius + height * 1.5f);
-
-			//generatedMatrix = Matrix4x4.Rotate(Quaternion.Euler(-lat, 0.0f, 0.0f) * Quaternion.Euler(0.0f, -lon, 0.0f)) * Matrix4x4.Rotate(Quaternion.Inverse(transform.localRotation));
-			generatedMatrix = model.transform.worldToLocalMatrix;
-
-			generatedOpacity = default(Vector4);
-
-			if (cloudLayers != null)
-			{
-				for (var i = 0; i < 4; i++)
-				{
-					if (cloudLayers.Count > i)
-					{
-						var cloudLayer = cloudLayers[i];
-
-						generatedOpacity[i] = cloudLayer.Density * cloudLayer.Thickness * cloudLayer.Shadow;
-					}
-				}
-			}
-
 			coverageMaterial.SetTexture(_SGT_CoverageTex, coverageTex);
 			coverageMaterial.SetVector(_SGT_CoverageSize, coverageTex != null ? new Vector2(coverageTex.width, coverageTex.height) : Vector2.zero);
-			//coverageMaterial.SetMatrix("_SGT_Matrix", Matrix4x4.Rotate(Quaternion.Inverse(transform.rotation)));
-			coverageMaterial.SetMatrix(_SGT_Matrix, Matrix4x4.Rotate(Quaternion.Euler(-lat, -lon, 0.0f)));
-			coverageMaterial.SetFloat(_SGT_CloudWarp, warp);
 
 			if (dirtyDetail == true)
 			{
@@ -426,8 +494,24 @@ namespace SpaceGraphicsToolkit.Cloud
 				}
 			}
 
-			CheckGeneratedTexture();
-			CheckGeneratedAlbedoTexture();
+			var lights = GetLights();
+
+				if (lights.Count > 0)
+				{
+					var position  = default(Vector3);
+					var direction = default(Vector3);
+					var color     = default(Color);
+					var intensity = default(float);
+
+					SgtLight.Calculate(lights[0], transform.position, outerRadius, transform, null, ref position, ref direction, ref color, ref intensity);
+
+					var mat = transform.localToWorldMatrix * Matrix4x4.Scale(Vector3.one * outerRadius);
+
+					generatedMatrix    = mat.inverse;
+					generatedDirection = direction;
+				}
+
+			CheckGeneratedCoverageTexture();
 
 			coverageMaterial.DisableKeyword("_SGT_DETAIL0");
 			coverageMaterial.DisableKeyword("_SGT_DETAIL1");
@@ -439,117 +523,74 @@ namespace SpaceGraphicsToolkit.Cloud
 
 			if (coverage == true)
 			{
-				coverageMaterial.SetVector(_SGT_Variation, new Vector4(albedoVariationX, albedoVariationY, albedoLatitudeX, albedoStrataY));
-
-				var albedoLayerCount = 0;
+				var coverageLayerCount = 0;
 
 				if (coverageBundle != null && coverageLayers != null && coverageBundle.GetTexture() != null)
 				{
+					coverageMaterial.EnableKeyword("_SGT_GENERATE_COVERAGE");
+
 					var tex = coverageBundle.GetTexture();
 
 					coverageMaterial.SetTexture(_SGT_CoverageTex, tex);
 					coverageMaterial.SetVector(_SGT_CoverageSize, new Vector2(tex.width, tex.height));
 
-					foreach (var albedoLayer in coverageLayers)
+					foreach (var coverageLayer in coverageLayers)
 					{
-						if (albedoLayer != null)
+						if (coverageLayer != null)
 						{
 							if (Application.isPlaying == true)
 							{
-								albedoLayer.Offset = (albedoLayer.Offset + albedoLayer.Speed * Time.deltaTime) % 1.0f;
+								coverageLayer.Offset = (coverageLayer.Offset + coverageLayer.Speed * Time.deltaTime) % 1.0f;
 							}
 
-							var coords = coverageBundle.GetCoords(albedoLayer.Visual);
+							var coords = coverageBundle.GetCoords(coverageLayer.Visual);
 
-							albedoDataA[albedoLayerCount] = new Vector4(albedoLayer.Height, albedoLayer.Thickness, coords.x, coords.y);
-							albedoDataB[albedoLayerCount] = new Vector4(albedoLayer.Offset, albedoLayer.Tiling, albedoLayer.Opacity, 0.0f);
-							albedoDataC[albedoLayerCount] = albedoLayer.Layers;
+							rectDataA[coverageLayerCount] = new Vector4(coverageLayer.Height, coverageLayer.Thickness, coords.x, coords.y);
+							rectDataB[coverageLayerCount] = new Vector4(coverageLayer.Offset, coverageLayer.Tiling, coverageLayer.Opacity, 0.0f);
+							rectDataC[coverageLayerCount] = coverageLayer.Layers;
 
-							albedoLayerCount += 1;
+							coverageLayerCount += 1;
 
-							if (albedoLayerCount >= SGT_MAX_RECTS)
+							if (coverageLayerCount >= SGT_MAX_RECTS)
 							{
 								break;
 							}
 						}
 					}
 
-					if (albedoLayerCount == 0)
+					if (coverageLayerCount == 0)
 					{
-						albedoDataA[albedoLayerCount] = new Vector4(0.5f, 0.5f, 0.0f, 1.0f);
-						albedoDataB[albedoLayerCount] = new Vector4(0.0f, 1.0f, 1.0f, 0.0f);
-						albedoDataC[albedoLayerCount] = new Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+						rectDataA[coverageLayerCount] = new Vector4(0.5f, 0.5f, 0.0f, 1.0f);
+						rectDataB[coverageLayerCount] = new Vector4(0.0f, 1.0f, 1.0f, 0.0f);
+						rectDataC[coverageLayerCount] = new Vector4(1.0f, 1.0f, 1.0f, 1.0f);
 
-						albedoLayerCount += 1;
+						coverageLayerCount += 1;
 					}
 
-					coverageMaterial.SetInt(_SGT_RectCount, albedoLayerCount);
-					coverageMaterial.SetVectorArray(_SGT_RectDataA, albedoDataA);
-					coverageMaterial.SetVectorArray(_SGT_RectDataB, albedoDataB);
-					coverageMaterial.SetVectorArray(_SGT_RectDataC, albedoDataC);
+					coverageMaterial.SetInt(_SGT_RectCount, coverageLayerCount);
+					coverageMaterial.SetVectorArray(_SGT_RectDataA, rectDataA);
+					coverageMaterial.SetVectorArray(_SGT_RectDataB, rectDataB);
+					coverageMaterial.SetVectorArray(_SGT_RectDataC, rectDataC);
 				}
 
-				coverageMaterial.EnableKeyword("_SGT_GENERATE_COVERAGE");
+				Graphics.Blit(default(Texture), generatedCoverageTexture, coverageMaterial, 0);
+
+				generatedCoverageTexture.GenerateMips();
 			}
 			else
 			{
 				coverageMaterial.DisableKeyword("_SGT_GENERATE_COVERAGE");
 			}
 
-			Graphics.Blit(default(Texture), generatedTexture, coverageMaterial, 0);
-
-			// Albedo
-			if (albedo == true)
-			{
-				coverageMaterial.SetTexture(_SGT_CloudCoverageTex, generatedTexture);
-
-				if (albedoGradientTex != null)
-				{
-					coverageMaterial.SetTexture(_SGT_GradientTex, albedoGradientTex);
-
-					coverageMaterial.EnableKeyword("_SGT_GRADIENT_COLORING");
-				}
-				else
-				{
-					coverageMaterial.DisableKeyword("_SGT_GRADIENT_COLORING");
-				}
-
-				Graphics.Blit(default(Texture), generatedAlbedoTexture, coverageMaterial, 1);
-			}
-
 			GL.sRGBWrite = oldWrite;
 			RenderTexture.active = oldActive;
-
-			generatedTexture.GenerateMips();
-
-			if (model != null)
-			{
-				model.CachedMeshFilter.sharedMesh = sphereMesh;
-
-				tempProperties.SetTexture(_SGT_CloudCoverageTex, generatedTexture);
-				tempProperties.SetFloat(_SGT_CloudWarp, warp);
-
-				model.CachedMeshRenderer.SetPropertyBlock(tempProperties);
-			}
 		}
 
 		private static readonly int SGT_MAX_RECTS = 64;
 
-		private static Vector4[] albedoDataA = new Vector4[SGT_MAX_RECTS];
-		private static Vector4[] albedoDataB = new Vector4[SGT_MAX_RECTS];
-		private static Vector4[] albedoDataC = new Vector4[SGT_MAX_RECTS];
-
-		protected virtual void OnDisable()
-		{
-			if (model != null)
-			{
-				model.CachedMeshRenderer.enabled = false;
-			}
-
-			generatedTexture.Release();
-
-			DestroyImmediate(generatedTexture);
-		}
+		private static Vector4[] rectDataA = new Vector4[SGT_MAX_RECTS];
+		private static Vector4[] rectDataB = new Vector4[SGT_MAX_RECTS];
+		private static Vector4[] rectDataC = new Vector4[SGT_MAX_RECTS];
 	}
 }
 
@@ -573,23 +614,41 @@ namespace SpaceGraphicsToolkit.Cloud
 
 			Separator();
 
-			BeginError(Any(tgts, t => t.SphereMesh == null));
-				Draw("sphereMesh", "The mesh used to render the clouds.\n\nNOTE: This should have a radius of one.");
+			BeginError(Any(tgts, t => t.Material == null));
+				Draw("material", "The Material used to render the cloud.\n\nNOTE: This must use the <b>SGT / Cloud</b> shader.");
 			EndError();
+			Draw("outerRadius", "The outer radius of the clouds in local space.");
+			Draw("innerRadius", "The inner radius of the clouds in local space.");
+			Draw("cullStrength", "If your clouds are for a gas giant without a solid core, you can specify the altitude where the clouds are culled out to improve performance and reduce graphical issues.");
 			Draw("density", "The maximum density of clouds.");
-			Draw("resolution", "The width/height of the generated cloud texture.");
+			Draw("resolution", "The height of the generated cloud texture. The width will be set to double this.");
 			Draw("highPrecision", "Use a high precision cloud texture for smoother results?");
-			Draw("warp", "This allows you to increase cloud detail toward the camera, allowing you to use a lower resolution texture that still looks sharp up close.");
 			Draw("color", "The color of the clouds.");
+			Draw("color2", "The color of the clouds.");
+			Draw("brightness", "The color values will be multiplied by this.");
 
 			Separator();
 
-			Draw("shadowDensity", "The density of the clouds when calculating lighting.");
-			Draw("shadowOffset", "The depth of the light samples, which changes how the lighting looks.");
+			Draw("nearDetail", "The near detail of the clouds when ray marching.");
+			Draw("farDetail", "The far detail of the clouds when ray marching.");
+
+			Separator();
+
+			Draw("shadowDensity", "How much sunlight is blocked underneath clouds.");
+			Draw("shadowOffset", "");
+			Draw("shadowOpacity", "How much the shadows darken the planet or ocean.");
+			Draw("shadowDetail", "The detail of the shadows when ray marching.");
 
 			Separator();
 
 			Draw("coverageTex", "This texture defines where clouds appear around the planet.\n\nNOTE: This texture should use the equirectangular/cylindrical projection.");
+			Draw("sortOffset", "The volumetric sorting offset, to make sure it renders in the correct order relative to the sky.");
+
+			Separator();
+
+			Draw("erodeTiling", "The erosion texture is tiled this many times around the planet.\n\nNOTE: This requires the <b>Material</b> setting to have <b>ERODE</b> enabled.");
+			Draw("erodeRange", "The erosion will begin when the camera is within this distance of the clouds.\n\nNOTE: This requires the <b>Material</b> setting to have <b>ERODE</b> enabled.");
+			Draw("erodeStrength", "The erosion texture will cut away this much from the cloud cover.\n\nNOTE: This requires the <b>Material</b> setting to have <b>ERODE</b> enabled.");
 
 			Separator();
 
@@ -600,43 +659,22 @@ namespace SpaceGraphicsToolkit.Cloud
 				BeginIndent();
 					Draw("coverageBundle", "The coverage texture will be generated from this texture bundle.", "Bundle");
 					Draw("coverageLayers", "This allows you to add bands of texture from the <b>CoverageBundle</b>", "Bands");
+					BeginDisabled();
+						EditorGUILayout.ObjectField("GeneratedCoverageTexture", tgt.GeneratedCoverageTexture, typeof(Texture), true);
+					EndDisabled();
 				EndIndent();
 			}
 
 			Separator();
 
-			Draw("albedo", "Generate an albedo texture for the cloud rendering?");
-
-			if (Any(tgts, t => t.Albedo == true))
-			{
-				BeginIndent();
-					Draw("albedoGradientTex", "If you want the <b>CoverageTex</b> to be colored, you can specify a gradient texture.", "Gradient Tex");
-					Draw("albedoVariationX", "The <b>GradientTex</b> will begin from this coordinate.", "Variation X");
-					Draw("albedoVariationY", "The <b>GradientTex</b> will begin from this coordinate.", "Variation Y");
-					Draw("albedoLatitudeX", "The <b>GradientTex</b> will be offset by this amount based on the planet latitude.", "Latitude X");
-					Draw("albedoStrataY", "The <b>GradientTex</b> will offset by this amount based on the <b>AlbedoGradientTex</b>.", "Strata Y");
-				EndIndent();
-			}
-
 			Separator();
 
-			Draw("carveLayers", "Carve the clouds with 3D noise textures?");
-
-			Separator();
-
-			Draw("cloudLayers", "This allows you to control the settings for each cloud layer. Cloud layers are defined in the <b>Coverage</b> texture's RGBA channels up to a maximum of 4 cloud layers.");
-
-			if (Any(tgts, t => t.AlbedoGradientTex != null) && Button("Randomize Albedo Gradient Texture") == true)
+			if (Button("Randomize Color Hue") == true)
 			{
-				Each(tgts, t => { if (t.AlbedoGradientTex != null) t.AlbedoGradientTex = Randomize(t.AlbedoGradientTex); }, true);
+				Each(tgts, t => { t.RandomizeColorHue(); t.RandomizeColor2Hue(); }, true, true);
 			}
 
-			if (Button("Randomize Variation") == true)
-			{
-				Each(tgts, t => { t.AlbedoVariationX = Randomize01(); t.AlbedoVariationY = Randomize01(); }, true);
-			}
-
-			if (Any(tgts, t => t.CoverageLayers.Count > 0) && Button("Randomize Albedo Layers") == true)
+			if (Any(tgts, t => t.CoverageLayers.Count > 0) && Button("Randomize Coverage Layers") == true)
 			{
 				Each(tgts, t => { t.RandomizeCoverageLayers(); }, true);
 			}
@@ -700,7 +738,7 @@ namespace SpaceGraphicsToolkit.Cloud
 		}
 	}
 
-	[CustomPropertyDrawer(typeof(SgtCloud.AlbedoLayerType))]
+	[CustomPropertyDrawer(typeof(SgtCloud.CoverageLayerType))]
 	public class AlbedoLayerTypeDrawer : PropertyDrawer
 	{
 		public override float GetPropertyHeight(SerializedProperty property, GUIContent label)

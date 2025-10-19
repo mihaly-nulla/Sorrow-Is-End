@@ -1,4 +1,4 @@
-//<HASH>2352846</HASH>
+//<HASH>810322730</HASH>
 ////////////////////////////////////////
 // Generated with Better Shaders
 //
@@ -30,9 +30,9 @@ Shader "Space Graphics Toolkit/OceanSurface"
 	
 	[Header(CLOUDS)]
 	[Toggle(_SGT_CLOUDS)] _SGT_Clouds("	Enable", Float) = 0
-	[HideInInspector] [NoScaleOffset] _SGT_CloudTex("", 2D) = "black" {}
-	[HideInInspector] _SGT_CloudOpacity("", Vector) = (0.0, 0.0, 0.0, 0.0)
-	[HideInInspector] _SGT_CloudWarp("", Float) = 0
+	[HideInInspector] [NoScaleOffset] _SGT_CloudShadowTex("", 2D) = "black" {}
+	[HideInInspector] _SGT_CloudShadowDirection("", Vector) = (0,0,0,0)
+	[HideInInspector] _SGT_CloudShadowOpacity("", Vector) = (0,0,0,0)
 	
 	[HideInInspector] _SGT_FadeDistance("", Float) = 0
 	[HideInInspector] _SGT_SurfaceColor("", Color) = (0,0,0)
@@ -647,6 +647,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -787,10 +819,10 @@ ZWrite Off
 	sampler2D_float _SGT_WaterDepthTexture;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	float4x4  _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 
 
 
@@ -899,13 +931,30 @@ ZWrite Off
 	#pragma instancing_options procedural:SetupInstancing forwardadd
 	#include "OceanShared.cginc"
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos, float bias)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2Dbias(_SGT_CloudTex, float4(z * 0.5f + 0.5f, 0, bias)), _SGT_CloudOpacity));
+		return saturate(dot(tex2Dbias(_SGT_CloudShadowTex, float4(uv, 0.0f, bias)), _SGT_CloudShadowOpacity));
 	}
 	
 	float4 CW_O2V(float4 v)
@@ -951,8 +1000,6 @@ ZWrite Off
 	{
 		float3 opos = CW_CalculateVertexData(v.vertex, v.texcoord0, v.texcoord1, v.texcoord2, v.texcoord3);
 		
-		e.extraV2F0.xyz = CW_O2V(v.vertex).xyz;
-		
 		#if _SGT_SHAPE_SQUARE
 			v.normal  = float3(0,1,0);
 			v.tangent = float4(1,0,0,-1);
@@ -995,7 +1042,7 @@ ZWrite Off
 		float4 wpos = float4(d.worldSpacePosition, 1.0f);
 		float3 opos = d.extraV2F1.xyz;
 		
-		float  worldEyeDepth    = GetLinearEyeDepth(d.screenUV) * length(d.extraV2F0.xyz / d.extraV2F0.z);
+		float  worldEyeDepth    = GetSceneWorldDistance(d.screenUV, GetSceneDepth(d.screenUV));
 		float  worldDistance    = distance(_WorldSpaceCameraPos, d.worldSpacePosition);
 		float3 worldEyePosition = _WorldSpaceCameraPos - d.worldSpaceViewDir * worldEyeDepth;
 		
@@ -1008,7 +1055,7 @@ ZWrite Off
 		
 		float3 dx = ddx(worldEyePosition);
 		float3 dy = ddy(worldEyePosition);
-		float3 worldNormal = normalize(cross(dy, dx));
+		float3 worldNormal = normalize(cross(dy, dx)); 
 		
 		#if _SGT_SHAPE_SPHERE
 		//	normal3 = normalize(opos);
@@ -1056,7 +1103,7 @@ ZWrite Off
 		o.Albedo     = _SGT_SurfaceColor.xyz;
 		o.Smoothness = _SGT_SurfaceSmoothness;
 		
-		float waterDepth   = tex2D(_SGT_WaterDepthTexture, d.screenUV);
+		float waterDepth   = tex2D(_SGT_WaterDepthTexture, d.screenUV).x; 
 		float waterDiff    = abs(abs(waterDepth) - worldDistance);
 		float waterEpsilon = 0.01f + worldDistance * 0.01f;
 		
@@ -2508,6 +2555,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -2648,10 +2727,10 @@ ZWrite Off
 	sampler2D_float _SGT_WaterDepthTexture;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	float4x4  _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 
 
 
@@ -2760,13 +2839,30 @@ ZWrite Off
 	#pragma instancing_options procedural:SetupInstancing forwardadd
 	#include "OceanShared.cginc"
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos, float bias)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2Dbias(_SGT_CloudTex, float4(z * 0.5f + 0.5f, 0, bias)), _SGT_CloudOpacity));
+		return saturate(dot(tex2Dbias(_SGT_CloudShadowTex, float4(uv, 0.0f, bias)), _SGT_CloudShadowOpacity));
 	}
 	
 	float4 CW_O2V(float4 v)
@@ -2812,8 +2908,6 @@ ZWrite Off
 	{
 		float3 opos = CW_CalculateVertexData(v.vertex, v.texcoord0, v.texcoord1, v.texcoord2, v.texcoord3);
 		
-		e.extraV2F0.xyz = CW_O2V(v.vertex).xyz;
-		
 		#if _SGT_SHAPE_SQUARE
 			v.normal  = float3(0,1,0);
 			v.tangent = float4(1,0,0,-1);
@@ -2856,7 +2950,7 @@ ZWrite Off
 		float4 wpos = float4(d.worldSpacePosition, 1.0f);
 		float3 opos = d.extraV2F1.xyz;
 		
-		float  worldEyeDepth    = GetLinearEyeDepth(d.screenUV) * length(d.extraV2F0.xyz / d.extraV2F0.z);
+		float  worldEyeDepth    = GetSceneWorldDistance(d.screenUV, GetSceneDepth(d.screenUV));
 		float  worldDistance    = distance(_WorldSpaceCameraPos, d.worldSpacePosition);
 		float3 worldEyePosition = _WorldSpaceCameraPos - d.worldSpaceViewDir * worldEyeDepth;
 		
@@ -2869,7 +2963,7 @@ ZWrite Off
 		
 		float3 dx = ddx(worldEyePosition);
 		float3 dy = ddy(worldEyePosition);
-		float3 worldNormal = normalize(cross(dy, dx));
+		float3 worldNormal = normalize(cross(dy, dx)); 
 		
 		#if _SGT_SHAPE_SPHERE
 		//	normal3 = normalize(opos);
@@ -2917,7 +3011,7 @@ ZWrite Off
 		o.Albedo     = _SGT_SurfaceColor.xyz;
 		o.Smoothness = _SGT_SurfaceSmoothness;
 		
-		float waterDepth   = tex2D(_SGT_WaterDepthTexture, d.screenUV);
+		float waterDepth   = tex2D(_SGT_WaterDepthTexture, d.screenUV).x; 
 		float waterDiff    = abs(abs(waterDepth) - worldDistance);
 		float waterEpsilon = 0.01f + worldDistance * 0.01f;
 		
@@ -4215,6 +4309,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -4355,10 +4481,10 @@ ZWrite Off
 	sampler2D_float _SGT_WaterDepthTexture;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	float4x4  _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 
 
 
@@ -4467,13 +4593,30 @@ ZWrite Off
 	#pragma instancing_options procedural:SetupInstancing forwardadd
 	#include "OceanShared.cginc"
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos, float bias)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2Dbias(_SGT_CloudTex, float4(z * 0.5f + 0.5f, 0, bias)), _SGT_CloudOpacity));
+		return saturate(dot(tex2Dbias(_SGT_CloudShadowTex, float4(uv, 0.0f, bias)), _SGT_CloudShadowOpacity));
 	}
 	
 	float4 CW_O2V(float4 v)
@@ -4519,8 +4662,6 @@ ZWrite Off
 	{
 		float3 opos = CW_CalculateVertexData(v.vertex, v.texcoord0, v.texcoord1, v.texcoord2, v.texcoord3);
 		
-		e.extraV2F0.xyz = CW_O2V(v.vertex).xyz;
-		
 		#if _SGT_SHAPE_SQUARE
 			v.normal  = float3(0,1,0);
 			v.tangent = float4(1,0,0,-1);
@@ -4563,7 +4704,7 @@ ZWrite Off
 		float4 wpos = float4(d.worldSpacePosition, 1.0f);
 		float3 opos = d.extraV2F1.xyz;
 		
-		float  worldEyeDepth    = GetLinearEyeDepth(d.screenUV) * length(d.extraV2F0.xyz / d.extraV2F0.z);
+		float  worldEyeDepth    = GetSceneWorldDistance(d.screenUV, GetSceneDepth(d.screenUV));
 		float  worldDistance    = distance(_WorldSpaceCameraPos, d.worldSpacePosition);
 		float3 worldEyePosition = _WorldSpaceCameraPos - d.worldSpaceViewDir * worldEyeDepth;
 		
@@ -4576,7 +4717,7 @@ ZWrite Off
 		
 		float3 dx = ddx(worldEyePosition);
 		float3 dy = ddy(worldEyePosition);
-		float3 worldNormal = normalize(cross(dy, dx));
+		float3 worldNormal = normalize(cross(dy, dx)); 
 		
 		#if _SGT_SHAPE_SPHERE
 		//	normal3 = normalize(opos);
@@ -4624,7 +4765,7 @@ ZWrite Off
 		o.Albedo     = _SGT_SurfaceColor.xyz;
 		o.Smoothness = _SGT_SurfaceSmoothness;
 		
-		float waterDepth   = tex2D(_SGT_WaterDepthTexture, d.screenUV);
+		float waterDepth   = tex2D(_SGT_WaterDepthTexture, d.screenUV).x; 
 		float waterDiff    = abs(abs(waterDepth) - worldDistance);
 		float waterEpsilon = 0.01f + worldDistance * 0.01f;
 		
@@ -5943,6 +6084,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -6083,10 +6256,10 @@ ZWrite Off
 	sampler2D_float _SGT_WaterDepthTexture;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	float4x4  _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 
 
 
@@ -6195,13 +6368,30 @@ ZWrite Off
 	#pragma instancing_options procedural:SetupInstancing forwardadd
 	#include "OceanShared.cginc"
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos, float bias)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2Dbias(_SGT_CloudTex, float4(z * 0.5f + 0.5f, 0, bias)), _SGT_CloudOpacity));
+		return saturate(dot(tex2Dbias(_SGT_CloudShadowTex, float4(uv, 0.0f, bias)), _SGT_CloudShadowOpacity));
 	}
 	
 	float4 CW_O2V(float4 v)
@@ -6247,8 +6437,6 @@ ZWrite Off
 	{
 		float3 opos = CW_CalculateVertexData(v.vertex, v.texcoord0, v.texcoord1, v.texcoord2, v.texcoord3);
 		
-		e.extraV2F0.xyz = CW_O2V(v.vertex).xyz;
-		
 		#if _SGT_SHAPE_SQUARE
 			v.normal  = float3(0,1,0);
 			v.tangent = float4(1,0,0,-1);
@@ -6291,7 +6479,7 @@ ZWrite Off
 		float4 wpos = float4(d.worldSpacePosition, 1.0f);
 		float3 opos = d.extraV2F1.xyz;
 		
-		float  worldEyeDepth    = GetLinearEyeDepth(d.screenUV) * length(d.extraV2F0.xyz / d.extraV2F0.z);
+		float  worldEyeDepth    = GetSceneWorldDistance(d.screenUV, GetSceneDepth(d.screenUV));
 		float  worldDistance    = distance(_WorldSpaceCameraPos, d.worldSpacePosition);
 		float3 worldEyePosition = _WorldSpaceCameraPos - d.worldSpaceViewDir * worldEyeDepth;
 		
@@ -6304,7 +6492,7 @@ ZWrite Off
 		
 		float3 dx = ddx(worldEyePosition);
 		float3 dy = ddy(worldEyePosition);
-		float3 worldNormal = normalize(cross(dy, dx));
+		float3 worldNormal = normalize(cross(dy, dx)); 
 		
 		#if _SGT_SHAPE_SPHERE
 		//	normal3 = normalize(opos);
@@ -6352,7 +6540,7 @@ ZWrite Off
 		o.Albedo     = _SGT_SurfaceColor.xyz;
 		o.Smoothness = _SGT_SurfaceSmoothness;
 		
-		float waterDepth   = tex2D(_SGT_WaterDepthTexture, d.screenUV);
+		float waterDepth   = tex2D(_SGT_WaterDepthTexture, d.screenUV).x; 
 		float waterDiff    = abs(abs(waterDepth) - worldDistance);
 		float waterEpsilon = 0.01f + worldDistance * 0.01f;
 		

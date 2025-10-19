@@ -1,4 +1,4 @@
-//<HASH>-2069383829</HASH>
+//<HASH>2064353620</HASH>
 ////////////////////////////////////////
 // Generated with Better Shaders
 //
@@ -28,6 +28,14 @@ Shader "Space Graphics Toolkit/Sky"
 
 
 
+	[Header(ALBEDO)]
+	[Toggle(_SGT_ALBEDO)] _SGT_Albedo("	Enable", Float) = 0
+	
+	[Header(LIGHTING)]
+	[Toggle(_SGT_LIGHTING)] _SGT_Lighting("	Enable", Float) = 0
+	
+	[Header(DITHER)]
+	[Toggle(_SGT_DITHER)] _SGT_Dither("	Enable", Float) = 0
 
 
    }
@@ -124,7 +132,9 @@ ZWrite Off
 	#define __CW_MATRIX 1
 
 
-	#pragma multi_compile_local _SGT_NO_DOWNSCALE _SGT_DOWNSCALE
+	#pragma shader_feature_local _SGT_ALBEDO_OFF _SGT_ALBEDO
+	#pragma shader_feature_local _SGT_LIGHTING_OFF _SGT_LIGHTING
+	#pragma shader_feature_local _SGT_DITHER_OFF _SGT_DITHER
 
 
    #define _URP 1
@@ -236,7 +246,7 @@ ZWrite Off
          #endif
 
          // #if %EXTRAV2F0REQUIREKEY%
-          float4 extraV2F0 : TEXCOORD13;
+         // float4 extraV2F0 : TEXCOORD13;
          // #endif
 
          // #if %EXTRAV2F1REQUIREKEY%
@@ -448,7 +458,7 @@ ZWrite Off
                // #endif
 
                // #if %EXTRAV2F0REQUIREKEY%
-                float4 extraV2F0 : TEXCOORD5;
+               // float4 extraV2F0 : TEXCOORD5;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -588,6 +598,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -806,18 +848,203 @@ ZWrite Off
 	}
 
 
-	float4x4 _SGT_WorldToLocal; // Auto
-	float4x4 _SGT_LocalToWorld; // Auto
+	#include "../../../LightAndShadow/Required/Shaders/Resources/SgtLightAndShadow.cginc"
+	#define SGT_OPACITY_STEPS  5
 	
+	float4x4 _SGT_SkyToWorld;
+	float4x4 _SGT_WorldToSky;
+
+	float  _SGT_AltitudeScale;
+	float4 _SGT_Radius;
+	float4 _SGT_AltitudeWeight;
+	float4 _SGT_Color;
+	float  _SGT_Brightness;
+	float3 _SGT_AmbientColor;
+	float  _SGT_Density;
+
+	sampler3D       _SGT_RadianceTex;
+	float           _SGT_RadianceLod;
+	sampler2D_float _SGT_LightingTex;
+	float4          _SGT_MieWeight;
+	float4          _SGT_MieData;
+	
+	sampler2D_float _SGT_WaterDepthTexture;
+	sampler2D       _SGT_WaterAlphaTexture;
+	float SGT_GetWorldWaterDepth(float2 uv) { return tex2D(_SGT_WaterDepthTexture, uv).x; }
+	float SGT_GetWorldWaterAlpha(float2 uv) { return tex2D(_SGT_WaterAlphaTexture, uv).x; }
+	
+	float     _SGT_Downscale; // Auto
 	Texture2D _SGT_Volumetrics_ColorTex; // Auto
-	float2    _SGT_Volumetrics_ColorSize; // Auto
+	float4    _SGT_Volumetrics_ColorSize; // Auto
 	Texture2D _SGT_Volumetrics_DepthTex; // Auto
 	float2    _SGT_Volumetrics_DepthSize; // Auto
+	float4x4  _SGT_Volumetrics_IVP; // Auto
 	
 	SamplerState my_linear_clamp_sampler;
 	SamplerState my_point_clamp_sampler;
 	
-	float CW_GetWeight(float sceneDepth, float snappedSceneDepth, float snappedCloudDepth)
+	// ALBEDO
+	sampler2D _SGT_AlbedoTex;
+	
+	float _SGT_DepthOpaque;
+	float _SGT_Exposure;
+	
+	// DITHER
+	sampler2D _SGT_BlueNoiseTex; // Global
+	float     _SGT_Frame; // Global
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+
+	float2 SGT_GetDensity2(float3 pos)
+	{
+		float alt01 = saturate((1.0f - length(pos)) * _SGT_AltitudeScale);
+
+		return pow(alt01, _SGT_AltitudeWeight.xy) * _SGT_Density;
+	}
+
+	float SGT_InverseLerp(float a, float b, float v)
+	{
+		return (v - a) / (b - a);
+	}
+
+	float SGT_GetPitch01(float3 rayDir, float3 up, float altitude01)
+	{
+		float power = 2.0f;
+		float eyeHeight = _SGT_Radius.x + altitude01 * (_SGT_Radius.y - _SGT_Radius.x);
+		float horizonAngleFromDown = -acos(clamp(_SGT_Radius.x / max(eyeHeight, 0.00001f), -1.0f, 1.0f));
+		float rayAng = asin(clamp(dot(up, rayDir), -1.0f, 1.0f));
+		float sun01;
+
+		if (rayAng < horizonAngleFromDown)
+		{
+			sun01 = SGT_InverseLerp(-3.141592653 * 0.5f, horizonAngleFromDown, rayAng);
+			sun01 = 1.0f - pow(1.0f - sun01, 1.0f / power);
+			sun01 = sun01 * 0.5f;
+		}
+		else
+		{
+			sun01 = SGT_InverseLerp(horizonAngleFromDown, 3.141592653 * 0.5f, rayAng);
+			sun01 = pow(sun01, 1.0f / power);
+			sun01 = sun01 * 0.5f + 0.5f;
+		}
+
+		return sun01;
+	}
+
+	float3 GetLutCoord(float3 rayPos, float3 rayDir, float3 sunDir, float dither)
+	{
+		float3 up         = normalize(rayPos);
+		float  eyeHeight  = length(rayPos);
+		float  altitude01 = saturate(SGT_InverseLerp(_SGT_Radius.z, 1.0f, eyeHeight));
+		float  pitch01    = SGT_GetPitch01(rayDir, up, altitude01);
+		float  sun01      = SGT_GetPitch01(sunDir, up, altitude01);
+		
+		pitch01 += (dither - 0.5f) / 128.0f;
+		sun01   += (dither - 0.5f) /  64.0f;
+		
+		return float3(pitch01, altitude01, sun01);
+	}
+
+	float SGT_GetOpacity(float3 rayPos, float3 rayDir, float rayMax)
+	{
+		float2 opticalDepth = 0.0f;
+		float  rayStep      = rayMax / SGT_OPACITY_STEPS;
+		float  t            = rayStep * 0.5f;
+		
+		for (int i = 0; i < SGT_OPACITY_STEPS; i++)
+		{
+			float3 pos = rayPos + rayDir * t;
+
+			opticalDepth += SGT_GetDensity2(pos) * rayStep;
+			
+			t += rayStep;
+		}
+		
+		return 1.0f - exp((opticalDepth.x + opticalDepth.y) * -20.0f);
+	}
+
+	float4 SGT_SampleLUT(float3 coord)
+	{
+		return tex3Dlod(_SGT_RadianceTex, float4(coord, _SGT_RadianceLod));
+	}
+
+	float3 SGT_CalculateMie(float3 ray, float mie)
+	{
+		return normalize(ray * _SGT_MieWeight.xyz + 1e-6) * mie;
+	}
+
+	float3 SGT_AtmosphereColor(float3 rayPos, float3 sunDir, float dither)
+	{
+		float3 up         = normalize(rayPos);
+		float  eyeHeight  = length(rayPos);
+		float  altitude01 = saturate(SGT_InverseLerp(_SGT_Radius.z, 1.0f, eyeHeight));
+		float  sun01      = 0.5f + 0.5f * dot(sunDir, up);
+		
+		return tex2Dlod(_SGT_LightingTex, float4(sun01, altitude01, 0.0f, 0.0f)).xyz;
+	}
+
+	float4 SGT_Atmosphere(float3 rayPos, float3 rayDir, float rayFar, float rayMax, float3 sunDir, float exposure, float dither)
+	{
+		float3 coord  = GetLutCoord(rayPos, rayDir, sunDir, dither);
+		float2 mieOff = 0.0f;
+		float2 mieMul = 1.0f;
+		
+		if (rayMax * 1.02f <= rayFar) // If ground, limit to below horizon scattering values, and disable secondary mie
+		{
+			coord.x = min(coord.x, 0.5f - (1.0f / 128.0f));
+			coord.x = lerp(0.5f - (1.0f / 128.0f), coord.x, coord.y*coord.y);
+			
+			mieOff = 0.2f;
+			mieMul.y = 0.0f;
+		}
+		else
+		{
+			//coord.x = max(coord.x, 0.5f + (1.0f / 128.0f));
+		}
+		
+		float4 ray    = SGT_SampleLUT(coord);
+		float3 mie    = SGT_CalculateMie(ray.xyz, ray.w);
+		float2 g      = lerp(_SGT_MieData.xy, 0.0f, mieOff);
+		float  c      = dot(rayDir, sunDir);
+		float  phaseR = 3.0f / (16.0f * 3.141592653f) * (1.0f + c * c);
+		float2 phaseM = 3.0f / (8.0f * 3.141592653f) * ((1.0f - g * g) * (c * c + 1.0f)) / (pow(abs(1.0f + g * g - 2.0f * c * g), 1.5f) * (2.0f + g * g));
+		float3 color  = ray.xyz * phaseR + mie * dot(phaseM, 1);
+		//float3 color  = ray.xyz + mie;
+		
+		#if _HDRP
+			color *= exposure * 0.25f;
+		#else
+			color = 1.0 - exp(-color * exposure);
+		#endif
+		
+		float opacity = SGT_GetOpacity(rayPos, rayDir, rayMax);
+		
+		return float4(saturate(_SGT_Color.xyz * color * _SGT_Brightness), opacity);
+	}
+	
+	float SGT_DitherBlue(float2 screenUV)
+	{
+		float2 pixel = floor(screenUV * _ScreenParams.xy);
+		float  noise = tex2D(_SGT_BlueNoiseTex, pixel / 64.0f).r;
+		return frac(noise + _SGT_Frame / sqrt(0.5f));
+	}
+	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float CW_GetWeight(float sceneDepth, float snappedSceneDepth)
 	{
 		float depthDiff = abs(sceneDepth - snappedSceneDepth);
 		float depthMin  = min(sceneDepth, snappedSceneDepth);
@@ -827,127 +1054,207 @@ ZWrite Off
 		return exp(-2 * depthDiff / max(depthMin, 0.001f));
 	}
 	
-	bool CW_DepthInBounds(float3 wcam, float3 wdir, float wdst)
+	float3 CW_Depth2World(float viewDepth, float3 viewDir)
 	{
-		float3 volumeWorld = wcam + wdir * wdst;
-		float3 volumeLocal = mul(_SGT_WorldToLocal, float4(volumeWorld, 1.0f)).xyz;
-		
-		return wdst > 0.0f && length(volumeLocal) < 1.0f;
+		return _WorldSpaceCameraPos + viewDir * viewDepth;
 	}
 	
-	float4 CW_SampleColorDefault(float3 wcam, float3 wdir, float2 screenUV, float linearScale)
+	bool CW_DepthInBounds(float viewDepth, float3 viewDir)
 	{
-		float  centerDepth = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, screenUV).x;
+		float3 wPos = CW_Depth2World(viewDepth, viewDir);
+		float3 oPos = mul(_SGT_WorldToSky, float4(wPos, 1.0f)).xyz;
+		
+		return length(oPos) < 1.2f;
+	}
+	
+	void CW_SampleColorDefault(float2 screenUV, float3 viewDir, out float4 outColor, out float outDepth)
+	{
 		float4 centerColor = _SGT_Volumetrics_ColorTex.Sample(my_linear_clamp_sampler, screenUV);
+		float  centerDepth = _SGT_Volumetrics_DepthTex.Sample(my_linear_clamp_sampler, screenUV).x;
 		
-		//centerDepth *= 1.05f;
-		//centerDepth = LinearEyeDepth(centerDepth);
-		//centerDepth = _ZBufferParams.x / (centerDepth * _ZBufferParams.y + _ZBufferParams.z);
-		
-		return CW_DepthInBounds(wcam, wdir, centerDepth) == true ? centerColor : 0.0f;
+		if (CW_DepthInBounds(centerDepth, viewDir) == true)
+		{
+			outColor = centerColor;
+			outDepth = centerDepth;
+		}
+		else
+		{
+			outColor = 0;
+			outDepth = 0;
+		}
 	}
 	
-	float4 CW_SampleColor(float3 wcam, float3 wdir, float2 screenUV, float linearScale)
+	void CW_SampleColor(float2 screenUV, float3 viewDir, out float4 outColor, out float outDepth)
 	{
-		#if _SGT_DOWNSCALE
-			float3 texelStep = float3(1.0f / _SGT_Volumetrics_ColorSize.xy, 0.0f);
-			float2 texelPos  = screenUV * _SGT_Volumetrics_ColorSize.xy + 0.5f;
-			float2 texelLoc  = fmod(floor(texelPos), _SGT_Volumetrics_ColorSize.xy);
+		outColor = 0;
+		outDepth = 0;
+		
+		if (_SGT_Downscale > 1)
+		{
+			float2 pixelF   = screenUV * _SGT_Volumetrics_ColorSize.xy - 0.5f;
+			float2 pixelI   = floor(pixelF);
+			float2 snappedF = pixelF - pixelI;
 			
-			if (texelLoc.x + texelLoc.y > 0)
+			float2 coord0 = (pixelI + float2(0.5f, 0.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord1 = (pixelI + float2(1.5f, 0.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord2 = (pixelI + float2(0.5f, 1.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord3 = (pixelI + float2(1.5f, 1.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			
+			float depth0 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord0).x;
+			float depth1 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord1).x;
+			float depth2 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord2).x;
+			float depth3 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord3).x;
+			
+			float sceneDepth = GetSceneWorldDistance(screenUV, GetSceneDepth(screenUV));
+			
+			float4 color0 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord0);
+			float4 color1 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord1);
+			float4 color2 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord2);
+			float4 color3 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord3);
+			
+			float w0 = CW_DepthInBounds(depth0, viewDir) * (depth0 < sceneDepth) * color0.w * (1.0 - snappedF.x) * (1.0 - snappedF.y);
+			float w1 = CW_DepthInBounds(depth1, viewDir) * (depth1 < sceneDepth) * color1.w * snappedF.x * (1.0 - snappedF.y);
+			float w2 = CW_DepthInBounds(depth2, viewDir) * (depth2 < sceneDepth) * color2.w * (1.0 - snappedF.x) * snappedF.y;
+			float w3 = CW_DepthInBounds(depth3, viewDir) * (depth3 < sceneDepth) * color3.w * snappedF.x * snappedF.y;
+			
+			float wt = w0 + w1 + w2 + w3;
+			
+			if (wt > 0.0f)
 			{
-				float2 snappedUV = (floor(texelPos) - 0.5f) / _SGT_Volumetrics_ColorSize.xy;
-				float2 snappedF  = texelPos - floor(texelPos);
-				
-				float depth0 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zz).x;
-				float depth1 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xz).x;
-				float depth2 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zy).x;
-				float depth3 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xy).x;
-				
-				bool pass0    = CW_DepthInBounds(wcam, wdir, depth0);
-				bool pass1    = CW_DepthInBounds(wcam, wdir, depth1);
-				bool pass2    = CW_DepthInBounds(wcam, wdir, depth2);
-				bool pass3    = CW_DepthInBounds(wcam, wdir, depth3);
-				int passCount = pass0 + pass1 + pass2 + pass3;
-				
-				if (passCount > 0)
-				{
-					if (passCount < 4)
-					{
-						float passDepth = 0.0f;
-						float failDepth = 0.0f;
-						
-						if (pass0) passDepth = depth0; else failDepth = depth0;
-						if (pass1) passDepth = depth1; else failDepth = depth1;
-						if (pass2) passDepth = depth2; else failDepth = depth2;
-						if (pass3) passDepth = depth3; else failDepth = depth3;
-						
-						if (passDepth < failDepth)
-						{
-							return 0;
-						}
-					}
-					
-					float sceneDepth = GetLinearEyeDepth(screenUV) * linearScale;
-					float scene0     = GetLinearEyeDepth(snappedUV + texelStep.zz) * linearScale;
-					float scene1     = GetLinearEyeDepth(snappedUV + texelStep.xz) * linearScale;
-					float scene2     = GetLinearEyeDepth(snappedUV + texelStep.zy) * linearScale;
-					float scene3     = GetLinearEyeDepth(snappedUV + texelStep.xy) * linearScale;
-					
-					float w0 = CW_GetWeight(sceneDepth, scene0, depth0) * (1.0 - snappedF.x) * (1.0 - snappedF.y);
-					float w1 = CW_GetWeight(sceneDepth, scene1, depth1) * snappedF.x * (1.0 - snappedF.y);
-					float w2 = CW_GetWeight(sceneDepth, scene2, depth2) * (1.0 - snappedF.x) * snappedF.y;
-					float w3 = CW_GetWeight(sceneDepth, scene3, depth3) * snappedF.x * snappedF.y;
-					float wt = max(w0 + w1 + w2 + w3, 0.00001f);
-					
-					float4 color0 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zz);
-					float4 color1 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xz);
-					float4 color2 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zy);
-					float4 color3 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xy);
-					
-					return (color0 * w0 + color1 * w1 + color2 * w2 + color3 * w3) * (1.0f / wt);
-				}
-				else
-				{
-					return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
-				}
+				outColor = (color0 * w0 + color1 * w1 + color2 * w2 + color3 * w3) / wt;
+				outDepth = (depth0 * w0 + depth1 * w1 + depth2 * w2 + depth3 * w3) / wt;
 			}
 			else
 			{
-				return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
+				return;
 			}
-		#else
-			return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
-		#endif
+		}
+		else
+		{
+			CW_SampleColorDefault(screenUV, viewDir, outColor, outDepth);
+		}
 	}
 
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F e)
 	{
 		#if __CW_MATRIX
 			v.texcoord0.xyz = CW_O2W(v.vertex).xyz;
-			e.extraV2F0.xyz = CW_O2V(v.vertex).xyz;
 		#endif
 	}
 
 	void Ext_SurfaceFunction0 (inout Surface o, inout ShaderData d)
 	{
-		#if __CW_OUTPUT
-			float3 wcam = _WorldSpaceCameraPos;
-			float3 wfar = d.texcoord0.xyz;
-			float3 wdir = normalize(wfar - wcam);
-			
-			float linearScale = length(d.extraV2F0.xyz / d.extraV2F0.z);
-			
-			float4 color = CW_SampleColor(wcam, wdir, d.screenUV, linearScale);
-			
-			if (color.w > 0.0f)
-			{
-				CW_OutputWithAlpha(o, color);
-			}
-			else
+		float3 wcam     = _WorldSpaceCameraPos;
+		float3 wdir     = -d.worldSpaceViewDir;
+		float  worldMax = distance(wcam, d.worldSpacePosition);
+		float3 tint     = 1.0f;
+		
+		// Depth clip
+		float worldEyeDepth = GetSceneWorldDistance(d.screenUV, GetSceneDepth(d.screenUV));
+
+		worldMax = min(worldMax, worldEyeDepth);
+
+		float worldWaterDepth = SGT_GetWorldWaterDepth(d.screenUV);
+
+		if (worldWaterDepth > 0.0f)
+		{
+			worldMax = min(worldMax, worldWaterDepth);
+		}
+
+		float waterFactor = 1.0f;
+
+		if (worldWaterDepth < 0.0f)
+		{
+			waterFactor += worldWaterDepth;
+
+			if (waterFactor < 0.001f)
 			{
 				discard;
 			}
+		}
+		
+		// Convert to sky space
+		float3 ocam = mul(_SGT_WorldToSky, float4(wcam, 1.0f)).xyz;
+		float3 ofar = mul(_SGT_WorldToSky, float4(wcam + wdir * worldMax, 1.0f)).xyz;
+		float  omax = distance(ocam, ofar);
+		float3 opos = d.localSpacePosition;
+		float3 odir = normalize(ofar - ocam);
+		float3 odst = SGT_SphereTest(ocam, odir, 1.0f);
+		
+		odst.xy = max(odst.xy, 0.0f);
+		
+		float3 rayPos = ocam + odir * odst.x;
+		float3 rayDir = odir;
+		float  rayFar = SGT_SphereTest(rayPos, rayDir, 1.0f).y;
+		float  rayMax = min(odst.y, omax) - odst.x;
+		
+		#if _SGT_LIGHTING
+			float3 sunDir = _SGT_LightDirection[0].xyz;
+		#else
+			float3 sunDir = normalize(rayPos);
+		#endif
+		
+		#if _SGT_ALBEDO
+			float2 uv  = SGT_DirectionToEquirectangular(rayPos);
+			float2 uvx = ddx(uv); uvx.x *= (abs(uvx.x) < 0.5f);
+			float2 uvy = ddy(uv); uvy.x *= (abs(uvy.x) < 0.5f);
+			
+			tint = tex2Dgrad(_SGT_AlbedoTex, uv, uvx, uvy).xyz;
+		#endif
+		
+		#if _SGT_DITHER
+			float dither = SGT_DitherBlue(d.screenUV);
+		#else
+			float dither = 0.5f;
+		#endif
+		
+		#if __CW_OUTPUT
+			float4 cloudColor;
+			float  cloudDepth;
+			
+			CW_SampleColor(d.screenUV, -d.worldSpaceViewDir, cloudColor, cloudDepth);
+			
+			#if _SGT_LIGHTING
+				float4 lighting = float4(0.0f, 0.0f, 0.0f, 1.0f);
+				
+				for (int i = 0; i < _SGT_LightCount; i++)
+				{
+					lighting.xyz += _SGT_LightColor[i].xyz;
+				}
+			#else
+				float4 lighting = float4(1.0f, 1.0f, 1.0f, 1.0f);
+			#endif
+			
+			float4 color = SGT_Atmosphere(rayPos, rayDir, rayFar, rayMax, sunDir, _SGT_Exposure, dither);
+			
+			// Boost opacity when near ground
+			float skyWeight = rayMax * 1.02f > rayFar;//saturate(rayMax / rayFar); skyWeight = pow(skyWeight,16);
+			float luminance = dot(color.xyz, float3(0.2126f, 0.7152f, 0.0722f));
+			float boost     = dot(SGT_GetDensity2(rayPos), 1) * luminance * _SGT_DepthOpaque;
+			
+			color.xyz *= lighting.xyz;
+			color.w    = lerp(1.0f, color.a, exp(-boost * skyWeight)) * waterFactor;
+			
+			if (cloudColor.w > 0.0f)
+			{
+				float3 cloudWPos = CW_Depth2World(cloudDepth, -d.worldSpaceViewDir);
+				float3 cloudSPos = mul(_SGT_WorldToSky, float4(cloudWPos, 1.0f)).xyz;
+				float4 color2    = SGT_Atmosphere(rayPos, rayDir, rayFar, distance(rayPos, cloudSPos), sunDir, _SGT_Exposure, dither) * lighting;
+				
+				cloudColor.rgb *= SGT_AtmosphereColor(cloudSPos, sunDir, dither) * lighting.xyz; // Apply atmospheric lighting to clouds
+				
+				cloudColor.rgb = cloudColor.rgb * (1.0f - color2.a) + color2.rgb * (color2.a); // Fade clouds behind foreground atmosphere
+				
+				color.rgb *= color.a;
+				cloudColor.rgb *= cloudColor.a;
+				
+				color.a += cloudColor.a * (1.0f - color.a);
+				color.rgb = (cloudColor.rgb + color.rgb * (1.0 - cloudColor.a)) / max(color.a, 1e-6);
+			}
+			
+			color.xyz *= tint;
+			
+			CW_OutputWithAlpha(o, color);
 		#endif
 	}
 
@@ -1034,7 +1341,7 @@ ZWrite Off
 
 
                  // #if %EXTRAV2F0REQUIREKEY%
-                  v2p.extraV2F0 = d.extraV2F0;
+                 // v2p.extraV2F0 = d.extraV2F0;
                  // #endif
 
                  // #if %EXTRAV2F1REQUIREKEY%
@@ -1073,7 +1380,7 @@ ZWrite Off
                ZERO_INITIALIZE(Blackboard, d.blackboard);
 
                // #if %EXTRAV2F0REQUIREKEY%
-                d.extraV2F0 = v2p.extraV2F0;
+               // d.extraV2F0 = v2p.extraV2F0;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -1137,7 +1444,7 @@ ZWrite Off
                // Ext_ModifyTessellatedVertex29(v, d);
 
                // #if %EXTRAV2F0REQUIREKEY%
-                v2p.extraV2F0 = d.extraV2F0;
+               // v2p.extraV2F0 = d.extraV2F0;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -1261,9 +1568,9 @@ ZWrite Off
 
             // these rarely get used, so we back transform them. Usually will be stripped.
             #if _HDRP
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(d.worldSpacePosition), 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(d.worldSpacePosition), 1)).xyz;
             #else
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(d.worldSpacePosition, 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(d.worldSpacePosition, 1)).xyz;
             #endif
             // d.localSpaceNormal = normalize(mul((float3x3)GetWorldToObjectMatrix(), d.worldSpaceNormal));
             // d.localSpaceTangent = normalize(mul((float3x3)GetWorldToObjectMatrix(), d.worldSpaceTangent.xyz));
@@ -1311,9 +1618,9 @@ ZWrite Off
 
             // these rarely get used, so we back transform them. Usually will be stripped.
             #if _HDRP
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(i.worldPos), 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(i.worldPos), 1)).xyz;
             #else
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(i.worldPos, 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(i.worldPos, 1)).xyz;
             #endif
             // d.localSpaceNormal = normalize(mul((float3x3)GetWorldToObjectMatrix(), i.worldNormal));
             // d.localSpaceTangent = normalize(mul((float3x3)GetWorldToObjectMatrix(), i.worldTangent.xyz));
@@ -1325,7 +1632,7 @@ ZWrite Off
 
 
             // #if %EXTRAV2F0REQUIREKEY%
-             d.extraV2F0 = i.extraV2F0;
+            // d.extraV2F0 = i.extraV2F0;
             // #endif
 
             // #if %EXTRAV2F1REQUIREKEY%
@@ -1819,7 +2126,9 @@ ZWrite Off
 	#define __CW_MATRIX 1
 
 
-	#pragma multi_compile_local _SGT_NO_DOWNSCALE _SGT_DOWNSCALE
+	#pragma shader_feature_local _SGT_ALBEDO_OFF _SGT_ALBEDO
+	#pragma shader_feature_local _SGT_LIGHTING_OFF _SGT_LIGHTING
+	#pragma shader_feature_local _SGT_DITHER_OFF _SGT_DITHER
 
 
    #define _URP 1
@@ -1919,7 +2228,7 @@ ZWrite Off
          #endif
 
          // #if %EXTRAV2F0REQUIREKEY%
-          float4 extraV2F0 : TEXCOORD13;
+         // float4 extraV2F0 : TEXCOORD13;
          // #endif
 
          // #if %EXTRAV2F1REQUIREKEY%
@@ -2131,7 +2440,7 @@ ZWrite Off
                // #endif
 
                // #if %EXTRAV2F0REQUIREKEY%
-                float4 extraV2F0 : TEXCOORD5;
+               // float4 extraV2F0 : TEXCOORD5;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -2271,6 +2580,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -2489,18 +2830,203 @@ ZWrite Off
 	}
 
 
-	float4x4 _SGT_WorldToLocal; // Auto
-	float4x4 _SGT_LocalToWorld; // Auto
+	#include "../../../LightAndShadow/Required/Shaders/Resources/SgtLightAndShadow.cginc"
+	#define SGT_OPACITY_STEPS  5
 	
+	float4x4 _SGT_SkyToWorld;
+	float4x4 _SGT_WorldToSky;
+
+	float  _SGT_AltitudeScale;
+	float4 _SGT_Radius;
+	float4 _SGT_AltitudeWeight;
+	float4 _SGT_Color;
+	float  _SGT_Brightness;
+	float3 _SGT_AmbientColor;
+	float  _SGT_Density;
+
+	sampler3D       _SGT_RadianceTex;
+	float           _SGT_RadianceLod;
+	sampler2D_float _SGT_LightingTex;
+	float4          _SGT_MieWeight;
+	float4          _SGT_MieData;
+	
+	sampler2D_float _SGT_WaterDepthTexture;
+	sampler2D       _SGT_WaterAlphaTexture;
+	float SGT_GetWorldWaterDepth(float2 uv) { return tex2D(_SGT_WaterDepthTexture, uv).x; }
+	float SGT_GetWorldWaterAlpha(float2 uv) { return tex2D(_SGT_WaterAlphaTexture, uv).x; }
+	
+	float     _SGT_Downscale; // Auto
 	Texture2D _SGT_Volumetrics_ColorTex; // Auto
-	float2    _SGT_Volumetrics_ColorSize; // Auto
+	float4    _SGT_Volumetrics_ColorSize; // Auto
 	Texture2D _SGT_Volumetrics_DepthTex; // Auto
 	float2    _SGT_Volumetrics_DepthSize; // Auto
+	float4x4  _SGT_Volumetrics_IVP; // Auto
 	
 	SamplerState my_linear_clamp_sampler;
 	SamplerState my_point_clamp_sampler;
 	
-	float CW_GetWeight(float sceneDepth, float snappedSceneDepth, float snappedCloudDepth)
+	// ALBEDO
+	sampler2D _SGT_AlbedoTex;
+	
+	float _SGT_DepthOpaque;
+	float _SGT_Exposure;
+	
+	// DITHER
+	sampler2D _SGT_BlueNoiseTex; // Global
+	float     _SGT_Frame; // Global
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+
+	float2 SGT_GetDensity2(float3 pos)
+	{
+		float alt01 = saturate((1.0f - length(pos)) * _SGT_AltitudeScale);
+
+		return pow(alt01, _SGT_AltitudeWeight.xy) * _SGT_Density;
+	}
+
+	float SGT_InverseLerp(float a, float b, float v)
+	{
+		return (v - a) / (b - a);
+	}
+
+	float SGT_GetPitch01(float3 rayDir, float3 up, float altitude01)
+	{
+		float power = 2.0f;
+		float eyeHeight = _SGT_Radius.x + altitude01 * (_SGT_Radius.y - _SGT_Radius.x);
+		float horizonAngleFromDown = -acos(clamp(_SGT_Radius.x / max(eyeHeight, 0.00001f), -1.0f, 1.0f));
+		float rayAng = asin(clamp(dot(up, rayDir), -1.0f, 1.0f));
+		float sun01;
+
+		if (rayAng < horizonAngleFromDown)
+		{
+			sun01 = SGT_InverseLerp(-3.141592653 * 0.5f, horizonAngleFromDown, rayAng);
+			sun01 = 1.0f - pow(1.0f - sun01, 1.0f / power);
+			sun01 = sun01 * 0.5f;
+		}
+		else
+		{
+			sun01 = SGT_InverseLerp(horizonAngleFromDown, 3.141592653 * 0.5f, rayAng);
+			sun01 = pow(sun01, 1.0f / power);
+			sun01 = sun01 * 0.5f + 0.5f;
+		}
+
+		return sun01;
+	}
+
+	float3 GetLutCoord(float3 rayPos, float3 rayDir, float3 sunDir, float dither)
+	{
+		float3 up         = normalize(rayPos);
+		float  eyeHeight  = length(rayPos);
+		float  altitude01 = saturate(SGT_InverseLerp(_SGT_Radius.z, 1.0f, eyeHeight));
+		float  pitch01    = SGT_GetPitch01(rayDir, up, altitude01);
+		float  sun01      = SGT_GetPitch01(sunDir, up, altitude01);
+		
+		pitch01 += (dither - 0.5f) / 128.0f;
+		sun01   += (dither - 0.5f) /  64.0f;
+		
+		return float3(pitch01, altitude01, sun01);
+	}
+
+	float SGT_GetOpacity(float3 rayPos, float3 rayDir, float rayMax)
+	{
+		float2 opticalDepth = 0.0f;
+		float  rayStep      = rayMax / SGT_OPACITY_STEPS;
+		float  t            = rayStep * 0.5f;
+		
+		for (int i = 0; i < SGT_OPACITY_STEPS; i++)
+		{
+			float3 pos = rayPos + rayDir * t;
+
+			opticalDepth += SGT_GetDensity2(pos) * rayStep;
+			
+			t += rayStep;
+		}
+		
+		return 1.0f - exp((opticalDepth.x + opticalDepth.y) * -20.0f);
+	}
+
+	float4 SGT_SampleLUT(float3 coord)
+	{
+		return tex3Dlod(_SGT_RadianceTex, float4(coord, _SGT_RadianceLod));
+	}
+
+	float3 SGT_CalculateMie(float3 ray, float mie)
+	{
+		return normalize(ray * _SGT_MieWeight.xyz + 1e-6) * mie;
+	}
+
+	float3 SGT_AtmosphereColor(float3 rayPos, float3 sunDir, float dither)
+	{
+		float3 up         = normalize(rayPos);
+		float  eyeHeight  = length(rayPos);
+		float  altitude01 = saturate(SGT_InverseLerp(_SGT_Radius.z, 1.0f, eyeHeight));
+		float  sun01      = 0.5f + 0.5f * dot(sunDir, up);
+		
+		return tex2Dlod(_SGT_LightingTex, float4(sun01, altitude01, 0.0f, 0.0f)).xyz;
+	}
+
+	float4 SGT_Atmosphere(float3 rayPos, float3 rayDir, float rayFar, float rayMax, float3 sunDir, float exposure, float dither)
+	{
+		float3 coord  = GetLutCoord(rayPos, rayDir, sunDir, dither);
+		float2 mieOff = 0.0f;
+		float2 mieMul = 1.0f;
+		
+		if (rayMax * 1.02f <= rayFar) // If ground, limit to below horizon scattering values, and disable secondary mie
+		{
+			coord.x = min(coord.x, 0.5f - (1.0f / 128.0f));
+			coord.x = lerp(0.5f - (1.0f / 128.0f), coord.x, coord.y*coord.y);
+			
+			mieOff = 0.2f;
+			mieMul.y = 0.0f;
+		}
+		else
+		{
+			//coord.x = max(coord.x, 0.5f + (1.0f / 128.0f));
+		}
+		
+		float4 ray    = SGT_SampleLUT(coord);
+		float3 mie    = SGT_CalculateMie(ray.xyz, ray.w);
+		float2 g      = lerp(_SGT_MieData.xy, 0.0f, mieOff);
+		float  c      = dot(rayDir, sunDir);
+		float  phaseR = 3.0f / (16.0f * 3.141592653f) * (1.0f + c * c);
+		float2 phaseM = 3.0f / (8.0f * 3.141592653f) * ((1.0f - g * g) * (c * c + 1.0f)) / (pow(abs(1.0f + g * g - 2.0f * c * g), 1.5f) * (2.0f + g * g));
+		float3 color  = ray.xyz * phaseR + mie * dot(phaseM, 1);
+		//float3 color  = ray.xyz + mie;
+		
+		#if _HDRP
+			color *= exposure * 0.25f;
+		#else
+			color = 1.0 - exp(-color * exposure);
+		#endif
+		
+		float opacity = SGT_GetOpacity(rayPos, rayDir, rayMax);
+		
+		return float4(saturate(_SGT_Color.xyz * color * _SGT_Brightness), opacity);
+	}
+	
+	float SGT_DitherBlue(float2 screenUV)
+	{
+		float2 pixel = floor(screenUV * _ScreenParams.xy);
+		float  noise = tex2D(_SGT_BlueNoiseTex, pixel / 64.0f).r;
+		return frac(noise + _SGT_Frame / sqrt(0.5f));
+	}
+	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float CW_GetWeight(float sceneDepth, float snappedSceneDepth)
 	{
 		float depthDiff = abs(sceneDepth - snappedSceneDepth);
 		float depthMin  = min(sceneDepth, snappedSceneDepth);
@@ -2510,127 +3036,207 @@ ZWrite Off
 		return exp(-2 * depthDiff / max(depthMin, 0.001f));
 	}
 	
-	bool CW_DepthInBounds(float3 wcam, float3 wdir, float wdst)
+	float3 CW_Depth2World(float viewDepth, float3 viewDir)
 	{
-		float3 volumeWorld = wcam + wdir * wdst;
-		float3 volumeLocal = mul(_SGT_WorldToLocal, float4(volumeWorld, 1.0f)).xyz;
-		
-		return wdst > 0.0f && length(volumeLocal) < 1.0f;
+		return _WorldSpaceCameraPos + viewDir * viewDepth;
 	}
 	
-	float4 CW_SampleColorDefault(float3 wcam, float3 wdir, float2 screenUV, float linearScale)
+	bool CW_DepthInBounds(float viewDepth, float3 viewDir)
 	{
-		float  centerDepth = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, screenUV).x;
+		float3 wPos = CW_Depth2World(viewDepth, viewDir);
+		float3 oPos = mul(_SGT_WorldToSky, float4(wPos, 1.0f)).xyz;
+		
+		return length(oPos) < 1.2f;
+	}
+	
+	void CW_SampleColorDefault(float2 screenUV, float3 viewDir, out float4 outColor, out float outDepth)
+	{
 		float4 centerColor = _SGT_Volumetrics_ColorTex.Sample(my_linear_clamp_sampler, screenUV);
+		float  centerDepth = _SGT_Volumetrics_DepthTex.Sample(my_linear_clamp_sampler, screenUV).x;
 		
-		//centerDepth *= 1.05f;
-		//centerDepth = LinearEyeDepth(centerDepth);
-		//centerDepth = _ZBufferParams.x / (centerDepth * _ZBufferParams.y + _ZBufferParams.z);
-		
-		return CW_DepthInBounds(wcam, wdir, centerDepth) == true ? centerColor : 0.0f;
+		if (CW_DepthInBounds(centerDepth, viewDir) == true)
+		{
+			outColor = centerColor;
+			outDepth = centerDepth;
+		}
+		else
+		{
+			outColor = 0;
+			outDepth = 0;
+		}
 	}
 	
-	float4 CW_SampleColor(float3 wcam, float3 wdir, float2 screenUV, float linearScale)
+	void CW_SampleColor(float2 screenUV, float3 viewDir, out float4 outColor, out float outDepth)
 	{
-		#if _SGT_DOWNSCALE
-			float3 texelStep = float3(1.0f / _SGT_Volumetrics_ColorSize.xy, 0.0f);
-			float2 texelPos  = screenUV * _SGT_Volumetrics_ColorSize.xy + 0.5f;
-			float2 texelLoc  = fmod(floor(texelPos), _SGT_Volumetrics_ColorSize.xy);
+		outColor = 0;
+		outDepth = 0;
+		
+		if (_SGT_Downscale > 1)
+		{
+			float2 pixelF   = screenUV * _SGT_Volumetrics_ColorSize.xy - 0.5f;
+			float2 pixelI   = floor(pixelF);
+			float2 snappedF = pixelF - pixelI;
 			
-			if (texelLoc.x + texelLoc.y > 0)
+			float2 coord0 = (pixelI + float2(0.5f, 0.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord1 = (pixelI + float2(1.5f, 0.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord2 = (pixelI + float2(0.5f, 1.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord3 = (pixelI + float2(1.5f, 1.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			
+			float depth0 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord0).x;
+			float depth1 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord1).x;
+			float depth2 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord2).x;
+			float depth3 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord3).x;
+			
+			float sceneDepth = GetSceneWorldDistance(screenUV, GetSceneDepth(screenUV));
+			
+			float4 color0 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord0);
+			float4 color1 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord1);
+			float4 color2 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord2);
+			float4 color3 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord3);
+			
+			float w0 = CW_DepthInBounds(depth0, viewDir) * (depth0 < sceneDepth) * color0.w * (1.0 - snappedF.x) * (1.0 - snappedF.y);
+			float w1 = CW_DepthInBounds(depth1, viewDir) * (depth1 < sceneDepth) * color1.w * snappedF.x * (1.0 - snappedF.y);
+			float w2 = CW_DepthInBounds(depth2, viewDir) * (depth2 < sceneDepth) * color2.w * (1.0 - snappedF.x) * snappedF.y;
+			float w3 = CW_DepthInBounds(depth3, viewDir) * (depth3 < sceneDepth) * color3.w * snappedF.x * snappedF.y;
+			
+			float wt = w0 + w1 + w2 + w3;
+			
+			if (wt > 0.0f)
 			{
-				float2 snappedUV = (floor(texelPos) - 0.5f) / _SGT_Volumetrics_ColorSize.xy;
-				float2 snappedF  = texelPos - floor(texelPos);
-				
-				float depth0 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zz).x;
-				float depth1 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xz).x;
-				float depth2 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zy).x;
-				float depth3 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xy).x;
-				
-				bool pass0    = CW_DepthInBounds(wcam, wdir, depth0);
-				bool pass1    = CW_DepthInBounds(wcam, wdir, depth1);
-				bool pass2    = CW_DepthInBounds(wcam, wdir, depth2);
-				bool pass3    = CW_DepthInBounds(wcam, wdir, depth3);
-				int passCount = pass0 + pass1 + pass2 + pass3;
-				
-				if (passCount > 0)
-				{
-					if (passCount < 4)
-					{
-						float passDepth = 0.0f;
-						float failDepth = 0.0f;
-						
-						if (pass0) passDepth = depth0; else failDepth = depth0;
-						if (pass1) passDepth = depth1; else failDepth = depth1;
-						if (pass2) passDepth = depth2; else failDepth = depth2;
-						if (pass3) passDepth = depth3; else failDepth = depth3;
-						
-						if (passDepth < failDepth)
-						{
-							return 0;
-						}
-					}
-					
-					float sceneDepth = GetLinearEyeDepth(screenUV) * linearScale;
-					float scene0     = GetLinearEyeDepth(snappedUV + texelStep.zz) * linearScale;
-					float scene1     = GetLinearEyeDepth(snappedUV + texelStep.xz) * linearScale;
-					float scene2     = GetLinearEyeDepth(snappedUV + texelStep.zy) * linearScale;
-					float scene3     = GetLinearEyeDepth(snappedUV + texelStep.xy) * linearScale;
-					
-					float w0 = CW_GetWeight(sceneDepth, scene0, depth0) * (1.0 - snappedF.x) * (1.0 - snappedF.y);
-					float w1 = CW_GetWeight(sceneDepth, scene1, depth1) * snappedF.x * (1.0 - snappedF.y);
-					float w2 = CW_GetWeight(sceneDepth, scene2, depth2) * (1.0 - snappedF.x) * snappedF.y;
-					float w3 = CW_GetWeight(sceneDepth, scene3, depth3) * snappedF.x * snappedF.y;
-					float wt = max(w0 + w1 + w2 + w3, 0.00001f);
-					
-					float4 color0 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zz);
-					float4 color1 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xz);
-					float4 color2 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zy);
-					float4 color3 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xy);
-					
-					return (color0 * w0 + color1 * w1 + color2 * w2 + color3 * w3) * (1.0f / wt);
-				}
-				else
-				{
-					return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
-				}
+				outColor = (color0 * w0 + color1 * w1 + color2 * w2 + color3 * w3) / wt;
+				outDepth = (depth0 * w0 + depth1 * w1 + depth2 * w2 + depth3 * w3) / wt;
 			}
 			else
 			{
-				return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
+				return;
 			}
-		#else
-			return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
-		#endif
+		}
+		else
+		{
+			CW_SampleColorDefault(screenUV, viewDir, outColor, outDepth);
+		}
 	}
 
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F e)
 	{
 		#if __CW_MATRIX
 			v.texcoord0.xyz = CW_O2W(v.vertex).xyz;
-			e.extraV2F0.xyz = CW_O2V(v.vertex).xyz;
 		#endif
 	}
 
 	void Ext_SurfaceFunction0 (inout Surface o, inout ShaderData d)
 	{
-		#if __CW_OUTPUT
-			float3 wcam = _WorldSpaceCameraPos;
-			float3 wfar = d.texcoord0.xyz;
-			float3 wdir = normalize(wfar - wcam);
-			
-			float linearScale = length(d.extraV2F0.xyz / d.extraV2F0.z);
-			
-			float4 color = CW_SampleColor(wcam, wdir, d.screenUV, linearScale);
-			
-			if (color.w > 0.0f)
-			{
-				CW_OutputWithAlpha(o, color);
-			}
-			else
+		float3 wcam     = _WorldSpaceCameraPos;
+		float3 wdir     = -d.worldSpaceViewDir;
+		float  worldMax = distance(wcam, d.worldSpacePosition);
+		float3 tint     = 1.0f;
+		
+		// Depth clip
+		float worldEyeDepth = GetSceneWorldDistance(d.screenUV, GetSceneDepth(d.screenUV));
+
+		worldMax = min(worldMax, worldEyeDepth);
+
+		float worldWaterDepth = SGT_GetWorldWaterDepth(d.screenUV);
+
+		if (worldWaterDepth > 0.0f)
+		{
+			worldMax = min(worldMax, worldWaterDepth);
+		}
+
+		float waterFactor = 1.0f;
+
+		if (worldWaterDepth < 0.0f)
+		{
+			waterFactor += worldWaterDepth;
+
+			if (waterFactor < 0.001f)
 			{
 				discard;
 			}
+		}
+		
+		// Convert to sky space
+		float3 ocam = mul(_SGT_WorldToSky, float4(wcam, 1.0f)).xyz;
+		float3 ofar = mul(_SGT_WorldToSky, float4(wcam + wdir * worldMax, 1.0f)).xyz;
+		float  omax = distance(ocam, ofar);
+		float3 opos = d.localSpacePosition;
+		float3 odir = normalize(ofar - ocam);
+		float3 odst = SGT_SphereTest(ocam, odir, 1.0f);
+		
+		odst.xy = max(odst.xy, 0.0f);
+		
+		float3 rayPos = ocam + odir * odst.x;
+		float3 rayDir = odir;
+		float  rayFar = SGT_SphereTest(rayPos, rayDir, 1.0f).y;
+		float  rayMax = min(odst.y, omax) - odst.x;
+		
+		#if _SGT_LIGHTING
+			float3 sunDir = _SGT_LightDirection[0].xyz;
+		#else
+			float3 sunDir = normalize(rayPos);
+		#endif
+		
+		#if _SGT_ALBEDO
+			float2 uv  = SGT_DirectionToEquirectangular(rayPos);
+			float2 uvx = ddx(uv); uvx.x *= (abs(uvx.x) < 0.5f);
+			float2 uvy = ddy(uv); uvy.x *= (abs(uvy.x) < 0.5f);
+			
+			tint = tex2Dgrad(_SGT_AlbedoTex, uv, uvx, uvy).xyz;
+		#endif
+		
+		#if _SGT_DITHER
+			float dither = SGT_DitherBlue(d.screenUV);
+		#else
+			float dither = 0.5f;
+		#endif
+		
+		#if __CW_OUTPUT
+			float4 cloudColor;
+			float  cloudDepth;
+			
+			CW_SampleColor(d.screenUV, -d.worldSpaceViewDir, cloudColor, cloudDepth);
+			
+			#if _SGT_LIGHTING
+				float4 lighting = float4(0.0f, 0.0f, 0.0f, 1.0f);
+				
+				for (int i = 0; i < _SGT_LightCount; i++)
+				{
+					lighting.xyz += _SGT_LightColor[i].xyz;
+				}
+			#else
+				float4 lighting = float4(1.0f, 1.0f, 1.0f, 1.0f);
+			#endif
+			
+			float4 color = SGT_Atmosphere(rayPos, rayDir, rayFar, rayMax, sunDir, _SGT_Exposure, dither);
+			
+			// Boost opacity when near ground
+			float skyWeight = rayMax * 1.02f > rayFar;//saturate(rayMax / rayFar); skyWeight = pow(skyWeight,16);
+			float luminance = dot(color.xyz, float3(0.2126f, 0.7152f, 0.0722f));
+			float boost     = dot(SGT_GetDensity2(rayPos), 1) * luminance * _SGT_DepthOpaque;
+			
+			color.xyz *= lighting.xyz;
+			color.w    = lerp(1.0f, color.a, exp(-boost * skyWeight)) * waterFactor;
+			
+			if (cloudColor.w > 0.0f)
+			{
+				float3 cloudWPos = CW_Depth2World(cloudDepth, -d.worldSpaceViewDir);
+				float3 cloudSPos = mul(_SGT_WorldToSky, float4(cloudWPos, 1.0f)).xyz;
+				float4 color2    = SGT_Atmosphere(rayPos, rayDir, rayFar, distance(rayPos, cloudSPos), sunDir, _SGT_Exposure, dither) * lighting;
+				
+				cloudColor.rgb *= SGT_AtmosphereColor(cloudSPos, sunDir, dither) * lighting.xyz; // Apply atmospheric lighting to clouds
+				
+				cloudColor.rgb = cloudColor.rgb * (1.0f - color2.a) + color2.rgb * (color2.a); // Fade clouds behind foreground atmosphere
+				
+				color.rgb *= color.a;
+				cloudColor.rgb *= cloudColor.a;
+				
+				color.a += cloudColor.a * (1.0f - color.a);
+				color.rgb = (cloudColor.rgb + color.rgb * (1.0 - cloudColor.a)) / max(color.a, 1e-6);
+			}
+			
+			color.xyz *= tint;
+			
+			CW_OutputWithAlpha(o, color);
 		#endif
 	}
 
@@ -2717,7 +3323,7 @@ ZWrite Off
 
 
                  // #if %EXTRAV2F0REQUIREKEY%
-                  v2p.extraV2F0 = d.extraV2F0;
+                 // v2p.extraV2F0 = d.extraV2F0;
                  // #endif
 
                  // #if %EXTRAV2F1REQUIREKEY%
@@ -2756,7 +3362,7 @@ ZWrite Off
                ZERO_INITIALIZE(Blackboard, d.blackboard);
 
                // #if %EXTRAV2F0REQUIREKEY%
-                d.extraV2F0 = v2p.extraV2F0;
+               // d.extraV2F0 = v2p.extraV2F0;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -2820,7 +3426,7 @@ ZWrite Off
                // Ext_ModifyTessellatedVertex29(v, d);
 
                // #if %EXTRAV2F0REQUIREKEY%
-                v2p.extraV2F0 = d.extraV2F0;
+               // v2p.extraV2F0 = d.extraV2F0;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -2944,9 +3550,9 @@ ZWrite Off
 
             // these rarely get used, so we back transform them. Usually will be stripped.
             #if _HDRP
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(d.worldSpacePosition), 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(d.worldSpacePosition), 1)).xyz;
             #else
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(d.worldSpacePosition, 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(d.worldSpacePosition, 1)).xyz;
             #endif
             // d.localSpaceNormal = normalize(mul((float3x3)GetWorldToObjectMatrix(), d.worldSpaceNormal));
             // d.localSpaceTangent = normalize(mul((float3x3)GetWorldToObjectMatrix(), d.worldSpaceTangent.xyz));
@@ -2994,9 +3600,9 @@ ZWrite Off
 
             // these rarely get used, so we back transform them. Usually will be stripped.
             #if _HDRP
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(i.worldPos), 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(i.worldPos), 1)).xyz;
             #else
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(i.worldPos, 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(i.worldPos, 1)).xyz;
             #endif
             // d.localSpaceNormal = normalize(mul((float3x3)GetWorldToObjectMatrix(), i.worldNormal));
             // d.localSpaceTangent = normalize(mul((float3x3)GetWorldToObjectMatrix(), i.worldTangent.xyz));
@@ -3008,7 +3614,7 @@ ZWrite Off
 
 
             // #if %EXTRAV2F0REQUIREKEY%
-             d.extraV2F0 = i.extraV2F0;
+            // d.extraV2F0 = i.extraV2F0;
             // #endif
 
             // #if %EXTRAV2F1REQUIREKEY%
@@ -3337,7 +3943,9 @@ ZWrite Off
 	#define __CW_MATRIX 1
 
 
-	#pragma multi_compile_local _SGT_NO_DOWNSCALE _SGT_DOWNSCALE
+	#pragma shader_feature_local _SGT_ALBEDO_OFF _SGT_ALBEDO
+	#pragma shader_feature_local _SGT_LIGHTING_OFF _SGT_LIGHTING
+	#pragma shader_feature_local _SGT_DITHER_OFF _SGT_DITHER
 
 
    #define _URP 1
@@ -3448,7 +4056,7 @@ ZWrite Off
          #endif
 
          // #if %EXTRAV2F0REQUIREKEY%
-          float4 extraV2F0 : TEXCOORD13;
+         // float4 extraV2F0 : TEXCOORD13;
          // #endif
 
          // #if %EXTRAV2F1REQUIREKEY%
@@ -3660,7 +4268,7 @@ ZWrite Off
                // #endif
 
                // #if %EXTRAV2F0REQUIREKEY%
-                float4 extraV2F0 : TEXCOORD5;
+               // float4 extraV2F0 : TEXCOORD5;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -3800,6 +4408,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -4018,18 +4658,203 @@ ZWrite Off
 	}
 
 
-	float4x4 _SGT_WorldToLocal; // Auto
-	float4x4 _SGT_LocalToWorld; // Auto
+	#include "../../../LightAndShadow/Required/Shaders/Resources/SgtLightAndShadow.cginc"
+	#define SGT_OPACITY_STEPS  5
 	
+	float4x4 _SGT_SkyToWorld;
+	float4x4 _SGT_WorldToSky;
+
+	float  _SGT_AltitudeScale;
+	float4 _SGT_Radius;
+	float4 _SGT_AltitudeWeight;
+	float4 _SGT_Color;
+	float  _SGT_Brightness;
+	float3 _SGT_AmbientColor;
+	float  _SGT_Density;
+
+	sampler3D       _SGT_RadianceTex;
+	float           _SGT_RadianceLod;
+	sampler2D_float _SGT_LightingTex;
+	float4          _SGT_MieWeight;
+	float4          _SGT_MieData;
+	
+	sampler2D_float _SGT_WaterDepthTexture;
+	sampler2D       _SGT_WaterAlphaTexture;
+	float SGT_GetWorldWaterDepth(float2 uv) { return tex2D(_SGT_WaterDepthTexture, uv).x; }
+	float SGT_GetWorldWaterAlpha(float2 uv) { return tex2D(_SGT_WaterAlphaTexture, uv).x; }
+	
+	float     _SGT_Downscale; // Auto
 	Texture2D _SGT_Volumetrics_ColorTex; // Auto
-	float2    _SGT_Volumetrics_ColorSize; // Auto
+	float4    _SGT_Volumetrics_ColorSize; // Auto
 	Texture2D _SGT_Volumetrics_DepthTex; // Auto
 	float2    _SGT_Volumetrics_DepthSize; // Auto
+	float4x4  _SGT_Volumetrics_IVP; // Auto
 	
 	SamplerState my_linear_clamp_sampler;
 	SamplerState my_point_clamp_sampler;
 	
-	float CW_GetWeight(float sceneDepth, float snappedSceneDepth, float snappedCloudDepth)
+	// ALBEDO
+	sampler2D _SGT_AlbedoTex;
+	
+	float _SGT_DepthOpaque;
+	float _SGT_Exposure;
+	
+	// DITHER
+	sampler2D _SGT_BlueNoiseTex; // Global
+	float     _SGT_Frame; // Global
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+
+	float2 SGT_GetDensity2(float3 pos)
+	{
+		float alt01 = saturate((1.0f - length(pos)) * _SGT_AltitudeScale);
+
+		return pow(alt01, _SGT_AltitudeWeight.xy) * _SGT_Density;
+	}
+
+	float SGT_InverseLerp(float a, float b, float v)
+	{
+		return (v - a) / (b - a);
+	}
+
+	float SGT_GetPitch01(float3 rayDir, float3 up, float altitude01)
+	{
+		float power = 2.0f;
+		float eyeHeight = _SGT_Radius.x + altitude01 * (_SGT_Radius.y - _SGT_Radius.x);
+		float horizonAngleFromDown = -acos(clamp(_SGT_Radius.x / max(eyeHeight, 0.00001f), -1.0f, 1.0f));
+		float rayAng = asin(clamp(dot(up, rayDir), -1.0f, 1.0f));
+		float sun01;
+
+		if (rayAng < horizonAngleFromDown)
+		{
+			sun01 = SGT_InverseLerp(-3.141592653 * 0.5f, horizonAngleFromDown, rayAng);
+			sun01 = 1.0f - pow(1.0f - sun01, 1.0f / power);
+			sun01 = sun01 * 0.5f;
+		}
+		else
+		{
+			sun01 = SGT_InverseLerp(horizonAngleFromDown, 3.141592653 * 0.5f, rayAng);
+			sun01 = pow(sun01, 1.0f / power);
+			sun01 = sun01 * 0.5f + 0.5f;
+		}
+
+		return sun01;
+	}
+
+	float3 GetLutCoord(float3 rayPos, float3 rayDir, float3 sunDir, float dither)
+	{
+		float3 up         = normalize(rayPos);
+		float  eyeHeight  = length(rayPos);
+		float  altitude01 = saturate(SGT_InverseLerp(_SGT_Radius.z, 1.0f, eyeHeight));
+		float  pitch01    = SGT_GetPitch01(rayDir, up, altitude01);
+		float  sun01      = SGT_GetPitch01(sunDir, up, altitude01);
+		
+		pitch01 += (dither - 0.5f) / 128.0f;
+		sun01   += (dither - 0.5f) /  64.0f;
+		
+		return float3(pitch01, altitude01, sun01);
+	}
+
+	float SGT_GetOpacity(float3 rayPos, float3 rayDir, float rayMax)
+	{
+		float2 opticalDepth = 0.0f;
+		float  rayStep      = rayMax / SGT_OPACITY_STEPS;
+		float  t            = rayStep * 0.5f;
+		
+		for (int i = 0; i < SGT_OPACITY_STEPS; i++)
+		{
+			float3 pos = rayPos + rayDir * t;
+
+			opticalDepth += SGT_GetDensity2(pos) * rayStep;
+			
+			t += rayStep;
+		}
+		
+		return 1.0f - exp((opticalDepth.x + opticalDepth.y) * -20.0f);
+	}
+
+	float4 SGT_SampleLUT(float3 coord)
+	{
+		return tex3Dlod(_SGT_RadianceTex, float4(coord, _SGT_RadianceLod));
+	}
+
+	float3 SGT_CalculateMie(float3 ray, float mie)
+	{
+		return normalize(ray * _SGT_MieWeight.xyz + 1e-6) * mie;
+	}
+
+	float3 SGT_AtmosphereColor(float3 rayPos, float3 sunDir, float dither)
+	{
+		float3 up         = normalize(rayPos);
+		float  eyeHeight  = length(rayPos);
+		float  altitude01 = saturate(SGT_InverseLerp(_SGT_Radius.z, 1.0f, eyeHeight));
+		float  sun01      = 0.5f + 0.5f * dot(sunDir, up);
+		
+		return tex2Dlod(_SGT_LightingTex, float4(sun01, altitude01, 0.0f, 0.0f)).xyz;
+	}
+
+	float4 SGT_Atmosphere(float3 rayPos, float3 rayDir, float rayFar, float rayMax, float3 sunDir, float exposure, float dither)
+	{
+		float3 coord  = GetLutCoord(rayPos, rayDir, sunDir, dither);
+		float2 mieOff = 0.0f;
+		float2 mieMul = 1.0f;
+		
+		if (rayMax * 1.02f <= rayFar) // If ground, limit to below horizon scattering values, and disable secondary mie
+		{
+			coord.x = min(coord.x, 0.5f - (1.0f / 128.0f));
+			coord.x = lerp(0.5f - (1.0f / 128.0f), coord.x, coord.y*coord.y);
+			
+			mieOff = 0.2f;
+			mieMul.y = 0.0f;
+		}
+		else
+		{
+			//coord.x = max(coord.x, 0.5f + (1.0f / 128.0f));
+		}
+		
+		float4 ray    = SGT_SampleLUT(coord);
+		float3 mie    = SGT_CalculateMie(ray.xyz, ray.w);
+		float2 g      = lerp(_SGT_MieData.xy, 0.0f, mieOff);
+		float  c      = dot(rayDir, sunDir);
+		float  phaseR = 3.0f / (16.0f * 3.141592653f) * (1.0f + c * c);
+		float2 phaseM = 3.0f / (8.0f * 3.141592653f) * ((1.0f - g * g) * (c * c + 1.0f)) / (pow(abs(1.0f + g * g - 2.0f * c * g), 1.5f) * (2.0f + g * g));
+		float3 color  = ray.xyz * phaseR + mie * dot(phaseM, 1);
+		//float3 color  = ray.xyz + mie;
+		
+		#if _HDRP
+			color *= exposure * 0.25f;
+		#else
+			color = 1.0 - exp(-color * exposure);
+		#endif
+		
+		float opacity = SGT_GetOpacity(rayPos, rayDir, rayMax);
+		
+		return float4(saturate(_SGT_Color.xyz * color * _SGT_Brightness), opacity);
+	}
+	
+	float SGT_DitherBlue(float2 screenUV)
+	{
+		float2 pixel = floor(screenUV * _ScreenParams.xy);
+		float  noise = tex2D(_SGT_BlueNoiseTex, pixel / 64.0f).r;
+		return frac(noise + _SGT_Frame / sqrt(0.5f));
+	}
+	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float CW_GetWeight(float sceneDepth, float snappedSceneDepth)
 	{
 		float depthDiff = abs(sceneDepth - snappedSceneDepth);
 		float depthMin  = min(sceneDepth, snappedSceneDepth);
@@ -4039,127 +4864,207 @@ ZWrite Off
 		return exp(-2 * depthDiff / max(depthMin, 0.001f));
 	}
 	
-	bool CW_DepthInBounds(float3 wcam, float3 wdir, float wdst)
+	float3 CW_Depth2World(float viewDepth, float3 viewDir)
 	{
-		float3 volumeWorld = wcam + wdir * wdst;
-		float3 volumeLocal = mul(_SGT_WorldToLocal, float4(volumeWorld, 1.0f)).xyz;
-		
-		return wdst > 0.0f && length(volumeLocal) < 1.0f;
+		return _WorldSpaceCameraPos + viewDir * viewDepth;
 	}
 	
-	float4 CW_SampleColorDefault(float3 wcam, float3 wdir, float2 screenUV, float linearScale)
+	bool CW_DepthInBounds(float viewDepth, float3 viewDir)
 	{
-		float  centerDepth = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, screenUV).x;
+		float3 wPos = CW_Depth2World(viewDepth, viewDir);
+		float3 oPos = mul(_SGT_WorldToSky, float4(wPos, 1.0f)).xyz;
+		
+		return length(oPos) < 1.2f;
+	}
+	
+	void CW_SampleColorDefault(float2 screenUV, float3 viewDir, out float4 outColor, out float outDepth)
+	{
 		float4 centerColor = _SGT_Volumetrics_ColorTex.Sample(my_linear_clamp_sampler, screenUV);
+		float  centerDepth = _SGT_Volumetrics_DepthTex.Sample(my_linear_clamp_sampler, screenUV).x;
 		
-		//centerDepth *= 1.05f;
-		//centerDepth = LinearEyeDepth(centerDepth);
-		//centerDepth = _ZBufferParams.x / (centerDepth * _ZBufferParams.y + _ZBufferParams.z);
-		
-		return CW_DepthInBounds(wcam, wdir, centerDepth) == true ? centerColor : 0.0f;
+		if (CW_DepthInBounds(centerDepth, viewDir) == true)
+		{
+			outColor = centerColor;
+			outDepth = centerDepth;
+		}
+		else
+		{
+			outColor = 0;
+			outDepth = 0;
+		}
 	}
 	
-	float4 CW_SampleColor(float3 wcam, float3 wdir, float2 screenUV, float linearScale)
+	void CW_SampleColor(float2 screenUV, float3 viewDir, out float4 outColor, out float outDepth)
 	{
-		#if _SGT_DOWNSCALE
-			float3 texelStep = float3(1.0f / _SGT_Volumetrics_ColorSize.xy, 0.0f);
-			float2 texelPos  = screenUV * _SGT_Volumetrics_ColorSize.xy + 0.5f;
-			float2 texelLoc  = fmod(floor(texelPos), _SGT_Volumetrics_ColorSize.xy);
+		outColor = 0;
+		outDepth = 0;
+		
+		if (_SGT_Downscale > 1)
+		{
+			float2 pixelF   = screenUV * _SGT_Volumetrics_ColorSize.xy - 0.5f;
+			float2 pixelI   = floor(pixelF);
+			float2 snappedF = pixelF - pixelI;
 			
-			if (texelLoc.x + texelLoc.y > 0)
+			float2 coord0 = (pixelI + float2(0.5f, 0.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord1 = (pixelI + float2(1.5f, 0.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord2 = (pixelI + float2(0.5f, 1.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord3 = (pixelI + float2(1.5f, 1.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			
+			float depth0 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord0).x;
+			float depth1 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord1).x;
+			float depth2 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord2).x;
+			float depth3 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord3).x;
+			
+			float sceneDepth = GetSceneWorldDistance(screenUV, GetSceneDepth(screenUV));
+			
+			float4 color0 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord0);
+			float4 color1 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord1);
+			float4 color2 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord2);
+			float4 color3 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord3);
+			
+			float w0 = CW_DepthInBounds(depth0, viewDir) * (depth0 < sceneDepth) * color0.w * (1.0 - snappedF.x) * (1.0 - snappedF.y);
+			float w1 = CW_DepthInBounds(depth1, viewDir) * (depth1 < sceneDepth) * color1.w * snappedF.x * (1.0 - snappedF.y);
+			float w2 = CW_DepthInBounds(depth2, viewDir) * (depth2 < sceneDepth) * color2.w * (1.0 - snappedF.x) * snappedF.y;
+			float w3 = CW_DepthInBounds(depth3, viewDir) * (depth3 < sceneDepth) * color3.w * snappedF.x * snappedF.y;
+			
+			float wt = w0 + w1 + w2 + w3;
+			
+			if (wt > 0.0f)
 			{
-				float2 snappedUV = (floor(texelPos) - 0.5f) / _SGT_Volumetrics_ColorSize.xy;
-				float2 snappedF  = texelPos - floor(texelPos);
-				
-				float depth0 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zz).x;
-				float depth1 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xz).x;
-				float depth2 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zy).x;
-				float depth3 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xy).x;
-				
-				bool pass0    = CW_DepthInBounds(wcam, wdir, depth0);
-				bool pass1    = CW_DepthInBounds(wcam, wdir, depth1);
-				bool pass2    = CW_DepthInBounds(wcam, wdir, depth2);
-				bool pass3    = CW_DepthInBounds(wcam, wdir, depth3);
-				int passCount = pass0 + pass1 + pass2 + pass3;
-				
-				if (passCount > 0)
-				{
-					if (passCount < 4)
-					{
-						float passDepth = 0.0f;
-						float failDepth = 0.0f;
-						
-						if (pass0) passDepth = depth0; else failDepth = depth0;
-						if (pass1) passDepth = depth1; else failDepth = depth1;
-						if (pass2) passDepth = depth2; else failDepth = depth2;
-						if (pass3) passDepth = depth3; else failDepth = depth3;
-						
-						if (passDepth < failDepth)
-						{
-							return 0;
-						}
-					}
-					
-					float sceneDepth = GetLinearEyeDepth(screenUV) * linearScale;
-					float scene0     = GetLinearEyeDepth(snappedUV + texelStep.zz) * linearScale;
-					float scene1     = GetLinearEyeDepth(snappedUV + texelStep.xz) * linearScale;
-					float scene2     = GetLinearEyeDepth(snappedUV + texelStep.zy) * linearScale;
-					float scene3     = GetLinearEyeDepth(snappedUV + texelStep.xy) * linearScale;
-					
-					float w0 = CW_GetWeight(sceneDepth, scene0, depth0) * (1.0 - snappedF.x) * (1.0 - snappedF.y);
-					float w1 = CW_GetWeight(sceneDepth, scene1, depth1) * snappedF.x * (1.0 - snappedF.y);
-					float w2 = CW_GetWeight(sceneDepth, scene2, depth2) * (1.0 - snappedF.x) * snappedF.y;
-					float w3 = CW_GetWeight(sceneDepth, scene3, depth3) * snappedF.x * snappedF.y;
-					float wt = max(w0 + w1 + w2 + w3, 0.00001f);
-					
-					float4 color0 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zz);
-					float4 color1 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xz);
-					float4 color2 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zy);
-					float4 color3 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xy);
-					
-					return (color0 * w0 + color1 * w1 + color2 * w2 + color3 * w3) * (1.0f / wt);
-				}
-				else
-				{
-					return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
-				}
+				outColor = (color0 * w0 + color1 * w1 + color2 * w2 + color3 * w3) / wt;
+				outDepth = (depth0 * w0 + depth1 * w1 + depth2 * w2 + depth3 * w3) / wt;
 			}
 			else
 			{
-				return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
+				return;
 			}
-		#else
-			return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
-		#endif
+		}
+		else
+		{
+			CW_SampleColorDefault(screenUV, viewDir, outColor, outDepth);
+		}
 	}
 
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F e)
 	{
 		#if __CW_MATRIX
 			v.texcoord0.xyz = CW_O2W(v.vertex).xyz;
-			e.extraV2F0.xyz = CW_O2V(v.vertex).xyz;
 		#endif
 	}
 
 	void Ext_SurfaceFunction0 (inout Surface o, inout ShaderData d)
 	{
-		#if __CW_OUTPUT
-			float3 wcam = _WorldSpaceCameraPos;
-			float3 wfar = d.texcoord0.xyz;
-			float3 wdir = normalize(wfar - wcam);
-			
-			float linearScale = length(d.extraV2F0.xyz / d.extraV2F0.z);
-			
-			float4 color = CW_SampleColor(wcam, wdir, d.screenUV, linearScale);
-			
-			if (color.w > 0.0f)
-			{
-				CW_OutputWithAlpha(o, color);
-			}
-			else
+		float3 wcam     = _WorldSpaceCameraPos;
+		float3 wdir     = -d.worldSpaceViewDir;
+		float  worldMax = distance(wcam, d.worldSpacePosition);
+		float3 tint     = 1.0f;
+		
+		// Depth clip
+		float worldEyeDepth = GetSceneWorldDistance(d.screenUV, GetSceneDepth(d.screenUV));
+
+		worldMax = min(worldMax, worldEyeDepth);
+
+		float worldWaterDepth = SGT_GetWorldWaterDepth(d.screenUV);
+
+		if (worldWaterDepth > 0.0f)
+		{
+			worldMax = min(worldMax, worldWaterDepth);
+		}
+
+		float waterFactor = 1.0f;
+
+		if (worldWaterDepth < 0.0f)
+		{
+			waterFactor += worldWaterDepth;
+
+			if (waterFactor < 0.001f)
 			{
 				discard;
 			}
+		}
+		
+		// Convert to sky space
+		float3 ocam = mul(_SGT_WorldToSky, float4(wcam, 1.0f)).xyz;
+		float3 ofar = mul(_SGT_WorldToSky, float4(wcam + wdir * worldMax, 1.0f)).xyz;
+		float  omax = distance(ocam, ofar);
+		float3 opos = d.localSpacePosition;
+		float3 odir = normalize(ofar - ocam);
+		float3 odst = SGT_SphereTest(ocam, odir, 1.0f);
+		
+		odst.xy = max(odst.xy, 0.0f);
+		
+		float3 rayPos = ocam + odir * odst.x;
+		float3 rayDir = odir;
+		float  rayFar = SGT_SphereTest(rayPos, rayDir, 1.0f).y;
+		float  rayMax = min(odst.y, omax) - odst.x;
+		
+		#if _SGT_LIGHTING
+			float3 sunDir = _SGT_LightDirection[0].xyz;
+		#else
+			float3 sunDir = normalize(rayPos);
+		#endif
+		
+		#if _SGT_ALBEDO
+			float2 uv  = SGT_DirectionToEquirectangular(rayPos);
+			float2 uvx = ddx(uv); uvx.x *= (abs(uvx.x) < 0.5f);
+			float2 uvy = ddy(uv); uvy.x *= (abs(uvy.x) < 0.5f);
+			
+			tint = tex2Dgrad(_SGT_AlbedoTex, uv, uvx, uvy).xyz;
+		#endif
+		
+		#if _SGT_DITHER
+			float dither = SGT_DitherBlue(d.screenUV);
+		#else
+			float dither = 0.5f;
+		#endif
+		
+		#if __CW_OUTPUT
+			float4 cloudColor;
+			float  cloudDepth;
+			
+			CW_SampleColor(d.screenUV, -d.worldSpaceViewDir, cloudColor, cloudDepth);
+			
+			#if _SGT_LIGHTING
+				float4 lighting = float4(0.0f, 0.0f, 0.0f, 1.0f);
+				
+				for (int i = 0; i < _SGT_LightCount; i++)
+				{
+					lighting.xyz += _SGT_LightColor[i].xyz;
+				}
+			#else
+				float4 lighting = float4(1.0f, 1.0f, 1.0f, 1.0f);
+			#endif
+			
+			float4 color = SGT_Atmosphere(rayPos, rayDir, rayFar, rayMax, sunDir, _SGT_Exposure, dither);
+			
+			// Boost opacity when near ground
+			float skyWeight = rayMax * 1.02f > rayFar;//saturate(rayMax / rayFar); skyWeight = pow(skyWeight,16);
+			float luminance = dot(color.xyz, float3(0.2126f, 0.7152f, 0.0722f));
+			float boost     = dot(SGT_GetDensity2(rayPos), 1) * luminance * _SGT_DepthOpaque;
+			
+			color.xyz *= lighting.xyz;
+			color.w    = lerp(1.0f, color.a, exp(-boost * skyWeight)) * waterFactor;
+			
+			if (cloudColor.w > 0.0f)
+			{
+				float3 cloudWPos = CW_Depth2World(cloudDepth, -d.worldSpaceViewDir);
+				float3 cloudSPos = mul(_SGT_WorldToSky, float4(cloudWPos, 1.0f)).xyz;
+				float4 color2    = SGT_Atmosphere(rayPos, rayDir, rayFar, distance(rayPos, cloudSPos), sunDir, _SGT_Exposure, dither) * lighting;
+				
+				cloudColor.rgb *= SGT_AtmosphereColor(cloudSPos, sunDir, dither) * lighting.xyz; // Apply atmospheric lighting to clouds
+				
+				cloudColor.rgb = cloudColor.rgb * (1.0f - color2.a) + color2.rgb * (color2.a); // Fade clouds behind foreground atmosphere
+				
+				color.rgb *= color.a;
+				cloudColor.rgb *= cloudColor.a;
+				
+				color.a += cloudColor.a * (1.0f - color.a);
+				color.rgb = (cloudColor.rgb + color.rgb * (1.0 - cloudColor.a)) / max(color.a, 1e-6);
+			}
+			
+			color.xyz *= tint;
+			
+			CW_OutputWithAlpha(o, color);
 		#endif
 	}
 
@@ -4246,7 +5151,7 @@ ZWrite Off
 
 
                  // #if %EXTRAV2F0REQUIREKEY%
-                  v2p.extraV2F0 = d.extraV2F0;
+                 // v2p.extraV2F0 = d.extraV2F0;
                  // #endif
 
                  // #if %EXTRAV2F1REQUIREKEY%
@@ -4285,7 +5190,7 @@ ZWrite Off
                ZERO_INITIALIZE(Blackboard, d.blackboard);
 
                // #if %EXTRAV2F0REQUIREKEY%
-                d.extraV2F0 = v2p.extraV2F0;
+               // d.extraV2F0 = v2p.extraV2F0;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -4349,7 +5254,7 @@ ZWrite Off
                // Ext_ModifyTessellatedVertex29(v, d);
 
                // #if %EXTRAV2F0REQUIREKEY%
-                v2p.extraV2F0 = d.extraV2F0;
+               // v2p.extraV2F0 = d.extraV2F0;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -4473,9 +5378,9 @@ ZWrite Off
 
             // these rarely get used, so we back transform them. Usually will be stripped.
             #if _HDRP
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(d.worldSpacePosition), 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(d.worldSpacePosition), 1)).xyz;
             #else
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(d.worldSpacePosition, 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(d.worldSpacePosition, 1)).xyz;
             #endif
             // d.localSpaceNormal = normalize(mul((float3x3)GetWorldToObjectMatrix(), d.worldSpaceNormal));
             // d.localSpaceTangent = normalize(mul((float3x3)GetWorldToObjectMatrix(), d.worldSpaceTangent.xyz));
@@ -4523,9 +5428,9 @@ ZWrite Off
 
             // these rarely get used, so we back transform them. Usually will be stripped.
             #if _HDRP
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(i.worldPos), 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(i.worldPos), 1)).xyz;
             #else
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(i.worldPos, 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(i.worldPos, 1)).xyz;
             #endif
             // d.localSpaceNormal = normalize(mul((float3x3)GetWorldToObjectMatrix(), i.worldNormal));
             // d.localSpaceTangent = normalize(mul((float3x3)GetWorldToObjectMatrix(), i.worldTangent.xyz));
@@ -4537,7 +5442,7 @@ ZWrite Off
 
 
             // #if %EXTRAV2F0REQUIREKEY%
-             d.extraV2F0 = i.extraV2F0;
+            // d.extraV2F0 = i.extraV2F0;
             // #endif
 
             // #if %EXTRAV2F1REQUIREKEY%
@@ -4897,7 +5802,9 @@ ZWrite Off
 	#define __CW_MATRIX 1
 
 
-	#pragma multi_compile_local _SGT_NO_DOWNSCALE _SGT_DOWNSCALE
+	#pragma shader_feature_local _SGT_ALBEDO_OFF _SGT_ALBEDO
+	#pragma shader_feature_local _SGT_LIGHTING_OFF _SGT_LIGHTING
+	#pragma shader_feature_local _SGT_DITHER_OFF _SGT_DITHER
 
 
    #define _URP 1
@@ -4998,7 +5905,7 @@ ZWrite Off
          #endif
 
          // #if %EXTRAV2F0REQUIREKEY%
-          float4 extraV2F0 : TEXCOORD13;
+         // float4 extraV2F0 : TEXCOORD13;
          // #endif
 
          // #if %EXTRAV2F1REQUIREKEY%
@@ -5210,7 +6117,7 @@ ZWrite Off
                // #endif
 
                // #if %EXTRAV2F0REQUIREKEY%
-                float4 extraV2F0 : TEXCOORD5;
+               // float4 extraV2F0 : TEXCOORD5;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -5350,6 +6257,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -5568,18 +6507,203 @@ ZWrite Off
 	}
 
 
-	float4x4 _SGT_WorldToLocal; // Auto
-	float4x4 _SGT_LocalToWorld; // Auto
+	#include "../../../LightAndShadow/Required/Shaders/Resources/SgtLightAndShadow.cginc"
+	#define SGT_OPACITY_STEPS  5
 	
+	float4x4 _SGT_SkyToWorld;
+	float4x4 _SGT_WorldToSky;
+
+	float  _SGT_AltitudeScale;
+	float4 _SGT_Radius;
+	float4 _SGT_AltitudeWeight;
+	float4 _SGT_Color;
+	float  _SGT_Brightness;
+	float3 _SGT_AmbientColor;
+	float  _SGT_Density;
+
+	sampler3D       _SGT_RadianceTex;
+	float           _SGT_RadianceLod;
+	sampler2D_float _SGT_LightingTex;
+	float4          _SGT_MieWeight;
+	float4          _SGT_MieData;
+	
+	sampler2D_float _SGT_WaterDepthTexture;
+	sampler2D       _SGT_WaterAlphaTexture;
+	float SGT_GetWorldWaterDepth(float2 uv) { return tex2D(_SGT_WaterDepthTexture, uv).x; }
+	float SGT_GetWorldWaterAlpha(float2 uv) { return tex2D(_SGT_WaterAlphaTexture, uv).x; }
+	
+	float     _SGT_Downscale; // Auto
 	Texture2D _SGT_Volumetrics_ColorTex; // Auto
-	float2    _SGT_Volumetrics_ColorSize; // Auto
+	float4    _SGT_Volumetrics_ColorSize; // Auto
 	Texture2D _SGT_Volumetrics_DepthTex; // Auto
 	float2    _SGT_Volumetrics_DepthSize; // Auto
+	float4x4  _SGT_Volumetrics_IVP; // Auto
 	
 	SamplerState my_linear_clamp_sampler;
 	SamplerState my_point_clamp_sampler;
 	
-	float CW_GetWeight(float sceneDepth, float snappedSceneDepth, float snappedCloudDepth)
+	// ALBEDO
+	sampler2D _SGT_AlbedoTex;
+	
+	float _SGT_DepthOpaque;
+	float _SGT_Exposure;
+	
+	// DITHER
+	sampler2D _SGT_BlueNoiseTex; // Global
+	float     _SGT_Frame; // Global
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+
+	float2 SGT_GetDensity2(float3 pos)
+	{
+		float alt01 = saturate((1.0f - length(pos)) * _SGT_AltitudeScale);
+
+		return pow(alt01, _SGT_AltitudeWeight.xy) * _SGT_Density;
+	}
+
+	float SGT_InverseLerp(float a, float b, float v)
+	{
+		return (v - a) / (b - a);
+	}
+
+	float SGT_GetPitch01(float3 rayDir, float3 up, float altitude01)
+	{
+		float power = 2.0f;
+		float eyeHeight = _SGT_Radius.x + altitude01 * (_SGT_Radius.y - _SGT_Radius.x);
+		float horizonAngleFromDown = -acos(clamp(_SGT_Radius.x / max(eyeHeight, 0.00001f), -1.0f, 1.0f));
+		float rayAng = asin(clamp(dot(up, rayDir), -1.0f, 1.0f));
+		float sun01;
+
+		if (rayAng < horizonAngleFromDown)
+		{
+			sun01 = SGT_InverseLerp(-3.141592653 * 0.5f, horizonAngleFromDown, rayAng);
+			sun01 = 1.0f - pow(1.0f - sun01, 1.0f / power);
+			sun01 = sun01 * 0.5f;
+		}
+		else
+		{
+			sun01 = SGT_InverseLerp(horizonAngleFromDown, 3.141592653 * 0.5f, rayAng);
+			sun01 = pow(sun01, 1.0f / power);
+			sun01 = sun01 * 0.5f + 0.5f;
+		}
+
+		return sun01;
+	}
+
+	float3 GetLutCoord(float3 rayPos, float3 rayDir, float3 sunDir, float dither)
+	{
+		float3 up         = normalize(rayPos);
+		float  eyeHeight  = length(rayPos);
+		float  altitude01 = saturate(SGT_InverseLerp(_SGT_Radius.z, 1.0f, eyeHeight));
+		float  pitch01    = SGT_GetPitch01(rayDir, up, altitude01);
+		float  sun01      = SGT_GetPitch01(sunDir, up, altitude01);
+		
+		pitch01 += (dither - 0.5f) / 128.0f;
+		sun01   += (dither - 0.5f) /  64.0f;
+		
+		return float3(pitch01, altitude01, sun01);
+	}
+
+	float SGT_GetOpacity(float3 rayPos, float3 rayDir, float rayMax)
+	{
+		float2 opticalDepth = 0.0f;
+		float  rayStep      = rayMax / SGT_OPACITY_STEPS;
+		float  t            = rayStep * 0.5f;
+		
+		for (int i = 0; i < SGT_OPACITY_STEPS; i++)
+		{
+			float3 pos = rayPos + rayDir * t;
+
+			opticalDepth += SGT_GetDensity2(pos) * rayStep;
+			
+			t += rayStep;
+		}
+		
+		return 1.0f - exp((opticalDepth.x + opticalDepth.y) * -20.0f);
+	}
+
+	float4 SGT_SampleLUT(float3 coord)
+	{
+		return tex3Dlod(_SGT_RadianceTex, float4(coord, _SGT_RadianceLod));
+	}
+
+	float3 SGT_CalculateMie(float3 ray, float mie)
+	{
+		return normalize(ray * _SGT_MieWeight.xyz + 1e-6) * mie;
+	}
+
+	float3 SGT_AtmosphereColor(float3 rayPos, float3 sunDir, float dither)
+	{
+		float3 up         = normalize(rayPos);
+		float  eyeHeight  = length(rayPos);
+		float  altitude01 = saturate(SGT_InverseLerp(_SGT_Radius.z, 1.0f, eyeHeight));
+		float  sun01      = 0.5f + 0.5f * dot(sunDir, up);
+		
+		return tex2Dlod(_SGT_LightingTex, float4(sun01, altitude01, 0.0f, 0.0f)).xyz;
+	}
+
+	float4 SGT_Atmosphere(float3 rayPos, float3 rayDir, float rayFar, float rayMax, float3 sunDir, float exposure, float dither)
+	{
+		float3 coord  = GetLutCoord(rayPos, rayDir, sunDir, dither);
+		float2 mieOff = 0.0f;
+		float2 mieMul = 1.0f;
+		
+		if (rayMax * 1.02f <= rayFar) // If ground, limit to below horizon scattering values, and disable secondary mie
+		{
+			coord.x = min(coord.x, 0.5f - (1.0f / 128.0f));
+			coord.x = lerp(0.5f - (1.0f / 128.0f), coord.x, coord.y*coord.y);
+			
+			mieOff = 0.2f;
+			mieMul.y = 0.0f;
+		}
+		else
+		{
+			//coord.x = max(coord.x, 0.5f + (1.0f / 128.0f));
+		}
+		
+		float4 ray    = SGT_SampleLUT(coord);
+		float3 mie    = SGT_CalculateMie(ray.xyz, ray.w);
+		float2 g      = lerp(_SGT_MieData.xy, 0.0f, mieOff);
+		float  c      = dot(rayDir, sunDir);
+		float  phaseR = 3.0f / (16.0f * 3.141592653f) * (1.0f + c * c);
+		float2 phaseM = 3.0f / (8.0f * 3.141592653f) * ((1.0f - g * g) * (c * c + 1.0f)) / (pow(abs(1.0f + g * g - 2.0f * c * g), 1.5f) * (2.0f + g * g));
+		float3 color  = ray.xyz * phaseR + mie * dot(phaseM, 1);
+		//float3 color  = ray.xyz + mie;
+		
+		#if _HDRP
+			color *= exposure * 0.25f;
+		#else
+			color = 1.0 - exp(-color * exposure);
+		#endif
+		
+		float opacity = SGT_GetOpacity(rayPos, rayDir, rayMax);
+		
+		return float4(saturate(_SGT_Color.xyz * color * _SGT_Brightness), opacity);
+	}
+	
+	float SGT_DitherBlue(float2 screenUV)
+	{
+		float2 pixel = floor(screenUV * _ScreenParams.xy);
+		float  noise = tex2D(_SGT_BlueNoiseTex, pixel / 64.0f).r;
+		return frac(noise + _SGT_Frame / sqrt(0.5f));
+	}
+	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float CW_GetWeight(float sceneDepth, float snappedSceneDepth)
 	{
 		float depthDiff = abs(sceneDepth - snappedSceneDepth);
 		float depthMin  = min(sceneDepth, snappedSceneDepth);
@@ -5589,127 +6713,207 @@ ZWrite Off
 		return exp(-2 * depthDiff / max(depthMin, 0.001f));
 	}
 	
-	bool CW_DepthInBounds(float3 wcam, float3 wdir, float wdst)
+	float3 CW_Depth2World(float viewDepth, float3 viewDir)
 	{
-		float3 volumeWorld = wcam + wdir * wdst;
-		float3 volumeLocal = mul(_SGT_WorldToLocal, float4(volumeWorld, 1.0f)).xyz;
-		
-		return wdst > 0.0f && length(volumeLocal) < 1.0f;
+		return _WorldSpaceCameraPos + viewDir * viewDepth;
 	}
 	
-	float4 CW_SampleColorDefault(float3 wcam, float3 wdir, float2 screenUV, float linearScale)
+	bool CW_DepthInBounds(float viewDepth, float3 viewDir)
 	{
-		float  centerDepth = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, screenUV).x;
+		float3 wPos = CW_Depth2World(viewDepth, viewDir);
+		float3 oPos = mul(_SGT_WorldToSky, float4(wPos, 1.0f)).xyz;
+		
+		return length(oPos) < 1.2f;
+	}
+	
+	void CW_SampleColorDefault(float2 screenUV, float3 viewDir, out float4 outColor, out float outDepth)
+	{
 		float4 centerColor = _SGT_Volumetrics_ColorTex.Sample(my_linear_clamp_sampler, screenUV);
+		float  centerDepth = _SGT_Volumetrics_DepthTex.Sample(my_linear_clamp_sampler, screenUV).x;
 		
-		//centerDepth *= 1.05f;
-		//centerDepth = LinearEyeDepth(centerDepth);
-		//centerDepth = _ZBufferParams.x / (centerDepth * _ZBufferParams.y + _ZBufferParams.z);
-		
-		return CW_DepthInBounds(wcam, wdir, centerDepth) == true ? centerColor : 0.0f;
+		if (CW_DepthInBounds(centerDepth, viewDir) == true)
+		{
+			outColor = centerColor;
+			outDepth = centerDepth;
+		}
+		else
+		{
+			outColor = 0;
+			outDepth = 0;
+		}
 	}
 	
-	float4 CW_SampleColor(float3 wcam, float3 wdir, float2 screenUV, float linearScale)
+	void CW_SampleColor(float2 screenUV, float3 viewDir, out float4 outColor, out float outDepth)
 	{
-		#if _SGT_DOWNSCALE
-			float3 texelStep = float3(1.0f / _SGT_Volumetrics_ColorSize.xy, 0.0f);
-			float2 texelPos  = screenUV * _SGT_Volumetrics_ColorSize.xy + 0.5f;
-			float2 texelLoc  = fmod(floor(texelPos), _SGT_Volumetrics_ColorSize.xy);
+		outColor = 0;
+		outDepth = 0;
+		
+		if (_SGT_Downscale > 1)
+		{
+			float2 pixelF   = screenUV * _SGT_Volumetrics_ColorSize.xy - 0.5f;
+			float2 pixelI   = floor(pixelF);
+			float2 snappedF = pixelF - pixelI;
 			
-			if (texelLoc.x + texelLoc.y > 0)
+			float2 coord0 = (pixelI + float2(0.5f, 0.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord1 = (pixelI + float2(1.5f, 0.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord2 = (pixelI + float2(0.5f, 1.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			float2 coord3 = (pixelI + float2(1.5f, 1.5f)) * _SGT_Volumetrics_ColorSize.zw;
+			
+			float depth0 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord0).x;
+			float depth1 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord1).x;
+			float depth2 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord2).x;
+			float depth3 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, coord3).x;
+			
+			float sceneDepth = GetSceneWorldDistance(screenUV, GetSceneDepth(screenUV));
+			
+			float4 color0 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord0);
+			float4 color1 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord1);
+			float4 color2 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord2);
+			float4 color3 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, coord3);
+			
+			float w0 = CW_DepthInBounds(depth0, viewDir) * (depth0 < sceneDepth) * color0.w * (1.0 - snappedF.x) * (1.0 - snappedF.y);
+			float w1 = CW_DepthInBounds(depth1, viewDir) * (depth1 < sceneDepth) * color1.w * snappedF.x * (1.0 - snappedF.y);
+			float w2 = CW_DepthInBounds(depth2, viewDir) * (depth2 < sceneDepth) * color2.w * (1.0 - snappedF.x) * snappedF.y;
+			float w3 = CW_DepthInBounds(depth3, viewDir) * (depth3 < sceneDepth) * color3.w * snappedF.x * snappedF.y;
+			
+			float wt = w0 + w1 + w2 + w3;
+			
+			if (wt > 0.0f)
 			{
-				float2 snappedUV = (floor(texelPos) - 0.5f) / _SGT_Volumetrics_ColorSize.xy;
-				float2 snappedF  = texelPos - floor(texelPos);
-				
-				float depth0 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zz).x;
-				float depth1 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xz).x;
-				float depth2 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zy).x;
-				float depth3 = _SGT_Volumetrics_DepthTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xy).x;
-				
-				bool pass0    = CW_DepthInBounds(wcam, wdir, depth0);
-				bool pass1    = CW_DepthInBounds(wcam, wdir, depth1);
-				bool pass2    = CW_DepthInBounds(wcam, wdir, depth2);
-				bool pass3    = CW_DepthInBounds(wcam, wdir, depth3);
-				int passCount = pass0 + pass1 + pass2 + pass3;
-				
-				if (passCount > 0)
-				{
-					if (passCount < 4)
-					{
-						float passDepth = 0.0f;
-						float failDepth = 0.0f;
-						
-						if (pass0) passDepth = depth0; else failDepth = depth0;
-						if (pass1) passDepth = depth1; else failDepth = depth1;
-						if (pass2) passDepth = depth2; else failDepth = depth2;
-						if (pass3) passDepth = depth3; else failDepth = depth3;
-						
-						if (passDepth < failDepth)
-						{
-							return 0;
-						}
-					}
-					
-					float sceneDepth = GetLinearEyeDepth(screenUV) * linearScale;
-					float scene0     = GetLinearEyeDepth(snappedUV + texelStep.zz) * linearScale;
-					float scene1     = GetLinearEyeDepth(snappedUV + texelStep.xz) * linearScale;
-					float scene2     = GetLinearEyeDepth(snappedUV + texelStep.zy) * linearScale;
-					float scene3     = GetLinearEyeDepth(snappedUV + texelStep.xy) * linearScale;
-					
-					float w0 = CW_GetWeight(sceneDepth, scene0, depth0) * (1.0 - snappedF.x) * (1.0 - snappedF.y);
-					float w1 = CW_GetWeight(sceneDepth, scene1, depth1) * snappedF.x * (1.0 - snappedF.y);
-					float w2 = CW_GetWeight(sceneDepth, scene2, depth2) * (1.0 - snappedF.x) * snappedF.y;
-					float w3 = CW_GetWeight(sceneDepth, scene3, depth3) * snappedF.x * snappedF.y;
-					float wt = max(w0 + w1 + w2 + w3, 0.00001f);
-					
-					float4 color0 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zz);
-					float4 color1 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xz);
-					float4 color2 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.zy);
-					float4 color3 = _SGT_Volumetrics_ColorTex.Sample(my_point_clamp_sampler, snappedUV + texelStep.xy);
-					
-					return (color0 * w0 + color1 * w1 + color2 * w2 + color3 * w3) * (1.0f / wt);
-				}
-				else
-				{
-					return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
-				}
+				outColor = (color0 * w0 + color1 * w1 + color2 * w2 + color3 * w3) / wt;
+				outDepth = (depth0 * w0 + depth1 * w1 + depth2 * w2 + depth3 * w3) / wt;
 			}
 			else
 			{
-				return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
+				return;
 			}
-		#else
-			return CW_SampleColorDefault(wcam, wdir, screenUV, linearScale);
-		#endif
+		}
+		else
+		{
+			CW_SampleColorDefault(screenUV, viewDir, outColor, outDepth);
+		}
 	}
 
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F e)
 	{
 		#if __CW_MATRIX
 			v.texcoord0.xyz = CW_O2W(v.vertex).xyz;
-			e.extraV2F0.xyz = CW_O2V(v.vertex).xyz;
 		#endif
 	}
 
 	void Ext_SurfaceFunction0 (inout Surface o, inout ShaderData d)
 	{
-		#if __CW_OUTPUT
-			float3 wcam = _WorldSpaceCameraPos;
-			float3 wfar = d.texcoord0.xyz;
-			float3 wdir = normalize(wfar - wcam);
-			
-			float linearScale = length(d.extraV2F0.xyz / d.extraV2F0.z);
-			
-			float4 color = CW_SampleColor(wcam, wdir, d.screenUV, linearScale);
-			
-			if (color.w > 0.0f)
-			{
-				CW_OutputWithAlpha(o, color);
-			}
-			else
+		float3 wcam     = _WorldSpaceCameraPos;
+		float3 wdir     = -d.worldSpaceViewDir;
+		float  worldMax = distance(wcam, d.worldSpacePosition);
+		float3 tint     = 1.0f;
+		
+		// Depth clip
+		float worldEyeDepth = GetSceneWorldDistance(d.screenUV, GetSceneDepth(d.screenUV));
+
+		worldMax = min(worldMax, worldEyeDepth);
+
+		float worldWaterDepth = SGT_GetWorldWaterDepth(d.screenUV);
+
+		if (worldWaterDepth > 0.0f)
+		{
+			worldMax = min(worldMax, worldWaterDepth);
+		}
+
+		float waterFactor = 1.0f;
+
+		if (worldWaterDepth < 0.0f)
+		{
+			waterFactor += worldWaterDepth;
+
+			if (waterFactor < 0.001f)
 			{
 				discard;
 			}
+		}
+		
+		// Convert to sky space
+		float3 ocam = mul(_SGT_WorldToSky, float4(wcam, 1.0f)).xyz;
+		float3 ofar = mul(_SGT_WorldToSky, float4(wcam + wdir * worldMax, 1.0f)).xyz;
+		float  omax = distance(ocam, ofar);
+		float3 opos = d.localSpacePosition;
+		float3 odir = normalize(ofar - ocam);
+		float3 odst = SGT_SphereTest(ocam, odir, 1.0f);
+		
+		odst.xy = max(odst.xy, 0.0f);
+		
+		float3 rayPos = ocam + odir * odst.x;
+		float3 rayDir = odir;
+		float  rayFar = SGT_SphereTest(rayPos, rayDir, 1.0f).y;
+		float  rayMax = min(odst.y, omax) - odst.x;
+		
+		#if _SGT_LIGHTING
+			float3 sunDir = _SGT_LightDirection[0].xyz;
+		#else
+			float3 sunDir = normalize(rayPos);
+		#endif
+		
+		#if _SGT_ALBEDO
+			float2 uv  = SGT_DirectionToEquirectangular(rayPos);
+			float2 uvx = ddx(uv); uvx.x *= (abs(uvx.x) < 0.5f);
+			float2 uvy = ddy(uv); uvy.x *= (abs(uvy.x) < 0.5f);
+			
+			tint = tex2Dgrad(_SGT_AlbedoTex, uv, uvx, uvy).xyz;
+		#endif
+		
+		#if _SGT_DITHER
+			float dither = SGT_DitherBlue(d.screenUV);
+		#else
+			float dither = 0.5f;
+		#endif
+		
+		#if __CW_OUTPUT
+			float4 cloudColor;
+			float  cloudDepth;
+			
+			CW_SampleColor(d.screenUV, -d.worldSpaceViewDir, cloudColor, cloudDepth);
+			
+			#if _SGT_LIGHTING
+				float4 lighting = float4(0.0f, 0.0f, 0.0f, 1.0f);
+				
+				for (int i = 0; i < _SGT_LightCount; i++)
+				{
+					lighting.xyz += _SGT_LightColor[i].xyz;
+				}
+			#else
+				float4 lighting = float4(1.0f, 1.0f, 1.0f, 1.0f);
+			#endif
+			
+			float4 color = SGT_Atmosphere(rayPos, rayDir, rayFar, rayMax, sunDir, _SGT_Exposure, dither);
+			
+			// Boost opacity when near ground
+			float skyWeight = rayMax * 1.02f > rayFar;//saturate(rayMax / rayFar); skyWeight = pow(skyWeight,16);
+			float luminance = dot(color.xyz, float3(0.2126f, 0.7152f, 0.0722f));
+			float boost     = dot(SGT_GetDensity2(rayPos), 1) * luminance * _SGT_DepthOpaque;
+			
+			color.xyz *= lighting.xyz;
+			color.w    = lerp(1.0f, color.a, exp(-boost * skyWeight)) * waterFactor;
+			
+			if (cloudColor.w > 0.0f)
+			{
+				float3 cloudWPos = CW_Depth2World(cloudDepth, -d.worldSpaceViewDir);
+				float3 cloudSPos = mul(_SGT_WorldToSky, float4(cloudWPos, 1.0f)).xyz;
+				float4 color2    = SGT_Atmosphere(rayPos, rayDir, rayFar, distance(rayPos, cloudSPos), sunDir, _SGT_Exposure, dither) * lighting;
+				
+				cloudColor.rgb *= SGT_AtmosphereColor(cloudSPos, sunDir, dither) * lighting.xyz; // Apply atmospheric lighting to clouds
+				
+				cloudColor.rgb = cloudColor.rgb * (1.0f - color2.a) + color2.rgb * (color2.a); // Fade clouds behind foreground atmosphere
+				
+				color.rgb *= color.a;
+				cloudColor.rgb *= cloudColor.a;
+				
+				color.a += cloudColor.a * (1.0f - color.a);
+				color.rgb = (cloudColor.rgb + color.rgb * (1.0 - cloudColor.a)) / max(color.a, 1e-6);
+			}
+			
+			color.xyz *= tint;
+			
+			CW_OutputWithAlpha(o, color);
 		#endif
 	}
 
@@ -5796,7 +7000,7 @@ ZWrite Off
 
 
                  // #if %EXTRAV2F0REQUIREKEY%
-                  v2p.extraV2F0 = d.extraV2F0;
+                 // v2p.extraV2F0 = d.extraV2F0;
                  // #endif
 
                  // #if %EXTRAV2F1REQUIREKEY%
@@ -5835,7 +7039,7 @@ ZWrite Off
                ZERO_INITIALIZE(Blackboard, d.blackboard);
 
                // #if %EXTRAV2F0REQUIREKEY%
-                d.extraV2F0 = v2p.extraV2F0;
+               // d.extraV2F0 = v2p.extraV2F0;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -5899,7 +7103,7 @@ ZWrite Off
                // Ext_ModifyTessellatedVertex29(v, d);
 
                // #if %EXTRAV2F0REQUIREKEY%
-                v2p.extraV2F0 = d.extraV2F0;
+               // v2p.extraV2F0 = d.extraV2F0;
                // #endif
 
                // #if %EXTRAV2F1REQUIREKEY%
@@ -6023,9 +7227,9 @@ ZWrite Off
 
             // these rarely get used, so we back transform them. Usually will be stripped.
             #if _HDRP
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(d.worldSpacePosition), 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(d.worldSpacePosition), 1)).xyz;
             #else
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(d.worldSpacePosition, 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(d.worldSpacePosition, 1)).xyz;
             #endif
             // d.localSpaceNormal = normalize(mul((float3x3)GetWorldToObjectMatrix(), d.worldSpaceNormal));
             // d.localSpaceTangent = normalize(mul((float3x3)GetWorldToObjectMatrix(), d.worldSpaceTangent.xyz));
@@ -6073,9 +7277,9 @@ ZWrite Off
 
             // these rarely get used, so we back transform them. Usually will be stripped.
             #if _HDRP
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(i.worldPos), 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(GetCameraRelativePositionWS(i.worldPos), 1)).xyz;
             #else
-                // d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(i.worldPos, 1)).xyz;
+                 d.localSpacePosition = mul(GetWorldToObjectMatrix(), float4(i.worldPos, 1)).xyz;
             #endif
             // d.localSpaceNormal = normalize(mul((float3x3)GetWorldToObjectMatrix(), i.worldNormal));
             // d.localSpaceTangent = normalize(mul((float3x3)GetWorldToObjectMatrix(), i.worldTangent.xyz));
@@ -6087,7 +7291,7 @@ ZWrite Off
 
 
             // #if %EXTRAV2F0REQUIREKEY%
-             d.extraV2F0 = i.extraV2F0;
+            // d.extraV2F0 = i.extraV2F0;
             // #endif
 
             // #if %EXTRAV2F1REQUIREKEY%

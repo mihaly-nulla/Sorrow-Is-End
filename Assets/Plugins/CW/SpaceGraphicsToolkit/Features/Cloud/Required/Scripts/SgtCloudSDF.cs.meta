@@ -1,8 +1,7 @@
 fileFormatVersion: 2
-guid: c0713a5dcb379dd4da59d580ee52cc3b
-timeCreated: 1527583107
-licenseType: Store
+guid: e6b4df022d0c66c4d924470490830c33
 MonoImporter:
+  externalObjects: {}
   serializedVersion: 2
   defaultReferences: []
   executionOrder: 0
@@ -14,6 +13,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 323821
   packageName: Gas Giant Forge
-  packageVersion: 1.2.9
-  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Sky/Required/Scripts/SgtSkyLightingTex.cs
-  uploadId: 775941
+  packageVersion: 1.3.1
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Cloud/Required/Scripts/SgtCloudSDF.cs
+  uploadId: 793624

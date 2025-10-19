@@ -1,4 +1,4 @@
-//<HASH>-783686912</HASH>
+//<HASH>624162377</HASH>
 ////////////////////////////////////////
 // Generated with Better Shaders
 //
@@ -35,12 +35,10 @@ Shader "Space Graphics Toolkit/RingSystem"
 	[HideInInspector] _SGT_Side("", Float) = 0
 	[HideInInspector] _SGT_Density("", Float) = 0
 	[HideInInspector] _SGT_Detail("", Float) = 0
-	[HideInInspector] _SGT_Frame("", Float) = 0
 	[HideInInspector] _SGT_RingSize("", Vector) = (0,0,0,0)
 	[HideInInspector] _SGT_RingData("", Vector) = (0,0,0,0)
 	[HideInInspector] _SGT_RingMainTex("", 2D) = "white" {}
 	[HideInInspector] _SGT_RingThicknessTex("", 2D) = "white" {}
-	[HideInInspector] _SGT_BlueNoiseTex("", 2D) = "white" {}
 	
 	[Header(LIGHTING)]
 	[Toggle(_SGT_LIGHTING)] _SGT_Lighting ("	Enable", Float) = 0
@@ -764,8 +762,6 @@ ZWrite Off
 	float  _SGT_Brightness;
 	float  _SGT_Side;
 	float  _SGT_Detail;
-	float  _SGT_Frame;
-	sampler2D _SGT_BlueNoiseTex;
 	
 	sampler2D _SGT_RingMainTex;
 	sampler2D _SGT_RingThicknessTex;
@@ -937,6 +933,9 @@ ZWrite Off
 	}
 
 
+	sampler2D _SGT_BlueNoiseTex; // Global
+	float     _SGT_Frame; // Global
+	
 	float4 SGT_GetRingColor(float3 opos)
 	{
 		float  distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;
@@ -2587,8 +2586,6 @@ ZWrite Off
 	float  _SGT_Brightness;
 	float  _SGT_Side;
 	float  _SGT_Detail;
-	float  _SGT_Frame;
-	sampler2D _SGT_BlueNoiseTex;
 	
 	sampler2D _SGT_RingMainTex;
 	sampler2D _SGT_RingThicknessTex;
@@ -2760,6 +2757,9 @@ ZWrite Off
 	}
 
 
+	sampler2D _SGT_BlueNoiseTex; // Global
+	float     _SGT_Frame; // Global
+	
 	float4 SGT_GetRingColor(float3 opos)
 	{
 		float  distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;
@@ -4256,8 +4256,6 @@ ZWrite Off
 	float  _SGT_Brightness;
 	float  _SGT_Side;
 	float  _SGT_Detail;
-	float  _SGT_Frame;
-	sampler2D _SGT_BlueNoiseTex;
 	
 	sampler2D _SGT_RingMainTex;
 	sampler2D _SGT_RingThicknessTex;
@@ -4429,6 +4427,9 @@ ZWrite Off
 	}
 
 
+	sampler2D _SGT_BlueNoiseTex; // Global
+	float     _SGT_Frame; // Global
+	
 	float4 SGT_GetRingColor(float3 opos)
 	{
 		float  distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;
@@ -5946,8 +5947,6 @@ ZWrite Off
 	float  _SGT_Brightness;
 	float  _SGT_Side;
 	float  _SGT_Detail;
-	float  _SGT_Frame;
-	sampler2D _SGT_BlueNoiseTex;
 	
 	sampler2D _SGT_RingMainTex;
 	sampler2D _SGT_RingThicknessTex;
@@ -6119,6 +6118,9 @@ ZWrite Off
 	}
 
 
+	sampler2D _SGT_BlueNoiseTex; // Global
+	float     _SGT_Frame; // Global
+	
 	float4 SGT_GetRingColor(float3 opos)
 	{
 		float  distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;

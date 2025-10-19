@@ -1,4 +1,4 @@
-//<HASH>-1276212197</HASH>
+//<HASH>-1467153572</HASH>
 ////////////////////////////////////////
 // Generated with Better Shaders
 //
@@ -24,9 +24,9 @@ Shader "Space Graphics Toolkit/Landscape"
 	
 	[Header(CLOUDS)]
 	[Toggle(_SGT_CLOUDS)] _SGT_Clouds("	Enable", Float) = 0
-	[HideInInspector] [NoScaleOffset] _SGT_CloudTex("", 2D) = "black" {}
-	[HideInInspector] _SGT_CloudOpacity("", Vector) = (0.0, 0.0, 0.0, 0.0)
-	[HideInInspector] _SGT_CloudWarp("", Float) = 0
+	[HideInInspector] [NoScaleOffset] _SGT_CloudShadowTex("", 2D) = "black" {}
+	[HideInInspector] _SGT_CloudShadowDirection("", Vector) = (0,0,0,0)
+	[HideInInspector] _SGT_CloudShadowOpacity("", Vector) = (0,0,0,0)
 	
 	[Header(OCEAN FADE)]
 	[Toggle(_SGT_OCEAN_FADE)] _SGT_OceanFade("	Enable", Float) = 0
@@ -711,11 +711,10 @@ ZWrite On
 	float4x4 _CwWorldToObject;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	
-	float4x4 _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 	
 	// OCEAN FADE
 	float  _SGT_OceanDistance;
@@ -750,13 +749,30 @@ ZWrite On
 		#endif
 	}
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2D(_SGT_CloudTex, z * 0.5f + 0.5f), _SGT_CloudOpacity));
+		return saturate(dot(tex2D(_SGT_CloudShadowTex, uv), _SGT_CloudShadowOpacity));
 	}
 	
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F d)
@@ -828,7 +844,7 @@ ZWrite On
 			{
 				float opacity = dataA.w * fade;
 				
-				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor, opacity);
+				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor.xyz, opacity);
 				o.Smoothness = lerp(o.Smoothness, _SGT_OceanSmoothness, opacity);
 				o.Normal     = lerp(o.Normal, float3(0.0f, 0.0f, 1.0f), opacity);
 			}
@@ -2323,11 +2339,10 @@ ZWrite On
 	float4x4 _CwWorldToObject;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	
-	float4x4 _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 	
 	// OCEAN FADE
 	float  _SGT_OceanDistance;
@@ -2362,13 +2377,30 @@ ZWrite On
 		#endif
 	}
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2D(_SGT_CloudTex, z * 0.5f + 0.5f), _SGT_CloudOpacity));
+		return saturate(dot(tex2D(_SGT_CloudShadowTex, uv), _SGT_CloudShadowOpacity));
 	}
 	
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F d)
@@ -2440,7 +2472,7 @@ ZWrite On
 			{
 				float opacity = dataA.w * fade;
 				
-				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor, opacity);
+				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor.xyz, opacity);
 				o.Smoothness = lerp(o.Smoothness, _SGT_OceanSmoothness, opacity);
 				o.Normal     = lerp(o.Normal, float3(0.0f, 0.0f, 1.0f), opacity);
 			}
@@ -3830,11 +3862,10 @@ ZWrite On
 	float4x4 _CwWorldToObject;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	
-	float4x4 _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 	
 	// OCEAN FADE
 	float  _SGT_OceanDistance;
@@ -3869,13 +3900,30 @@ ZWrite On
 		#endif
 	}
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2D(_SGT_CloudTex, z * 0.5f + 0.5f), _SGT_CloudOpacity));
+		return saturate(dot(tex2D(_SGT_CloudShadowTex, uv), _SGT_CloudShadowOpacity));
 	}
 	
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F d)
@@ -3947,7 +3995,7 @@ ZWrite On
 			{
 				float opacity = dataA.w * fade;
 				
-				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor, opacity);
+				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor.xyz, opacity);
 				o.Smoothness = lerp(o.Smoothness, _SGT_OceanSmoothness, opacity);
 				o.Normal     = lerp(o.Normal, float3(0.0f, 0.0f, 1.0f), opacity);
 			}
@@ -5252,11 +5300,10 @@ ZWrite On
 	float4x4 _CwWorldToObject;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	
-	float4x4 _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 	
 	// OCEAN FADE
 	float  _SGT_OceanDistance;
@@ -5291,13 +5338,30 @@ ZWrite On
 		#endif
 	}
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2D(_SGT_CloudTex, z * 0.5f + 0.5f), _SGT_CloudOpacity));
+		return saturate(dot(tex2D(_SGT_CloudShadowTex, uv), _SGT_CloudShadowOpacity));
 	}
 	
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F d)
@@ -5369,7 +5433,7 @@ ZWrite On
 			{
 				float opacity = dataA.w * fade;
 				
-				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor, opacity);
+				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor.xyz, opacity);
 				o.Smoothness = lerp(o.Smoothness, _SGT_OceanSmoothness, opacity);
 				o.Normal     = lerp(o.Normal, float3(0.0f, 0.0f, 1.0f), opacity);
 			}
@@ -6670,11 +6734,10 @@ ZWrite On
 	float4x4 _CwWorldToObject;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	
-	float4x4 _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 	
 	// OCEAN FADE
 	float  _SGT_OceanDistance;
@@ -6709,13 +6772,30 @@ ZWrite On
 		#endif
 	}
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2D(_SGT_CloudTex, z * 0.5f + 0.5f), _SGT_CloudOpacity));
+		return saturate(dot(tex2D(_SGT_CloudShadowTex, uv), _SGT_CloudShadowOpacity));
 	}
 	
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F d)
@@ -6787,7 +6867,7 @@ ZWrite On
 			{
 				float opacity = dataA.w * fade;
 				
-				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor, opacity);
+				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor.xyz, opacity);
 				o.Smoothness = lerp(o.Smoothness, _SGT_OceanSmoothness, opacity);
 				o.Normal     = lerp(o.Normal, float3(0.0f, 0.0f, 1.0f), opacity);
 			}
@@ -8095,11 +8175,10 @@ ZWrite On
 	float4x4 _CwWorldToObject;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	
-	float4x4 _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 	
 	// OCEAN FADE
 	float  _SGT_OceanDistance;
@@ -8134,13 +8213,30 @@ ZWrite On
 		#endif
 	}
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2D(_SGT_CloudTex, z * 0.5f + 0.5f), _SGT_CloudOpacity));
+		return saturate(dot(tex2D(_SGT_CloudShadowTex, uv), _SGT_CloudShadowOpacity));
 	}
 	
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F d)
@@ -8212,7 +8308,7 @@ ZWrite On
 			{
 				float opacity = dataA.w * fade;
 				
-				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor, opacity);
+				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor.xyz, opacity);
 				o.Smoothness = lerp(o.Smoothness, _SGT_OceanSmoothness, opacity);
 				o.Normal     = lerp(o.Normal, float3(0.0f, 0.0f, 1.0f), opacity);
 			}
@@ -9541,11 +9637,10 @@ ZWrite On
 	float4x4 _CwWorldToObject;
 	
 	// CLOUDS
-	sampler2D _SGT_CloudTex;
-	float4    _SGT_CloudOpacity;
-	float     _SGT_CloudWarp;
-	
-	float4x4 _SGT_CloudMatrix;
+	sampler2D _SGT_CloudShadowTex;
+	float3    _SGT_CloudShadowDirection;
+	float4    _SGT_CloudShadowOpacity;
+	float4x4  _SGT_CloudShadowMatrix;
 	
 	// OCEAN FADE
 	float  _SGT_OceanDistance;
@@ -9580,13 +9675,30 @@ ZWrite On
 		#endif
 	}
 	
+	float2 SGT_DirectionToEquirectangular(float3 dir)
+	{
+		dir = normalize(dir);
+		float u = atan2(dir.z, dir.x) / (2.0 * 3.141592653) + 0.5;
+		float v = asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653 + 0.5;
+		return float2(u, v);
+	}
+	
+	float3 SGT_SphereTest(float3 ray, float3 rayD, float radius)
+	{
+		float B = -dot(ray, rayD);
+		float C = dot(ray, ray) - radius * radius;
+		float D = B * B - C;
+		float E = sqrt(max(D, 0.0f));
+		return float3(B - E, B + E, D);
+	}
+	
 	float SGT_SampleCloudDensity(float3 wpos)
 	{
-		float3 p = normalize(mul(_SGT_CloudMatrix, float4(wpos, 1.0f)).xyz);
-		float2 w = float2(-p.x, p.y);
-		float2 z = normalize(w) * pow(length(w), 1.0f / (_SGT_CloudWarp + 1.0f));
+		float3 cpos  = mul(_SGT_CloudShadowMatrix, float4(wpos, 1.0f)).xyz;
+		float3 chit  = SGT_SphereTest(cpos, _SGT_CloudShadowDirection, 1.0f);
+		float2 uv    = SGT_DirectionToEquirectangular(normalize(cpos + chit.y * _SGT_CloudShadowDirection));
 		
-		return saturate(dot(tex2D(_SGT_CloudTex, z * 0.5f + 0.5f), _SGT_CloudOpacity));
+		return saturate(dot(tex2D(_SGT_CloudShadowTex, uv), _SGT_CloudShadowOpacity));
 	}
 	
 	void Ext_ModifyVertex0 (inout VertexData v, inout ExtraV2F d)
@@ -9658,7 +9770,7 @@ ZWrite On
 			{
 				float opacity = dataA.w * fade;
 				
-				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor, opacity);
+				o.Albedo     = lerp(o.Albedo, _SGT_OceanColor.xyz, opacity);
 				o.Smoothness = lerp(o.Smoothness, _SGT_OceanSmoothness, opacity);
 				o.Normal     = lerp(o.Normal, float3(0.0f, 0.0f, 1.0f), opacity);
 			}

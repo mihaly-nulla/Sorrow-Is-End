@@ -153,7 +153,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1537799690}
-  m_RootOrder: 1
+  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &484019885
 MonoBehaviour:
@@ -168,9 +168,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   coverageTex: {fileID: 2800000, guid: 7986fee6229834043adf9cff0ed759bc, type: 3}
-  carveEdge: 0.075
+  carveEdge: 0.348
   carveCore: 1
-  scale: 0.071
+  scale: 0.03
   speed: 0
   offset: 0
   channels: {x: 1, y: 1, z: 1, w: 1}
@@ -204,7 +204,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1537799690}
-  m_RootOrder: 2
+  m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &505207385
 MonoBehaviour:
@@ -252,8 +252,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 589185353}
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0, z: -5}
-  m_LocalScale: {x: 5097000, y: 5097000, z: 5097000}
+  m_LocalPosition: {x: 0.0000009992007, y: 0, z: -5}
+  m_LocalScale: {x: 10404000, y: 10404000, z: 10404000}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1935814488}
@@ -294,7 +294,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -323,7 +323,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 589185353}
-  m_Mesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727, type: 3}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &626535954
 GameObject:
   m_ObjectHideFlags: 0
@@ -348,7 +348,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 626535954}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 5000000}
+  m_LocalPosition: {x: 0, y: 0, z: 5002000}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -421,105 +421,6 @@ LightingSettings:
   m_PVRFilteringAtrousPositionSigmaIndirect: 2
   m_PVRFilteringAtrousPositionSigmaAO: 1
   m_PVRTiledBaking: 0
---- !u!1 &1066804907
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1066804908}
-  - component: {fileID: 1066804911}
-  - component: {fileID: 1066804910}
-  - component: {fileID: 1066804909}
-  m_Layer: 0
-  m_Name: SgtCloudModel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1066804908
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1066804907}
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 507500, y: 507500, z: 507500}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1537799690}
-  m_RootOrder: 0
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1066804909
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1066804907}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c813fcdb88f8ee46ab87ff936ceadc0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  parent: {fileID: 1537799691}
-  cachedMeshFilter: {fileID: 1066804911}
-  cachedMeshRenderer: {fileID: 1066804910}
---- !u!23 &1066804910
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1066804907}
-  m_Enabled: 1
-  m_CastShadows: 3
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 0}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &1066804911
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1066804907}
-  m_Mesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727, type: 3}
 --- !u!1 &1290990287
 GameObject:
   m_ObjectHideFlags: 0
@@ -616,7 +517,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5de2855d40c4cfa4da722a6c7ae99c9c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  radius: 5000020
+  radius: 5001500
   detail: 1.2
   cloudShadow: {fileID: 1537799691}
   observers: []
@@ -744,8 +645,63 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4458438687575116855, guid: 878ce59f73abbb44ab69db81db47def7,
         type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687575116855, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
       propertyPath: m_LocalPosition.z
-      value: -200
+      value: -2000
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687575116855, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687575116855, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687575116855, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687575116855, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687575116855, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687637886519, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7033948
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687637886519, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.71079946
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687637886519, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687637886519, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4458438687637886519, guid: 878ce59f73abbb44ab69db81db47def7,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 90.6
       objectReference: {fileID: 0}
     - target: {fileID: 4522210901365020762, guid: 878ce59f73abbb44ab69db81db47def7,
         type: 3}
@@ -808,17 +764,16 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1537799689}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0.7888366, y: 0.14436065, z: -0.5683863, w: 0.18393958}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1066804908}
   - {fileID: 484019884}
   - {fileID: 505207384}
   m_Father: {fileID: 626535955}
   m_RootOrder: 2
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 152.98, y: 71.26, z: -1.2}
 --- !u!114 &1537799691
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -831,33 +786,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c066d15bc639e8449a7a0222266b70f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  coverageTex: {fileID: 0}
-  sphereMesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727,
-    type: 3}
-  density: 5000
-  resolution: 512
+  material: {fileID: 2100000, guid: 9be9fc2d7cdb25148b94a2097786a3ff, type: 2}
+  coverageTex: {fileID: 2800000, guid: 84db8a7f9b1998345b933bba23e198a7, type: 3}
+  outerRadius: 5008000
+  innerRadius: 5006000
+  cullStrength: 128
+  sortOffset: 0.01
+  erodeTiling: 500
+  erodeRange: 0.1
+  erodeStrength: 1
+  density: 15000
+  resolution: 1024
   highPrecision: 1
-  warp: 1
-  color: {r: 1, g: 0.65882355, b: 0, a: 1}
-  shadowDensity: 5
-  shadowOffset: 0.5
-  cloudLayers:
-  - Height: 0.54
-    Thickness: 1
-    Density: 1
-    Shadow: 3
-    Shape: 0
+  color: {r: 1, g: 1, b: 1, a: 1}
+  color2: {r: 1, g: 1, b: 1, a: 1}
+  brightness: 1
+  shadowDensity: 0.1
+  shadowOpacity: 1
+  shadowOffset: 1
+  shadowDetail: 0.95
+  nearDetail: 0
+  farDetail: 0
   coverage: 0
   coverageBundle: {fileID: 0}
   coverageLayers: []
-  albedo: 0
-  albedoGradientTex: {fileID: 0}
-  albedoVariationX: 0
-  albedoVariationY: 0
-  albedoLatitudeX: 0.1
-  albedoStrataY: 0.1
-  carveLayers: []
-  model: {fileID: 1066804909}
 --- !u!1 &1749954448
 GameObject:
   m_ObjectHideFlags: 0
@@ -921,8 +873,8 @@ MonoBehaviour:
   strata: 0.1
   blur: 0
   smoothnessMidpoint: 0.5
-  smoothnessStrength: 0
-  smoothnessPower: 2
+  smoothnessStrength: 0.936
+  smoothnessPower: 6.5
   emissionMidpoint: 0.5
   emissionStrength: 0
   emissionPower: 2
@@ -931,10 +883,18 @@ MonoBehaviour:
     displace: 1
     heightIndex: 0
     heightMidpoint: 0
+    heightRange: 2500
+    globalSize: 1910000
+    localTiling: {x: 1, y: 1}
+    strata: 1
+  - enabled: 1
+    displace: 1
+    heightIndex: 0
+    heightMidpoint: 0
     heightRange: 50
     globalSize: 70000
     localTiling: {x: 1, y: 1}
-    strata: 2
+    strata: 1
   - enabled: 1
     displace: 1
     heightIndex: 0
@@ -1004,36 +964,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c045983184b273146aa6b17b4293937b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sourceMaterial: {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
-  upperColor: {r: 1, g: 0.48650524, b: 0, a: 1}
-  lowerColor: {r: 1, g: 0.015686274, b: 0.07592125, a: 1}
+  material: {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
+  color: {r: 1, g: 1, b: 1, a: 1}
   brightness: 1
-  innerMeshRadius: 4997000
-  outerMesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727,
-    type: 3}
-  outerMeshRadius: 1
+  innerMeshRadius: 5000000
+  innerOcclusion: 100
   height: 100000
-  density: 100
-  clouds: {fileID: 1537799691}
-  weight: 3
-  colorWeight: 5
-  detail: 2.5
-  surfaceScattering: 0.01
+  density: 3
   cameraOffset: 5
-  depthOpaque: 5
+  depthOpaque: 50
+  rayleighColor: {r: 0.17522, g: 0.4078, b: 1, a: 1}
+  rayleighMultiplier: 285
+  rayleighHeight: 0.08
+  mieAbsorb: 44
+  mieMultiplier: 39.96
+  mieHeight: 0.012
+  mieAsymmetry: 0.8
+  mieAsymmetry2: 0.999
+  mieOcclusion: 1
+  ozoneColor: {r: 0.345, g: 1, b: 0.045, a: 1}
+  ozoneMultiplier: 1.881
+  ozoneHeight: 0.25
+  ozoneThickness: 0.15
+  albedoTex: {fileID: 0}
+  exposure: 20
   lighting: 1
-  lightingStart: 0.35
-  lightingEnd: 0.77
-  lightingSharpnessR: 2.934708
-  lightingSharpnessG: 2.4603007
-  lightingSharpnessB: 1.6049904
-  scatteringStart: 0.338
-  scatteringEnd: 0.793
-  scatteringSharpnessR: 5
-  scatteringSharpnessG: 1
-  scatteringSharpnessB: 5
-  scatteringTerms: {x: 500, y: 100, z: 2, w: -2}
-  scatteringPower: {x: 5, y: 5, z: 1, w: 0.1}
   model: {fileID: 589185355}
 --- !u!1 &1979672835
 GameObject:
@@ -1089,15 +1044,15 @@ MonoBehaviour:
   lodSteps: 30
   material: {fileID: 2100000, guid: 60e082802f0437646b349f4d2cd75529, type: 2}
   bundle: {fileID: 1979672838}
-  globalSizes: {x: 1, y: 100, z: 10000, w: 1000000}
-  globalSizesNormalized: {x: 1, y: 100.000084, z: 9998.703, w: 1013417}
-  globalTiling: {x: 31415928, y: 314159, z: 3142, w: 31}
-  globalTilingNormalized: {x: 1000, y: 9.999991, z: 0.100012966, w: 0.0009867606}
+  globalSizes: {x: 1, y: 100, z: 10000, w: 10000000}
+  globalSizesNormalized: {x: 1, y: 100.000084, z: 9998.703, w: 10471976}
+  globalTiling: {x: 31415928, y: 314159, z: 3142, w: 3}
+  globalTilingNormalized: {x: 1000, y: 9.999991, z: 0.100012966, w: 0.000095492964}
   observers: []
   castShadows: 1
   receiveShadows: 1
   radius: 5000000
-  cloudShadow: {fileID: 0}
+  cloudShadow: {fileID: 1537799691}
   oceanFade: {fileID: 1290990291}
   albedoTex: {fileID: 0}
   heightTex: {fileID: 0}

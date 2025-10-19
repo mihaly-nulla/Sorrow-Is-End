@@ -320,10 +320,6 @@ namespace SpaceGraphicsToolkit.Landscape
 		protected static readonly int _CwTopology      = Shader.PropertyToID("_CwTopology");
 		protected static readonly int _CwTopologySize  = Shader.PropertyToID("_CwTopologySize");
 		protected static readonly int _CwTopologyData  = Shader.PropertyToID("_CwTopologyData");
-		protected static readonly int _SGT_CloudTex     = Shader.PropertyToID("_SGT_CloudTex");
-		protected static readonly int _SGT_CloudMatrix  = Shader.PropertyToID("_SGT_CloudMatrix");
-		protected static readonly int _SGT_CloudOpacity = Shader.PropertyToID("_SGT_CloudOpacity");
-		protected static readonly int _SGT_CloudWarp    = Shader.PropertyToID("_SGT_CloudWarp");
 
 		protected static readonly int _SGT_OceanDistance   = Shader.PropertyToID("_SGT_OceanDistance");
 		protected static readonly int _SGT_OceanDensity    = Shader.PropertyToID("_SGT_OceanDensity");
@@ -1118,13 +1114,15 @@ namespace SpaceGraphicsToolkit.Landscape
 			}
 			*/
 
+			var finalLodSteps = lodSteps;//Mathf.CeilToInt(lodSteps * Time.deltaTime);
+
 #if UNITY_EDITOR
 			if (Application.isPlaying == true)
 			{
-				UpdateLod(detail, lodSteps, lodBudget * lodWeight);
+				UpdateLod(detail, finalLodSteps, lodBudget * lodWeight);
 			}
 #else
-			UpdateLod(detail, lodSteps, lodBudget * lodWeight);
+			UpdateLod(detail, finalLodSteps, lodBudget * lodWeight);
 #endif
 			
 			DrawTriangles();

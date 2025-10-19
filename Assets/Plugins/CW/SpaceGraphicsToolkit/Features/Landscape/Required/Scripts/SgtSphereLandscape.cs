@@ -164,12 +164,13 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		protected override void UpdateBatchBeforeRender(Batch batch)
 		{
-			if (cloudShadow != null && cloudShadow.GeneratedTexture != null)
+			if (cloudShadow != null && cloudShadow.isActiveAndEnabled == true)
 			{
-				batch.Properties.SetTexture(_SGT_CloudTex, cloudShadow.GeneratedTexture);
-				batch.Properties.SetMatrix(_SGT_CloudMatrix, cloudShadow.GeneratedMatrix);
-				batch.Properties.SetVector(_SGT_CloudOpacity, cloudShadow.GeneratedOpacity);
-				batch.Properties.SetFloat(_SGT_CloudWarp, cloudShadow.Warp);
+				cloudShadow.ApplyShadowSettings(batch.Properties);
+			}
+			else
+			{
+				SgtCloud.ClearShadowSettings(batch.Properties);
 			}
 
 			if (oceanFade != null)

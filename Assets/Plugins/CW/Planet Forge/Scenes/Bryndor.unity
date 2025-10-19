@@ -153,7 +153,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 495720178}
-  m_RootOrder: 1
+  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &476867824
 MonoBehaviour:
@@ -203,7 +203,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1594132784}
   - {fileID: 476867823}
   m_Father: {fileID: 626535955}
   m_RootOrder: 2
@@ -220,23 +219,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c066d15bc639e8449a7a0222266b70f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 9be9fc2d7cdb25148b94a2097786a3ff, type: 2}
   coverageTex: {fileID: 2800000, guid: f936c9e713d0d074eb393961709d2afe, type: 3}
-  sphereMesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727,
-    type: 3}
-  density: 5000
+  outerRadius: 508
+  innerRadius: 507
+  cullStrength: 128
+  sortOffset: 0.01
+  shadowOpacity: 1
+  erodeTiling: 70
+  erodeRange: 0.2
+  erodeStrength: 2
+  density: 1500
   resolution: 512
   highPrecision: 1
-  warp: 1
   color: {r: 1, g: 1, b: 1, a: 1}
-  shadowDensity: 40
-  shadowOffset: 0.5
-  cloudLayers:
-  - Height: 0.375
-    Thickness: 0.3
-    Density: 1
-    Shadow: 3
-    Shape: 1
-  coverage: 0
+  color2: {r: 1, g: 1, b: 1, a: 1}
+  brightness: 1
+  lightDensity: 1.5
+  lightOffset: 0.005
+  coverage: 1
   coverageBundle: {fileID: 0}
   coverageLayers: []
   albedo: 0
@@ -245,7 +246,6 @@ MonoBehaviour:
   albedoVariationY: 0
   albedoLatitudeX: 0.1
   albedoStrataY: 0.1
-  model: {fileID: 1594132785}
 --- !u!1 &616667778
 GameObject:
   m_ObjectHideFlags: 0
@@ -274,7 +274,7 @@ Transform:
   m_GameObject: {fileID: 616667778}
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
   m_LocalPosition: {x: 0, y: 0, z: -0.1}
-  m_LocalScale: {x: 530, y: 530, z: 530}
+  m_LocalScale: {x: 1081.2, y: 1081.2, z: 1081.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 970346960}
@@ -344,7 +344,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 616667778}
-  m_Mesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727, type: 3}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &626535954
 GameObject:
   m_ObjectHideFlags: 0
@@ -486,136 +486,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c045983184b273146aa6b17b4293937b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sourceMaterial: {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
-  upperColor: {r: 0.2901961, g: 0.9058824, b: 1, a: 1}
-  lowerColor: {r: 1, g: 1, b: 1, a: 1}
+  material: {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
+  color: {r: 1, g: 1, b: 1, a: 1}
   brightness: 1
   innerMeshRadius: 500
-  outerMesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727,
-    type: 3}
-  outerMeshRadius: 1
+  innerOcclusion: 0
   height: 30
-  density: 20
+  density: 0.5
   clouds: {fileID: 495720179}
-  weight: 3
-  colorWeight: 3
-  detail: 2
-  surfaceScattering: 0.01
   cameraOffset: 0.1
-  depthOpaque: 5
+  depthOpaque: 50
+  rayleighColor: {r: 0.17647058, g: 1, b: 0.9703376, a: 1}
+  rayleighMultiplier: 3.3
+  rayleighHeight: 0.226
+  mieMultiplier: 1
+  mieHeight: 0.122
+  mieAsymmetry: 0.961
+  mieAsymmetry2: 0.999
+  mieOcclusion: 250
+  albedoTex: {fileID: 0}
+  exposure: 20
   lighting: 2
-  lightingStart: 0.35
-  lightingEnd: 0.77
-  lightingSharpnessR: 2.766714
-  lightingSharpnessG: 2.564425
-  lightingSharpnessB: 1.668861
-  scatteringStart: 0.354
-  scatteringEnd: 0.75
-  scatteringSharpnessR: 2
-  scatteringSharpnessG: 2
-  scatteringSharpnessB: 1
-  scatteringTerms: {x: 2000, y: 100, z: 2, w: -2}
-  scatteringPower: {x: 15, y: 2, z: 1, w: 0.1}
   model: {fileID: 616667780}
---- !u!1 &1594132783
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1594132784}
-  - component: {fileID: 1594132787}
-  - component: {fileID: 1594132786}
-  - component: {fileID: 1594132785}
-  m_Layer: 0
-  m_Name: SgtCloudModel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1594132784
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1594132783}
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 535, y: 535, z: 535}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 495720178}
-  m_RootOrder: 0
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1594132785
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1594132783}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c813fcdb88f8ee46ab87ff936ceadc0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  parent: {fileID: 495720179}
-  cachedMeshFilter: {fileID: 1594132787}
-  cachedMeshRenderer: {fileID: 1594132786}
---- !u!23 &1594132786
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1594132783}
-  m_Enabled: 1
-  m_CastShadows: 3
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 0}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &1594132787
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1594132783}
-  m_Mesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727, type: 3}
 --- !u!1 &1749954448
 GameObject:
   m_ObjectHideFlags: 0
@@ -884,6 +776,7 @@ MonoBehaviour:
   receiveShadows: 1
   radius: 500
   cloudShadow: {fileID: 495720179}
+  oceanFade: {fileID: 0}
   albedoTex: {fileID: 0}
   heightTex: {fileID: 0}
   heightMidpoint: 0

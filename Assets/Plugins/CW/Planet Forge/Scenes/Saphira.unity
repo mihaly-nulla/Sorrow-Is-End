@@ -219,7 +219,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5de2855d40c4cfa4da722a6c7ae99c9c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  radius: 499.3
+  radius: 500
   detail: 1.2
   cloudShadow: {fileID: 0}
   observers: []
@@ -246,6 +246,8 @@ MonoBehaviour:
   wavesDisplacement: 0
   ripplesStrength: 0.5
   ripplesTiling: 10
+  fade: 0
+  fadeDistance: 1000
   caustics: 1
   causticsTexture: {fileID: 11700000, guid: f968585bd4a33c64e9699bc8a9c15972, type: 3}
   causticsLight: {fileID: 0}
@@ -284,7 +286,7 @@ Transform:
   m_GameObject: {fileID: 616667778}
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
   m_LocalPosition: {x: 0, y: 0, z: -0.1}
-  m_LocalScale: {x: 530, y: 530, z: 530}
+  m_LocalScale: {x: 1081.2, y: 1081.2, z: 1081.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 970346960}
@@ -325,7 +327,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -354,7 +356,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 616667778}
-  m_Mesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727, type: 3}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &626535954
 GameObject:
   m_ObjectHideFlags: 0
@@ -496,36 +498,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c045983184b273146aa6b17b4293937b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sourceMaterial: {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
-  upperColor: {r: 1, g: 0.5294118, b: 0.2901961, a: 1}
-  lowerColor: {r: 1, g: 0.909804, b: 0.8078432, a: 1}
+  material: {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
+  color: {r: 1, g: 1, b: 1, a: 1}
   brightness: 1
   innerMeshRadius: 500
-  outerMesh: {fileID: -1086744806390364007, guid: 85e7b0bd229113941869a11455180727,
-    type: 3}
-  outerMeshRadius: 1
+  innerOcclusion: 100
   height: 30
-  density: 10
+  density: 0.1
   clouds: {fileID: 0}
-  weight: 3
-  colorWeight: 3
-  detail: 2
-  surfaceScattering: 0.01
   cameraOffset: 0.1
   depthOpaque: 5
+  rayleighColor: {r: 1, g: 0.52810687, b: 0.17647058, a: 1}
+  rayleighMultiplier: 33.1
+  rayleighHeight: 0.39
+  mieMultiplier: 21
+  mieHeight: 0.049
+  mieAsymmetry: 0.76
+  mieAsymmetry2: 0.999
+  mieOcclusion: 0.1
+  albedoTex: {fileID: 0}
+  exposure: 20
   lighting: 1
-  lightingStart: 0.35
-  lightingEnd: 0.77
-  lightingSharpnessR: 1.8576041
-  lightingSharpnessG: 1.9628226
-  lightingSharpnessB: 3.1795723
-  scatteringStart: 0.35
-  scatteringEnd: 0.75
-  scatteringSharpnessR: 1
-  scatteringSharpnessG: 1
-  scatteringSharpnessB: 2
-  scatteringTerms: {x: 500, y: 100, z: 2, w: -2}
-  scatteringPower: {x: 5, y: 5, z: 1, w: 0.1}
   model: {fileID: 616667780}
 --- !u!1001 &1396960261
 PrefabInstance:
@@ -710,7 +703,7 @@ MonoBehaviour:
   - enabled: 1
     displace: 1
     heightIndex: 0
-    heightMidpoint: 1
+    heightMidpoint: 0.5
     heightRange: 1
     globalSize: 1920
     localTiling: {x: 1, y: 1}
@@ -786,6 +779,7 @@ MonoBehaviour:
   receiveShadows: 1
   radius: 500
   cloudShadow: {fileID: 0}
+  oceanFade: {fileID: 0}
   albedoTex: {fileID: 0}
   heightTex: {fileID: 0}
   heightMidpoint: 0

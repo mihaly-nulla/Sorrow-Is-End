@@ -12,7 +12,7 @@ Material:
   m_ValidKeywords:
   - _SGT_CAUSTICS
   - _SGT_CLOUDS
-  - _SGT_DISPLACEMENT_OFF
+  - _SGT_DISPLACEMENT_ON
   - _SGT_LAYERS_TWO
   - _SGT_SHAPE_SPHERE
   - _SGT_SPHEREMASK_OFF
@@ -49,7 +49,9 @@ Material:
     - _SGT_Caustics: 1
     - _SGT_CloudWarp: 0
     - _SGT_Clouds: 1
-    - _SGT_Displacement: 0
+    - _SGT_Displacement: 1
+    - _SGT_Fade: 0
+    - _SGT_FadeDistance: 0
     - _SGT_Layers: 1
     - _SGT_Shape: 1
     - _SGT_SphereMask: 0

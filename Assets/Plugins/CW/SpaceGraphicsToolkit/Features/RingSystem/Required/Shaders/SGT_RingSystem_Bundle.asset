@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   title: Space Graphics Toolkit/RingSystem
   target: {fileID: 4800000, guid: dcd02d03518f97f4d9bd513df7a19cd7, type: 3}
-  variantHash: -783686912
-  projectHash: 872862534
+  variantHash: 624162377
+  projectHash: 1280741569
   variants:
   - Pipe: 0
-    Code: "//<HASH>-1399822027</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>1802310954</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: Standard\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -29,10 +29,9 @@ MonoBehaviour:
       _SGT_Color(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\",
       Float) = 0\n\t[HideInInspector] _SGT_Side(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Density(\"\", Float) = 0\n\t[HideInInspector] _SGT_Detail(\"\", Float)
-      = 0\n\t[HideInInspector] _SGT_Frame(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
-      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\"
+      = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
+      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
       {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting (\"\tEnable\",
       Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\", Color) = (0,
       0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)] _CW_DisableFog(\"\tDisable\",
@@ -1440,11 +1439,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         \n\n        
       \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4 terms, float4
@@ -1483,7 +1481,8 @@ MonoBehaviour:
       = 0.0f;\n\t\t#elif _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo  
       = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid
       CW_OutputWithAlpha(inout Surface o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o,
-      finalColor);\n\n\t\to.Alpha = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3
+      finalColor);\n\n\t\to.Alpha = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex;
+      // Global\n\tfloat     _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3
       opos)\n\t{\n\t\tfloat  distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -3281,11 +3280,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         \n\n        
       \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4 terms, float4
@@ -3324,7 +3322,8 @@ MonoBehaviour:
       = 0.0f;\n\t\t#elif _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo  
       = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid
       CW_OutputWithAlpha(inout Surface o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o,
-      finalColor);\n\n\t\to.Alpha = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3
+      finalColor);\n\n\t\to.Alpha = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex;
+      // Global\n\tfloat     _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3
       opos)\n\t{\n\t\tfloat  distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -3655,10 +3654,10 @@ MonoBehaviour:
       metaIN.VizUV = IN.vizUV;\n              metaIN.LightCoord = IN.lightCoord;\n           
       #endif\n            return UnityMetaFragment(metaIN);\n         }\n        
       ENDCG\n\n      }\n\n      \n\n\n\n\n\n\n\n\n\n\n\n\n\n   }\n   \n   \n   \n}\n"
-    Hash: -1399822027
+    Hash: 1802310954
     Dirty: 0
   - Pipe: 1
-    Code: "//<HASH>-317944015</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>783271598</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2019\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -3669,10 +3668,9 @@ MonoBehaviour:
       _SGT_Color(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\",
       Float) = 0\n\t[HideInInspector] _SGT_Side(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Density(\"\", Float) = 0\n\t[HideInInspector] _SGT_Detail(\"\", Float)
-      = 0\n\t[HideInInspector] _SGT_Frame(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
-      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\"
+      = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
+      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
       {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting (\"\tEnable\",
       Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\", Color) = (0,
       0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)] _CW_DisableFog(\"\tDisable\",
@@ -3946,11 +3944,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         CBUFFER_END\n\n        
       \n\n         \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4
@@ -3991,7 +3988,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -4610,11 +4608,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n\n            \n\n            \n\n            \n\tfloat SGT_ScatteringPhase(float
@@ -4655,7 +4652,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -5243,11 +5241,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n\n            \n\n            \n\n            \n\tfloat SGT_ScatteringPhase(float
@@ -5288,7 +5285,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -5622,10 +5620,10 @@ MonoBehaviour:
       \n               half4 color = half4(l.Albedo, l.Alpha);\n\n              
       return color;\n\n            }\n\n         ENDHLSL\n\n      }\n\n\n      \n\n\n\n\n\n\n\n\n\n\n\n\n\n  
       }\n   \n   \n   \n}\n"
-    Hash: -317944015
+    Hash: 783271598
     Dirty: 0
   - Pipe: 2
-    Code: "//<HASH>449907476</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>107555129</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2020\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -5638,13 +5636,12 @@ MonoBehaviour:
       2D) = \"black\" {}\n\n\n\n\n\n\n\t[HideInInspector] _SGT_Color(\"\", Vector)
       = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Side(\"\", Float) = 0\n\t[HideInInspector] _SGT_Density(\"\", Float) =
-      0\n\t[HideInInspector] _SGT_Detail(\"\", Float) = 0\n\t[HideInInspector] _SGT_Frame(\"\",
-      Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
-      {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\" {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)]
-      _SGT_Lighting (\"\tEnable\", Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient
-      Color\", Color) = (0, 0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)]
+      0\n\t[HideInInspector] _SGT_Detail(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
+      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
+      2D) = \"white\" {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting
+      (\"\tEnable\", Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\",
+      Color) = (0, 0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)]
       _CW_DisableFog(\"\tDisable\", Float) = 0\n\n\n\t[Header(SPHERE MASK)]\n\t[KeywordEnum(Off,
       Cutout, Alpha, Color)] _SGT_SphereMask (\"\tEnabled\", Float) = 0\n\t_SGT_SphereMaskPosition(\"\tPosition\",
       Vector) = (0.0, 0.0, 0.0)\n\t_SGT_SphereMaskRadius(\"\tRadius\", Float) = 1.0\n\t_SGT_SphereMaskFalloff(\"\tFalloff\",
@@ -5921,11 +5918,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         CBUFFER_END\n\n        
       \n\n         \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4
@@ -5966,7 +5962,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -6601,11 +6598,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n\n            \n\n            \n\n            \n\tfloat SGT_ScatteringPhase(float
@@ -6646,7 +6642,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -7243,11 +7240,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         CBUFFER_END\n\n        
       \n\n         \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4
@@ -7288,7 +7284,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -7627,10 +7624,10 @@ MonoBehaviour:
       return float4(PackNormalOctRectEncode(TransformWorldToViewDir(d.worldSpaceNormal,
       true)), 0.0, 0.0);\n\n         }\n\n         ENDHLSL\n\n      }\n\n\n     
       \n\n\n\n\n\n\n\n\n\n\n\n\n      \n\n   }\n   \n   \n   \n}\n"
-    Hash: 449907476
+    Hash: 107555129
     Dirty: 0
   - Pipe: 3
-    Code: "//<HASH>2111840834</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>2070593512</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2021\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -7645,13 +7642,12 @@ MonoBehaviour:
       2D) = \"black\" {}\n\n\n\n\n\n\n\t[HideInInspector] _SGT_Color(\"\", Vector)
       = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Side(\"\", Float) = 0\n\t[HideInInspector] _SGT_Density(\"\", Float) =
-      0\n\t[HideInInspector] _SGT_Detail(\"\", Float) = 0\n\t[HideInInspector] _SGT_Frame(\"\",
-      Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
-      {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\" {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)]
-      _SGT_Lighting (\"\tEnable\", Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient
-      Color\", Color) = (0, 0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)]
+      0\n\t[HideInInspector] _SGT_Detail(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
+      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
+      2D) = \"white\" {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting
+      (\"\tEnable\", Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\",
+      Color) = (0, 0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)]
       _CW_DisableFog(\"\tDisable\", Float) = 0\n\n\n\t[Header(SPHERE MASK)]\n\t[KeywordEnum(Off,
       Cutout, Alpha, Color)] _SGT_SphereMask (\"\tEnabled\", Float) = 0\n\t_SGT_SphereMaskPosition(\"\tPosition\",
       Vector) = (0.0, 0.0, 0.0)\n\t_SGT_SphereMaskRadius(\"\tRadius\", Float) = 1.0\n\t_SGT_SphereMaskFalloff(\"\tFalloff\",
@@ -7938,11 +7934,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         CBUFFER_END\n\n        
       \n\n         \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4
@@ -7983,7 +7978,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -8644,11 +8640,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n\n            \n\n            \n\n            \n\tfloat SGT_ScatteringPhase(float
@@ -8689,7 +8684,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -9293,11 +9289,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         CBUFFER_END\n\n        
       \n\n         \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4
@@ -9338,7 +9333,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -9692,10 +9688,10 @@ MonoBehaviour:
       return half4(NormalizeNormalPerPixel(wsn), 0.0);\n          #endif\n\n        
       \n         }\n\n         ENDHLSL\n\n      }\n\n\n      \n\n\n\n\n\n\n\n\n\n\n\n\n     
       \n\n   }\n   \n   \n   \n}\n"
-    Hash: 2111840834
+    Hash: 2070593512
     Dirty: 0
   - Pipe: 4
-    Code: "//<HASH>258431513</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>902120906</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2022\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -9710,13 +9706,12 @@ MonoBehaviour:
       2D) = \"black\" {}\n\n\n\n\n\n\n\t[HideInInspector] _SGT_Color(\"\", Vector)
       = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Side(\"\", Float) = 0\n\t[HideInInspector] _SGT_Density(\"\", Float) =
-      0\n\t[HideInInspector] _SGT_Detail(\"\", Float) = 0\n\t[HideInInspector] _SGT_Frame(\"\",
-      Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
-      {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\" {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)]
-      _SGT_Lighting (\"\tEnable\", Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient
-      Color\", Color) = (0, 0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)]
+      0\n\t[HideInInspector] _SGT_Detail(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
+      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
+      2D) = \"white\" {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting
+      (\"\tEnable\", Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\",
+      Color) = (0, 0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)]
       _CW_DisableFog(\"\tDisable\", Float) = 0\n\n\n\t[Header(SPHERE MASK)]\n\t[KeywordEnum(Off,
       Cutout, Alpha, Color)] _SGT_SphereMask (\"\tEnabled\", Float) = 0\n\t_SGT_SphereMaskPosition(\"\tPosition\",
       Vector) = (0.0, 0.0, 0.0)\n\t_SGT_SphereMaskRadius(\"\tRadius\", Float) = 1.0\n\t_SGT_SphereMaskFalloff(\"\tFalloff\",
@@ -10006,11 +10001,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         CBUFFER_END\n\n        
       \n\n         \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4
@@ -10051,7 +10045,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -10718,11 +10713,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n\n            \n\n            \n\n            \n\tfloat SGT_ScatteringPhase(float
@@ -10763,7 +10757,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -11370,11 +11365,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         CBUFFER_END\n\n        
       \n\n         \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4
@@ -11415,7 +11409,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -11774,10 +11769,10 @@ MonoBehaviour:
       = GetMeshRenderingLayer();\n            outRenderingLayers = float4(EncodeMeshRenderingLayer(renderingLayers),
       0, 0, 0);\n          #endif\n\n         \n         }\n\n         ENDHLSL\n\n     
       }\n\n\n      \n\n\n\n\n\n\n\n\n\n\n\n\n      \n\n   }\n   \n   \n   \n}\n"
-    Hash: 258431513
+    Hash: 902120906
     Dirty: 0
   - Pipe: 5
-    Code: "//<HASH>-783686912</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>624162377</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2023\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -11792,13 +11787,12 @@ MonoBehaviour:
       2D) = \"black\" {}\n\n\n\n\n\n\n\t[HideInInspector] _SGT_Color(\"\", Vector)
       = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Side(\"\", Float) = 0\n\t[HideInInspector] _SGT_Density(\"\", Float) =
-      0\n\t[HideInInspector] _SGT_Detail(\"\", Float) = 0\n\t[HideInInspector] _SGT_Frame(\"\",
-      Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
-      {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\" {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)]
-      _SGT_Lighting (\"\tEnable\", Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient
-      Color\", Color) = (0, 0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)]
+      0\n\t[HideInInspector] _SGT_Detail(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
+      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
+      2D) = \"white\" {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting
+      (\"\tEnable\", Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\",
+      Color) = (0, 0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)]
       _CW_DisableFog(\"\tDisable\", Float) = 0\n\n\n\t[Header(SPHERE MASK)]\n\t[KeywordEnum(Off,
       Cutout, Alpha, Color)] _SGT_SphereMask (\"\tEnabled\", Float) = 0\n\t_SGT_SphereMaskPosition(\"\tPosition\",
       Vector) = (0.0, 0.0, 0.0)\n\t_SGT_SphereMaskRadius(\"\tRadius\", Float) = 1.0\n\t_SGT_SphereMaskFalloff(\"\tFalloff\",
@@ -12102,11 +12096,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         CBUFFER_END\n\n        
       \n\n         \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4
@@ -12147,7 +12140,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -12892,11 +12886,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n\n            \n\n            \n\n            \n\tfloat SGT_ScatteringPhase(float
@@ -12937,7 +12930,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -13615,11 +13609,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n         CBUFFER_END\n\n        
       \n\n         \n\n         \n\tfloat SGT_ScatteringPhase(float angle, float4
@@ -13660,7 +13653,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -14351,11 +14345,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n        CBUFFER_END\n\n       
       \n\n        \n\n        \n\tfloat SGT_ScatteringPhase(float angle, float4 terms,
@@ -14396,7 +14389,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -14822,10 +14816,10 @@ MonoBehaviour:
       input.previousPositionCS), 0, 0);\n    \n            return motionVector;\n         
       }\n\n        ENDHLSL\n        }\n      \n\n\n\n\n\n\n\n\n\n\n\n\n      \n\n  
       }\n   \n   \n   \n}\n"
-    Hash: -783686912
+    Hash: 624162377
     Dirty: 0
   - Pipe: 6
-    Code: "//<HASH>-740409050</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>-959311833</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2019\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -14836,10 +14830,9 @@ MonoBehaviour:
       _SGT_Color(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\",
       Float) = 0\n\t[HideInInspector] _SGT_Side(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Density(\"\", Float) = 0\n\t[HideInInspector] _SGT_Detail(\"\", Float)
-      = 0\n\t[HideInInspector] _SGT_Frame(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
-      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\"
+      = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
+      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
       {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting (\"\tEnable\",
       Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\", Color) = (0,
       0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)] _CW_DisableFog(\"\tDisable\",
@@ -15180,11 +15173,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n\n            \n\n            \n\n            \n\tfloat SGT_ScatteringPhase(float
@@ -15225,7 +15217,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -16074,11 +16067,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n\n            \n\n            \n\n            \n\tfloat SGT_ScatteringPhase(float
@@ -16119,7 +16111,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -16945,11 +16938,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n\n            \n\n            \n\n            \n\tfloat SGT_ScatteringPhase(float
@@ -16990,7 +16982,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -17526,10 +17519,10 @@ MonoBehaviour:
       _PassValue, 1.0, 1.0);\n         #endif\n         }\n\n         ENDHLSL\n    
       }\n\n        \n      \n      \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n   }\n   \n  
       \n   \n}\n"
-    Hash: -740409050
+    Hash: -959311833
     Dirty: 0
   - Pipe: 7
-    Code: "//<HASH>906423001</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>-789578957</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2020\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -17540,10 +17533,9 @@ MonoBehaviour:
       _SGT_Color(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\",
       Float) = 0\n\t[HideInInspector] _SGT_Side(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Density(\"\", Float) = 0\n\t[HideInInspector] _SGT_Detail(\"\", Float)
-      = 0\n\t[HideInInspector] _SGT_Frame(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
-      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\"
+      = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
+      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
       {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting (\"\tEnable\",
       Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\", Color) = (0,
       0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)] _CW_DisableFog(\"\tDisable\",
@@ -17689,11 +17681,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -17955,7 +17946,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -18674,11 +18666,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -18939,7 +18930,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -19638,11 +19630,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -19903,7 +19894,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -20576,11 +20568,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -20841,7 +20832,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -21511,11 +21503,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -21774,7 +21765,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -22463,11 +22455,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -22728,7 +22719,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -23429,11 +23421,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -23692,7 +23683,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -24251,10 +24243,10 @@ MonoBehaviour:
       {\n                 IncrementQuadOverdrawCounter(posInput.positionSS.xy, input.primitiveID);\n            
       }\n         #endif\n         }\n\n            ENDHLSL\n        }\n\n      \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n     
       \n   }\n\n   \n   \n   \n}\n"
-    Hash: 906423001
+    Hash: -789578957
     Dirty: 0
   - Pipe: 8
-    Code: "//<HASH>926727215</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>-1608366978</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2021\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -24265,10 +24257,9 @@ MonoBehaviour:
       _SGT_Color(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\",
       Float) = 0\n\t[HideInInspector] _SGT_Side(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Density(\"\", Float) = 0\n\t[HideInInspector] _SGT_Detail(\"\", Float)
-      = 0\n\t[HideInInspector] _SGT_Frame(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
-      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\"
+      = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
+      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
       {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting (\"\tEnable\",
       Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\", Color) = (0,
       0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)] _CW_DisableFog(\"\tDisable\",
@@ -24420,11 +24411,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -24686,7 +24676,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -25385,11 +25376,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -25650,7 +25640,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -26329,11 +26320,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -26594,7 +26584,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -27247,11 +27238,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -27512,7 +27502,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -28162,11 +28153,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -28425,7 +28415,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -29095,11 +29086,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -29360,7 +29350,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -30042,11 +30033,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -30305,7 +30295,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -30839,10 +30830,10 @@ MonoBehaviour:
       {\n                 IncrementQuadOverdrawCounter(posInput.positionSS.xy, input.primitiveID);\n            
       }\n         #endif\n         }\n\n            ENDHLSL\n        }\n\n      \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n     
       \n   }\n\n   \n   \n   \n}\n"
-    Hash: 926727215
+    Hash: -1608366978
     Dirty: 0
   - Pipe: 9
-    Code: "//<HASH>-1394318338</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>-395977252</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2022\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -30853,10 +30844,9 @@ MonoBehaviour:
       _SGT_Color(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\",
       Float) = 0\n\t[HideInInspector] _SGT_Side(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Density(\"\", Float) = 0\n\t[HideInInspector] _SGT_Detail(\"\", Float)
-      = 0\n\t[HideInInspector] _SGT_Frame(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
-      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\"
+      = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
+      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
       {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting (\"\tEnable\",
       Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\", Color) = (0,
       0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)] _CW_DisableFog(\"\tDisable\",
@@ -31015,11 +31005,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -31281,7 +31270,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -32031,11 +32021,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -32296,7 +32285,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -33027,11 +33017,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -33292,7 +33281,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -33996,11 +33986,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -34261,7 +34250,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -34962,11 +34952,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -35225,7 +35214,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -35947,11 +35937,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -36212,7 +36201,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -36946,11 +36936,10 @@ MonoBehaviour:
       _SGT_SphereShadowMatrix[SGT_MAX_SPHERE_SHADOWS];\n\tfloat4    _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint      
       _SGT_RingShadowCount;\n\tsampler2D _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -37209,7 +37198,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -37787,10 +37777,10 @@ MonoBehaviour:
       {\n                 IncrementQuadOverdrawCounter(posInput.positionSS.xy, input.primitiveID);\n            
       }\n         #endif\n         }\n\n            ENDHLSL\n        }\n\n      \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n     
       \n   }\n\n   \n   \n   \n}\n"
-    Hash: -1394318338
+    Hash: -395977252
     Dirty: 0
   - Pipe: 10
-    Code: "//<HASH>-23081130</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>459591841</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2023\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -37801,10 +37791,9 @@ MonoBehaviour:
       _SGT_Color(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_Brightness(\"\",
       Float) = 0\n\t[HideInInspector] _SGT_Side(\"\", Float) = 0\n\t[HideInInspector]
       _SGT_Density(\"\", Float) = 0\n\t[HideInInspector] _SGT_Detail(\"\", Float)
-      = 0\n\t[HideInInspector] _SGT_Frame(\"\", Float) = 0\n\t[HideInInspector] _SGT_RingSize(\"\",
-      Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
-      _SGT_RingMainTex(\"\", 2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\",
-      2D) = \"white\" {}\n\t[HideInInspector] _SGT_BlueNoiseTex(\"\", 2D) = \"white\"
+      = 0\n\t[HideInInspector] _SGT_RingSize(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector]
+      _SGT_RingData(\"\", Vector) = (0,0,0,0)\n\t[HideInInspector] _SGT_RingMainTex(\"\",
+      2D) = \"white\" {}\n\t[HideInInspector] _SGT_RingThicknessTex(\"\", 2D) = \"white\"
       {}\n\t\n\t[Header(LIGHTING)]\n\t[Toggle(_SGT_LIGHTING)] _SGT_Lighting (\"\tEnable\",
       Float) = 0\n\t[HDR][Gamma]_SGT_AmbientColor(\"\tAmbient Color\", Color) = (0,
       0, 0, 0)\n\n\n    [Header(UNITY FOG)]\n    [Toggle(DISABLEFOG)] _CW_DisableFog(\"\tDisable\",
@@ -37973,11 +37962,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -38239,7 +38227,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -38999,11 +38988,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -39264,7 +39252,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -40012,11 +40001,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -40278,7 +40266,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -40987,11 +40976,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -41252,7 +41240,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -41959,11 +41948,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -42222,7 +42210,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -42958,11 +42947,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -43223,7 +43211,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -43963,11 +43952,10 @@ MonoBehaviour:
       _SGT_SphereShadowPower[SGT_MAX_SPHERE_SHADOWS];\n\n\tint       _SGT_RingShadowCount;\n\tsampler2D
       _SGT_RingShadowTexture;\n\tfloat4    _SGT_RingShadowColor[SGT_MAX_RING_SHADOWS];\n\tfloat4x4 
       _SGT_RingShadowMatrix[SGT_MAX_RING_SHADOWS];\n\tfloat4    _SGT_RingShadowRatio[SGT_MAX_RING_SHADOWS];\n\n\n\n\n\n\n\tfloat4
-      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\tfloat 
-      _SGT_Frame;\n\tsampler2D _SGT_BlueNoiseTex;\n\t\n\tsampler2D _SGT_RingMainTex;\n\tsampler2D
-      _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4    _SGT_RingData;\n\t\n\tfloat4x4
-      _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World; // Auto\n\t\n\t//
-      LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
+      _SGT_Color;\n\tfloat  _SGT_Brightness;\n\tfloat  _SGT_Side;\n\tfloat  _SGT_Detail;\n\t\n\tsampler2D
+      _SGT_RingMainTex;\n\tsampler2D _SGT_RingThicknessTex;\n\tfloat4    _SGT_RingSize;\n\tfloat4   
+      _SGT_RingData;\n\t\n\tfloat4x4 _SGT_World2Object; // Auto\n\tfloat4x4 _SGT_Object2World;
+      // Auto\n\t\n\t// LIGHTING\n\tfloat4 _SGT_AmbientColor;\n\tfloat4 _SGT_ScatteringTerms;\n\tfloat4
       _SGT_ScatteringPower;\n\n\n\n\n\n\n\tfloat3 _SGT_SphereMaskPosition;\n\tfloat 
       _SGT_SphereMaskRadius;\n\tfloat  _SGT_SphereMaskFalloff;\n\n\n\n           
       CBUFFER_END\n    \n\n\n             // -- Property used by ScenePickingPass\n              
@@ -44226,7 +44214,8 @@ MonoBehaviour:
       _URP\n\t\t\to.Emission = finalColor.xyz;\n\t\t\to.Albedo   = finalColor.xyz;\n\t\t#else\n\t\t\to.Albedo
       = finalColor.xyz;\n\t\t#endif\n\t}\n\n\tvoid CW_OutputWithAlpha(inout Surface
       o, float4 finalColor)\n\t{\n\t\tCW_OutputWithoutAlpha(o, finalColor);\n\n\t\to.Alpha
-      = finalColor.w;\n\t}\n\n\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
+      = finalColor.w;\n\t}\n\n\n\tsampler2D _SGT_BlueNoiseTex; // Global\n\tfloat    
+      _SGT_Frame; // Global\n\t\n\tfloat4 SGT_GetRingColor(float3 opos)\n\t{\n\t\tfloat 
       distance01 = (length(opos.xz) - _SGT_RingSize.x) / _SGT_RingSize.y;\n\t\tfloat 
       thickness  = _SGT_RingSize.z * (_SGT_RingData.w + _SGT_RingData.z * tex2Dlod(_SGT_RingThicknessTex,
       float4(distance01, 0.0f, 0.0f, 0)).x);\n\t\tfloat4 color      = tex2Dlod(_SGT_RingMainTex,
@@ -44804,5 +44793,5 @@ MonoBehaviour:
       {\n                 IncrementQuadOverdrawCounter(posInput.positionSS.xy, input.primitiveID);\n            
       }\n         #endif\n         }\n\n            ENDHLSL\n        }\n\n      \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n     
       \n   }\n\n   \n   \n   \n}\n"
-    Hash: -23081130
+    Hash: 459591841
     Dirty: 0

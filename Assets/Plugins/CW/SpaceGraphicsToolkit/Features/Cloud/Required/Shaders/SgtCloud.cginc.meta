@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: e4b4a06bcad9b7b4fb93c1a397135635
+guid: 6f83d759d7326284c8bea08b175a3338
 ShaderIncludeImporter:
   externalObjects: {}
   userData: 
@@ -9,6 +9,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 323821
   packageName: Gas Giant Forge
-  packageVersion: 1.2.9
-  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Sky/Required/Shaders/Resources/SgtSky.cginc
-  uploadId: 775941
+  packageVersion: 1.3.1
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Cloud/Required/Shaders/SgtCloud.cginc
+  uploadId: 793624

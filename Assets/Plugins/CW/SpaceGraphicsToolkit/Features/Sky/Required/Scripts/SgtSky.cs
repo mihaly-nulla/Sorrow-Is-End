@@ -3,23 +3,26 @@ using CW.Common;
 using SpaceGraphicsToolkit.LightAndShadow;
 using SpaceGraphicsToolkit.Cloud;
 using SpaceGraphicsToolkit.Volumetrics;
+using Unity.Jobs;
+using UnityEngine.Jobs;
+using Unity.Collections;
+using Unity.Mathematics;
+using Unity.Burst;
+using System.Collections.Generic;
 
 namespace SpaceGraphicsToolkit.Sky
 {
 	/// <summary>This component allows you to draw a volumetric atmosphere around a planet.</summary>
 	[ExecuteInEditMode]
 	[AddComponentMenu("Space Graphics Toolkit/SGT Sky")]
-	public class SgtSky : SgtVolumeEffect, CwChild.IHasChildren, SgtLightOccluder.IOccluder
+	public class SgtSky : MonoBehaviour, CwChild.IHasChildren, SgtLightOccluder.IOccluder
 	{
 		/// <summary>The material used to render this component.
 		/// NOTE: This material must use the <b>Space Graphics Toolkit/Atmosphere</b> shader. You cannot use a normal shader.</summary>
-		public Material SourceMaterial { set { if (sourceMaterial != value) { sourceMaterial = value; } } get { return sourceMaterial; } } [SerializeField] private Material sourceMaterial;
+		public Material Material { set { if (material != value) { material = value; } } get { return material; } } [SerializeField] private Material material;
 
-		/// <summary>This allows you to set the color of the atmosphere at high altitudes.</summary>
-		public Color UpperColor { set { upperColor = value; } get { return upperColor; } } [SerializeField] private Color upperColor = Color.blue;
-
-		/// <summary>This allows you to set the color of the atmosphere at low altitudes.</summary>
-		public Color LowerColor { set { lowerColor = value; } get { return lowerColor; } } [SerializeField] private Color lowerColor = Color.white;
+		/// <summary>The color tint of the sky.</summary>
+		public Color Color { set { color = value; } get { return color; } } [SerializeField] private Color color = Color.white;
 
 		/// <summary>The <b>Color.rgb</b> values will be multiplied by this.</summary>
 		public float Brightness { set { brightness = value; } get { return brightness; } } [SerializeField] private float brightness = 1.0f;
@@ -27,129 +30,471 @@ namespace SpaceGraphicsToolkit.Sky
 		/// <summary>The radius of the meshes set in the SgtSharedMaterial.</summary>
 		public float InnerMeshRadius { set { innerMeshRadius = value; } get { return innerMeshRadius; } } [SerializeField] private float innerMeshRadius = 100.0f;
 
-		/// <summary>This allows you to set the mesh used to render the atmosphere. This should be a sphere.</summary>
-		public Mesh OuterMesh { set { outerMesh = value; } get { return outerMesh; } } [SerializeField] private Mesh outerMesh;
-
-		/// <summary>This allows you to set the radius of the OuterMesh. If this is incorrectly set then the atmosphere will render incorrectly.</summary>
-		public float OuterMeshRadius { set { outerMeshRadius = value; } get { return outerMeshRadius; } } [SerializeField] private float outerMeshRadius = 1.0f;
+		/// <summary>The amount the planet blocks light going through the atmosphere.</summary>
+		public float InnerOcclusion { set { innerOcclusion = value; } get { return innerOcclusion; } } [SerializeField] private float innerOcclusion = 100.0f;
 
 		/// <summary>This allows you to set how high the atmosphere extends above the surface of the planet in local space.</summary>
 		public float Height { set { height = value; } get { return height; } } [SerializeField] private float height = 10.0f;
 
 		/// <summary>This allows you to adjust the fog level of the atmosphere.</summary>
-		public float Density { set { density = value; } get { return density; } } [SerializeField] private float density = 10.0f;
-
-		/// <summary>If your planet has clouds, set it here so they can be rendered with the sky.</summary>
-		public SgtCloud Clouds { set { clouds = value; } get { return clouds; } } [SerializeField] private SgtCloud clouds;
-
-		/// <summary>This allows you to set the weight of the atmosphere, where higher values concentrate the particles toward the surface of the planet, and lower values give a more even distribution.</summary>
-		public float Weight { set { weight = value; } get { return weight; } } [SerializeField] [Range(1.0f, 10.0f)] private float weight = 3.0f;
-
-		/// <summary>This allows you to set the weight of the atmosphere colors, where higher values push the <b>Upper Color</b> lower in the atmosphere.</summary>
-		public float ColorWeight { set { colorWeight = value; } get { return colorWeight; } } [SerializeField] [Range(1.0f, 10.0f)] private float colorWeight = 3.0f;
-
-		/// <summary>This allows you to adjust how many samples are used to ray march the atmosphere/clouds.</summary>
-		public float Detail { set { detail = value; } get { return detail; } } [SerializeField] [Range(0.0f, 10.0f)] private float detail = 2.0f;
-
-		/// <summary>This allows you adjust how how atmospheric scattering applies on top of the planet surface.</summary>
-		public float SurfaceScattering { set { surfaceScattering = value; } get { return surfaceScattering; } } [SerializeField] [Range(0.001f, 1.0f)] private float surfaceScattering = 0.01f;
+		public float Density { set { density = value; } get { return density; } } [SerializeField] private float density = 1.0f;
 
 		/// <summary>This allows you to offset the camera distance in world space when rendering the atmosphere, giving you fine control over the render order.</summary>
 		public float CameraOffset { set { cameraOffset = value; } get { return cameraOffset; } } [SerializeField] private float cameraOffset = 0.1f;
 
 		/// <summary>This allows you to control how fast the opacity of the sky increases as the camera descends.</summary>
-		public float DepthOpaque { set { depthOpaque = value; } get { return depthOpaque; } } [SerializeField] private float depthOpaque = 5.0f;
+		public float DepthOpaque { set { depthOpaque = value; } get { return depthOpaque; } } [SerializeField] private float depthOpaque = 50.0f;
 
-		/// <summary>Should the sky receive lighting?</summary>
-		public bool Lighting { set { lighting = value; } get { return lighting; } } [SerializeField] private bool lighting;
+		/// <summary>The Rayleigh scattering color.</summary>
+		public Color RayleighColor { set { if (rayleighColor != value) { rayleighColor = value; lutDirty = true; } } get { return rayleighColor; } } [SerializeField] private Color rayleighColor = new Color(0.17522f, 0.4078f, 1.0f);
 
-		/// <summary>The start point of the day/sunset transition (0 = dark side, 1 = light side).</summary>
-		public float LightingStart { set { if (lightingStart != value) { lightingStart = value; DirtyLightingTexture(); } } get { return lightingStart; } } [Range(0.0f, 1.0f)] [SerializeField] private float lightingStart = 0.45f;
+		/// <summary>The Rayleigh scattering color is multiplied by this.</summary>
+		public float RayleighMultiplier { set { if (rayleighMultiplier != value) { rayleighMultiplier = value; lutDirty = true; } } get { return rayleighMultiplier; } } [SerializeField] private float rayleighMultiplier = 33.1f;
 
-		/// <summary>The end point of the sunset/night transition (0 = dark side, 1 = light side).</summary>
-		public float LightingEnd { set { if (lightingEnd != value) { lightingEnd = value; DirtyLightingTexture(); } } get { return lightingEnd; } } [Range(0.0f, 1.0f)] [SerializeField] private float lightingEnd = 1.0f;
+		/// <summary>The 0..1 altitude where Rayleigh scattering dominates.</summary>
+		public float RayleighHeight { set { if (rayleighHeight != value) { rayleighHeight = value; lutDirty = true; } } get { return rayleighHeight; } } [SerializeField] [Range(0.001f, 1.0f)] private float rayleighHeight = 0.5f;
 
-		/// <summary>The sharpness of the sunset red channel transition.</summary>
-		public float LightingSharpnessR { set { if (lightingSharpnessR != value) { lightingSharpnessR = value; DirtyLightingTexture(); } } get { return lightingSharpnessR; } } [SerializeField] private float lightingSharpnessR = 3.0f;
+		/// <summary>The Mie absorption.</summary>
+		public float MieAbsorb { set { if (mieAbsorb != value) { mieAbsorb = value; lutDirty = true; } } get { return mieAbsorb; } } [SerializeField] private float mieAbsorb = 4.4f;
 
-		/// <summary>The sharpness of the sunset green channel transition.</summary>
-		public float LightingSharpnessG { set { if (lightingSharpnessG != value) { lightingSharpnessG = value; DirtyLightingTexture(); } } get { return lightingSharpnessG; } } [SerializeField] private float lightingSharpnessG = 2.0f;
+		/// <summary>The Mie scattering color is multiplied by this.</summary>
+		public float MieMultiplier { set { if (mieMultiplier != value) { mieMultiplier = value; lutDirty = true; } } get { return mieMultiplier; } } [SerializeField] private float mieMultiplier = 21.0f;
 
-		/// <summary>The sharpness of the sunset blue channel transition.</summary>
-		public float LightingSharpnessB { set { if (lightingSharpnessB != value) { lightingSharpnessB = value; DirtyLightingTexture(); } } get { return lightingSharpnessB; } } [SerializeField] private float lightingSharpnessB = 2.0f;
+		/// <summary>The 0..1 altitude where Mie scattering dominates.</summary>
+		public float MieHeight { set { if (mieHeight != value) { mieHeight = value; lutDirty = true; } } get { return mieHeight; } } [SerializeField] [Range(0.001f, 1.0f)] private float mieHeight = 0.08f;
 
-		/// <summary>The start point of the day/sunset transition (0 = dark side, 1 = light side).</summary>
-		public float ScatteringStart { set { if (scatteringStart != value) { scatteringStart = value; DirtyScatteringTexture(); } } get { return scatteringStart; } } [Range(0.0f, 1.0f)] [SerializeField] private float scatteringStart = 0.35f;
+		/// <summary>The Mie scattering asymmetry factor.</summary>
+		public float MieAsymmetry { set { if (mieAsymmetry != value) { mieAsymmetry = value; lutDirty = true; } } get { return mieAsymmetry; } } [SerializeField] [Range(0.0f, 0.95f)] private float mieAsymmetry = 0.8f;
 
-		/// <summary>The end point of the sunset/night transition (0 = dark side, 1 = light side).</summary>
-		public float ScatteringEnd { set { if (scatteringEnd != value) { scatteringEnd = value; DirtyScatteringTexture(); } } get { return scatteringEnd; } } [Range(0.0f, 1.0f)] [SerializeField] private float scatteringEnd = 0.6f;
+		/// <summary>The secondary Mie scattering asymmetry factor for the sun.</summary>
+		public float MieAsymmetry2 { set { mieAsymmetry2 = value; } get { return mieAsymmetry2; } } [SerializeField] [Range(0.0f, 0.9995f)] private float mieAsymmetry2 = 0.999f;
 
-		/// <summary>The sharpness of the sunset red channel transition.</summary>
-		public float ScatteringSharpnessR { set { if (scatteringSharpnessR != value) { scatteringSharpnessR = value; DirtyScatteringTexture(); } } get { return scatteringSharpnessR; } } [SerializeField] private float scatteringSharpnessR = 2.0f;
+		/// <summary>The ozone absorption color.</summary>
+		public Color OzoneColor { set { if (ozoneColor != value) { ozoneColor = value; lutDirty = true; } } get { return ozoneColor; } } [SerializeField] private Color ozoneColor = new Color(0.345f, 1.0f, 0.045f);
 
-		/// <summary>The sharpness of the sunset green channel transition.</summary>
-		public float ScatteringSharpnessG { set { if (scatteringSharpnessG != value) { scatteringSharpnessG = value; DirtyScatteringTexture(); } } get { return scatteringSharpnessG; } } [SerializeField] private float scatteringSharpnessG = 2.0f;
+		/// <summary>The ozone absorption color is multiplied by this.</summary>
+		public float OzoneMultiplier { set { if (ozoneMultiplier != value) { ozoneMultiplier = value; lutDirty = true; } } get { return ozoneMultiplier; } } [SerializeField] private float ozoneMultiplier = 1.881f;
 
-		/// <summary>The sharpness of the sunset blue channel transition.</summary>
-		public float ScatteringSharpnessB { set { if (scatteringSharpnessB != value) { scatteringSharpnessB = value; DirtyScatteringTexture(); } } get { return scatteringSharpnessB; } } [SerializeField] private float scatteringSharpnessB = 2.0f;
+		/// <summary>The 0..1 altitude where ozone absorption dominates.</summary>
+		public float OzoneHeight { set { ozoneHeight = value; } get { return ozoneHeight; } } [SerializeField] [Range(0.0f, 1.0f)] private float ozoneHeight = 0.25f;
 
-		/// <summary>The size of each atmospheric scattering halo, where higher values make the halo smaller. Use negative values for back scattering.</summary>
-		public Vector4 ScatteringTerms { set { scatteringTerms = value; } get { return scatteringTerms; } } [SerializeField] private Vector4 scatteringTerms = new Vector4(500.0f, 100.0f, 2.0f, -2.0f);
+		/// <summary>The 0..1 thickness ozone absorption dominates.</summary>
+		public float OzoneThickness { set { ozoneThickness = value; } get { return ozoneThickness; } } [SerializeField] [Range(0.0f, 1.0f)] private float ozoneThickness = 0.15f;
 
-		/// <summary>The strength of each atmospheric scattering halo layer.</summary>
-		public Vector4 ScatteringPower { set { scatteringPower = value; } get { return scatteringPower; } } [SerializeField] private Vector4 scatteringPower = new Vector4(0.5f, 0.25f, 0.25f, 0.1f);
+		/// <summary>The albedo texture applied to the sky.
+		/// NOTE: This requires <b>Material</b> to have the <b>ALBEDO</b> setting enabled.</summary>
+		public Texture AlbedoTex { set { albedoTex = value; } get { return albedoTex; } } [SerializeField] private Texture albedoTex;
+
+		public float Exposure { set { exposure = value; } get { return exposure; } } [SerializeField] private float exposure = 20.0f;
 
 		[SerializeField]
 		private SgtSkyModel model;
 
 		[System.NonSerialized]
+		private static Mesh sphereMesh;
+
+		private static float sphereInflate = 1.02f;
+
+		[System.NonSerialized]
 		private Material blitMaterial;
 
 		[System.NonSerialized]
-		private Texture2D lightingTexture;
+		private MaterialPropertyBlock properties;
 
 		[System.NonSerialized]
-		private Texture2D scatteringTexture;
+		private NativeArray<double3> transmittanceData;
 
 		[System.NonSerialized]
-		private Material clonedMaterial;
+		private int2 transmittanceSize;
 
-		private static int _SGT_Color                    = Shader.PropertyToID("_SGT_Color");
-		private static int _SGT_Brightness               = Shader.PropertyToID("_SGT_Brightness");
-		private static int _SGT_WorldToLocal             = Shader.PropertyToID("_SGT_WorldToLocal");
-		private static int _SGT_LocalToWorld             = Shader.PropertyToID("_SGT_LocalToWorld");
-		private static int _SGT_Density                  = Shader.PropertyToID("_SGT_Density");
-		private static int _SGT_AltitudeScale            = Shader.PropertyToID("_SGT_AltitudeScale");
-		private static int _SGT_Weight                   = Shader.PropertyToID("_SGT_Weight");
-		private static int _SGT_Detail                   = Shader.PropertyToID("_SGT_Detail");
-		private static int _SGT_LightingTex              = Shader.PropertyToID("_SGT_LightingTex");
-		private static int _SGT_ScatteringTex            = Shader.PropertyToID("_SGT_ScatteringTex");
-		private static int _SGT_ScatteringTerms          = Shader.PropertyToID("_SGT_ScatteringTerms");
-		private static int _SGT_ScatteringPower          = Shader.PropertyToID("_SGT_ScatteringPower");
+		[System.NonSerialized]
+		private Texture3D radianceLut;
 
-		private static int _SGT_Object2World         = Shader.PropertyToID("_SGT_Object2World");
-		private static int _SGT_World2Object         = Shader.PropertyToID("_SGT_World2Object");
-		private static int _SGT_Object2Local         = Shader.PropertyToID("_SGT_Object2Local");
-		private static int _SGT_World2View           = Shader.PropertyToID("_SGT_World2View");
-		private static int _SGT_WCam                 = Shader.PropertyToID("_SGT_WCam");
-		private static int _SGT_CoverageTex          = Shader.PropertyToID("_SGT_CoverageTex");
-		private static int _SGT_CloudAlbedoTex       = Shader.PropertyToID("_SGT_CloudAlbedoTex");
-		private static int _SGT_Frame                = Shader.PropertyToID("_SGT_Frame");
-		private static int _SGT_Resolution           = Shader.PropertyToID("_SGT_Resolution");
+		[System.NonSerialized]
+		private Texture2D lightingLut;
+
+		[System.NonSerialized]
+		private int jobStage;
+
+		[System.NonSerialized]
+		private JobHandle jobHandle;
+
+		[System.NonSerialized]
+		private bool jobRunning;
+
+		[System.NonSerialized]
+		private bool lutDirty = true;
 		
-		private static int _SGT_CloudColor          = Shader.PropertyToID("_SGT_CloudColor");
-		private static int _SGT_CloudLayerHeight    = Shader.PropertyToID("_SGT_CloudLayerHeight");
-		private static int _SGT_CloudLayerThickness = Shader.PropertyToID("_SGT_CloudLayerThickness");
-		private static int _SGT_CloudLayerDensity   = Shader.PropertyToID("_SGT_CloudLayerDensity");
-		private static int _SGT_CloudLayerShape     = Shader.PropertyToID("_SGT_CloudLayerShape");
-		private static int _SGT_CloudWarp           = Shader.PropertyToID("_SGT_CloudWarp");
+		private static readonly int _SGT_Color          = Shader.PropertyToID("_SGT_Color");
+		private static readonly int _SGT_Brightness     = Shader.PropertyToID("_SGT_Brightness");
+		private static readonly int _SGT_AltitudeScale  = Shader.PropertyToID("_SGT_AltitudeScale");
+		private static readonly int _SGT_AltitudeWeight = Shader.PropertyToID("_SGT_AltitudeWeight");
+		private static readonly int _SGT_WorldToSky     = Shader.PropertyToID("_SGT_WorldToSky");
+		private static readonly int _SGT_SkyToWorld     = Shader.PropertyToID("_SGT_SkyToWorld");
+		private static readonly int _SGT_Radius         = Shader.PropertyToID("_SGT_Radius");
+		private static readonly int _SGT_DepthOpaque    = Shader.PropertyToID("_SGT_DepthOpaque");
+		private static readonly int _SGT_Density        = Shader.PropertyToID("_SGT_Density");
+		private static readonly int _SGT_RadianceTex    = Shader.PropertyToID("_SGT_RadianceTex");
+		private static readonly int _SGT_RadianceLod    = Shader.PropertyToID("_SGT_RadianceLod");
+		private static readonly int _SGT_LightingTex    = Shader.PropertyToID("_SGT_LightingTex");
+		private static readonly int _SGT_MieWeight      = Shader.PropertyToID("_SGT_MieWeight");
+		private static readonly int _SGT_MieData        = Shader.PropertyToID("_SGT_MieData");
+		private static readonly int _SGT_AlbedoTex      = Shader.PropertyToID("_SGT_AlbedoTex");
+		private static readonly int _SGT_Exposure       = Shader.PropertyToID("_SGT_Exposure");
 
-		private static int _SGT_LightingDensity      = Shader.PropertyToID("_SGT_LightingDensity");
-		private static int _SGT_LightingScale        = Shader.PropertyToID("_SGT_LightingScale");
-		private static int _SGT_SilhouetteRange      = Shader.PropertyToID("_SGT_SilhouetteRange");
-		private static int _SGT_DepthOpaque          = Shader.PropertyToID("_SGT_DepthOpaque");
-		private static int _SGT_SmoothRange          = Shader.PropertyToID("_SGT_SmoothRange");
-		private static int _SGT_BlueNoiseTex         = Shader.PropertyToID("_SGT_BlueNoiseTex");
+		private struct ParticleData
+		{
+			public double  Height;
+			public double3 Color;
+			public double  Absorb;
+			public double  Thickness;
+		}
+
+		[BurstCompile]
+		private struct InterpolateJob : IJob
+		{
+			[ReadOnly] public int StepSize;
+			[ReadOnly] public int StepIndex;
+
+			public NativeArray<float4> Pixels;
+
+			public void Execute()
+			{
+				var length = Pixels.Length;
+
+				for (var i = 0; i < length; i++)
+				{
+					var subIndex = i % StepSize;
+
+					if (subIndex > StepIndex)
+					{
+						var chunkStart = i - subIndex;
+						var leftIndex  = chunkStart + StepIndex;
+						var rightIndex = chunkStart + (StepSize - 1);
+						var blendIndex = (float)(subIndex - StepIndex) / (StepSize - 1 - StepIndex);
+
+						Pixels[i] = math.lerp(Pixels[leftIndex], Pixels[rightIndex], blendIndex);
+					}
+				}
+			}
+		}
+
+		[BurstCompile]
+		private struct TransmittanceJob : IJobParallelFor
+		{
+			[ReadOnly] public int2   Size;
+			[ReadOnly] public double PlanetRadius;
+			[ReadOnly] public double AtmosphereHeight;
+			[ReadOnly] public double AltitudeScale;
+			[ReadOnly] public double Density;
+
+			[ReadOnly] public ParticleData Rayleigh; // (0.175, 0.409, 1.000) * 33.10,  8.0km, 0.0,  0km
+			[ReadOnly] public ParticleData Mie;      // (1.000, 1.000, 1.000) * 3.996,  1.2km, 4.4,  0km
+			[ReadOnly] public ParticleData Ozone;    // (0.345, 1.000, 0.045) * 1.881, 25.0km, 0.0, 15km
+
+			[WriteOnly] public NativeArray<double3> Data;
+
+			private double3 SGT_GetScattering(double3 pos, out double3 rayScattering, out double3 mieScattering)
+			{
+				var altitude     = math.max(0.0f, math.length(pos) - PlanetRadius);
+				var rawR         = math.exp(-altitude / Rayleigh.Height);
+				var topR         = math.exp(-AtmosphereHeight / Rayleigh.Height);
+				var rayDensity   = (rawR - topR) / (1.0 - topR);
+				var rawM         = math.exp(-altitude / Mie.Height);
+				var topM         = math.exp(-AtmosphereHeight / Mie.Height);
+				var mieDensity   = (rawM - topM) / (1.0 - topM);
+				var ozoneDensity = math.max(0.0, 1.0 - math.abs(altitude - Ozone.Height) / Ozone.Thickness);
+
+				rayScattering = rayDensity * Rayleigh.Color;
+				mieScattering = mieDensity * Mie.Color;
+
+				return rayScattering + Rayleigh.Absorb * rayDensity + mieScattering + Mie.Absorb * mieDensity + Ozone.Color * ozoneDensity;
+			}
+
+			private double3 SGT_SphereTest(double3 ray, double3 rayD, double radius)
+			{
+				var B = -math.dot(ray, rayD);
+				var C = math.dot(ray, ray) - radius * radius;
+				var D = B * B - C;
+				var E = math.sqrt(math.max(D, 0.0));
+				return new double3(B - E, B + E, D);
+			}
+
+			private double3 SGT_March(double3 rayPos, double3 rayDir)
+			{
+				var stepCount     = 64;
+				var rayMax        = SGT_SphereTest(rayPos, rayDir, PlanetRadius + AtmosphereHeight).y;
+				var rayStep       = rayMax / stepCount;
+				var expMul        = rayStep / (PlanetRadius + AtmosphereHeight);
+				var rayT          = rayStep * 0.5;
+				var transmittance = new double3(1.0, 1.0, 1.0);
+
+				for (var i = 0; i < stepCount; i++)
+				{
+					double3 rayScattering, mieScattering;
+
+					transmittance *= math.exp(-SGT_GetScattering(rayPos + rayDir * rayT, out rayScattering, out mieScattering) * expMul);
+
+					rayT += rayStep;
+				}
+
+				return transmittance;
+			}
+
+			public void Execute(int index)
+			{
+				var x = index % Size.x;
+				var y = (index / Size.x) % Size.y;
+
+				var ray01      = x / (Size.x - 1.0);
+				var altitude01 = y / (Size.y - 1.0) + 0.00001;
+
+				var eyeHeight   = math.lerp(PlanetRadius, PlanetRadius + AtmosphereHeight, altitude01);
+				var rayPos      = new double3(0.0, eyeHeight, 0.0);
+				var sunCosTheta = 2.0 * ray01 - 1.0;
+				var sunTheta    = math.acos(sunCosTheta);
+				var sunDir      = math.normalize(new double3(0.0, sunCosTheta, -math.sin(sunTheta)));
+
+				Data[index] = SGT_March(rayPos, sunDir);
+			}
+		}
+
+		[BurstCompile]
+		struct LightingJob : IJobParallelFor
+		{
+			[ReadOnly] public int                  Blur;
+			[ReadOnly] public int2                 Size;
+			[ReadOnly] public NativeArray<double3> Input;
+
+			[WriteOnly] public NativeArray<float4> Output;
+
+			public void Execute(int index)
+			{
+				var x = index % Size.x;
+				var y = (index / Size.x) % Size.y;
+				var o = y * Size.x;
+
+				var sum    = Input[o + x];
+				var count  = 1;
+
+				for (var i = 1; i <= Blur; i++)
+				{
+					var xa = math.clamp(x - i, 0, Size.x - 1);
+					var xb = math.clamp(x + i, 0, Size.x - 1);
+
+					sum.xyz += Input[xa + y * Size.x].xyz;
+					sum.xyz += Input[xb + y * Size.x].xyz;
+
+					count += 2;
+				}
+
+				Output[index] = (float4)new double4(sum.xyz / count, 1.0);
+			}
+		}
+
+		[BurstCompile]
+		private struct RadianceJob : IJobParallelFor
+		{
+			[ReadOnly] public int3   Size;
+			[ReadOnly] public double PlanetRadius;
+			[ReadOnly] public double AtmosphereHeight;
+			[ReadOnly] public double AltitudeScale;
+			[ReadOnly] public double Density;
+
+			[ReadOnly] public double  RayWeight;
+			[ReadOnly] public double3 RayColor;
+			[ReadOnly] public double  MieWeight;
+			[ReadOnly] public double3 MieColor;
+
+			[ReadOnly] public ParticleData Rayleigh; // (0.175, 0.409, 1.000) * 33.10,  8.0km, 0.0,  0km
+			[ReadOnly] public ParticleData Mie;      // (1.000, 1.000, 1.000) * 3.996,  1.2km, 4.4,  0km
+			[ReadOnly] public ParticleData Ozone;    // (0.345, 1.000, 0.045) * 1.881, 25.0km, 0.0, 15km
+
+			[WriteOnly] public NativeArray<float4> Pixels;
+
+			[ReadOnly] public int2                 LutSize;
+			[ReadOnly] public NativeArray<double3> LutPixels;
+
+			public static double3 Sample_Clamp(NativeArray<double3> data, int2 size, long x, long y)
+			{
+				x = math.clamp(x, 0, size.x - 1);
+				y = math.clamp(y, 0, size.y - 1);
+
+				return data[(int)x + (int)y * size.x];
+			}
+
+			public static double3 Sample_Linear_Clamp(NativeArray<double3> data, int2 size, double2 pixel)
+			{
+				var fracX = (float)((pixel.x % 1.0 + 1.0) % 1.0);
+				var fracY = (float)((pixel.y % 1.0 + 1.0) % 1.0);
+				var x     = (long)math.floor(pixel.x % size.x);
+				var y     = (long)math.floor(pixel.y % size.y);
+
+				var bl0 = Sample_Clamp(data, size, x    , y    );
+				var br0 = Sample_Clamp(data, size, x + 1, y    );
+				var tl0 = Sample_Clamp(data, size, x    , y + 1);
+				var tr0 = Sample_Clamp(data, size, x + 1, y + 1);
+
+				var b0 = math.lerp(bl0, br0, fracX);
+				var t0 = math.lerp(tl0, tr0, fracX);
+
+				return math.lerp(b0, t0, fracY);
+			}
+
+			private double3 SGT_GetScattering(double3 pos, out double3 rayScattering, out double3 mieScattering)
+			{
+				var altitude     = math.max(0.0f, math.length(pos) - PlanetRadius);
+				var rawR         = math.exp(-altitude / Rayleigh.Height);
+				var topR         = math.exp(-AtmosphereHeight / Rayleigh.Height);
+				var rayDensity   = (rawR - topR) / (1.0 - topR);
+				var rawM         = math.exp(-altitude / Mie.Height);
+				var topM         = math.exp(-AtmosphereHeight / Mie.Height);
+				var mieDensity   = (rawM - topM) / (1.0 - topM);
+				var ozoneDensity = math.max(0.0, 1.0 - math.abs(altitude - Ozone.Height) / Ozone.Thickness);
+
+				rayScattering = rayDensity * Rayleigh.Color;
+				mieScattering = mieDensity * Mie.Color;
+
+				return rayScattering + Rayleigh.Absorb * rayDensity + mieScattering + Mie.Absorb * mieDensity + Ozone.Color * ozoneDensity;
+			}
+
+			private double3 SGT_SphereTest(double3 ray, double3 rayD, double radius)
+			{
+				var B = -math.dot(ray, rayD);
+				var C = math.dot(ray, ray) - radius * radius;
+				var D = B * B - C;
+				var E = math.sqrt(math.max(D, 0.0));
+				return new double3(B - E, B + E, D);
+			}
+
+			private double3 GetTransmittance(double3 rayPos, double3 rayDir)
+			{
+				var eyeHeight  = math.length(rayPos);
+
+				if (eyeHeight >= PlanetRadius)
+				{
+					var up         = math.normalize(rayPos);
+					var altitude01 = math.saturate(math.unlerp(PlanetRadius, PlanetRadius + AtmosphereHeight, eyeHeight));
+					var sun01      = 0.5 + 0.5 * math.dot(rayDir, up);
+		
+					return Sample_Linear_Clamp(LutPixels, LutSize, LutSize * new double2(sun01, altitude01)).xyz;
+				}
+				
+				var stepCount     = 16;
+				var rayMax        = SGT_SphereTest(rayPos, rayDir, PlanetRadius + AtmosphereHeight).y;
+				var rayStep       = rayMax / stepCount;
+				var expMul        = rayStep / (PlanetRadius + AtmosphereHeight);
+				var rayT          = rayStep * 0.5;
+				var transmittance = new double3(1.0, 1.0, 1.0);
+
+				for (var i = 0; i < stepCount; i++)
+				{
+					double3 rayScattering, mieScattering;
+
+					transmittance *= math.exp(-SGT_GetScattering(rayPos + rayDir * rayT, out rayScattering, out mieScattering) * expMul);
+
+					rayT += rayStep;
+				}
+
+				return transmittance;
+			}
+
+			private void SGT_March(double3 rayPos, double3 rayDir, double3 sunDir, double2 range, int stepCount, ref double3 transmittance, ref double4 radiance)
+			{
+				var rayStep = (range.y - range.x) / stepCount;
+				var expMul = rayStep / (PlanetRadius + AtmosphereHeight);
+				var t      = range.x + rayStep * 0.5;
+
+				for (var i = 0; i < stepCount; i++)
+				{
+					var pos = rayPos + rayDir * t;
+
+					double3 rayScattering, mieScattering;
+
+					var extinction = SGT_GetScattering(pos, out rayScattering, out mieScattering);
+
+					var sampleTransmittance = math.exp(-extinction * expMul);
+
+					var sunTransmittance = GetTransmittance(pos, sunDir);
+
+					var rayInScattering = rayScattering * sunTransmittance;
+					var mieInScattering = mieScattering * sunTransmittance;
+
+					var rayIntegral = (rayInScattering - rayInScattering * sampleTransmittance) / extinction;
+					var mieIntegral = (mieInScattering - mieInScattering * sampleTransmittance) / extinction;
+
+					radiance.xyz += rayIntegral * transmittance;
+					radiance.w   += math.dot(mieIntegral * transmittance, 1.0 / 3.0);
+
+					transmittance *= sampleTransmittance;
+
+					t += rayStep;
+				}
+			}
+
+			private double4 SGT_March(double3 rayPos, double3 rayDir, double3 sunDir)
+			{
+				var innerHit      = SGT_SphereTest(rayPos, rayDir, PlanetRadius);
+				var outerHit      = SGT_SphereTest(rayPos, rayDir, PlanetRadius + AtmosphereHeight);
+				var transmittance = new double3(1.0, 1.0, 1.0);
+				var radiance      = new double4(0.0, 0.0, 0.0, 0.0);
+
+				if (innerHit.z > 0.0 && innerHit.x > 0.0)
+				{
+					SGT_March(rayPos, rayDir, sunDir, new double2(       0.0, innerHit.x), 32, ref transmittance, ref radiance);
+					SGT_March(rayPos, rayDir, sunDir, new double2(innerHit.x, innerHit.y),  1, ref transmittance, ref radiance);
+					SGT_March(rayPos, rayDir, sunDir, new double2(innerHit.y, outerHit.y), 16, ref transmittance, ref radiance);
+				}
+				else
+				{
+					SGT_March(rayPos, rayDir, sunDir, new double2(0.0f, outerHit.y), 32, ref transmittance, ref radiance);
+				}
+
+				return radiance;
+			}
+
+			private double3 SGT_GetRayDir(double sun01, double eyeHeight)
+			{
+				var horizonAngleFromDown = -math.acos(PlanetRadius / eyeHeight);
+
+				var rayAng = 0.0;
+				var power = 2.0;
+
+				if (sun01 < 0.5)
+				{
+					var t = sun01 / 0.5;
+					rayAng = math.lerp(-math.PI_DBL * 0.5, horizonAngleFromDown, 1.0 - math.pow(1.0 - t, power));
+				}
+				else
+				{
+					var t = (sun01 - 0.5) / 0.5;
+					rayAng = math.lerp(horizonAngleFromDown, math.PI_DBL * 0.5, math.pow(t, power));
+				}
+
+				return new double3(0.0, math.sin(rayAng), math.cos(rayAng));
+			}
+
+			public void Execute(int index)
+			{
+				var x = index % Size.x;
+				var y = (index / Size.x) % Size.y;
+				var z = index / (Size.x * Size.y);
+
+				var pitch01    = x / (Size.x - 1.0);
+				var altitude01 = y / (Size.y - 1.0) + 0.00001;
+				var sun01      = z / (Size.z - 1.0);
+
+				var eyeHeight = math.lerp(PlanetRadius, PlanetRadius + AtmosphereHeight, altitude01);
+
+				var rayPos = new double3(0.0, eyeHeight, 0.0);
+
+				var rayDir = SGT_GetRayDir(pitch01, eyeHeight);
+
+				var sunDir = SGT_GetRayDir(sun01, eyeHeight);
+
+				Pixels[index] = (float4)SGT_March(rayPos, rayDir, sunDir);
+			}
+		}
 
 		public float OuterRadius
 		{
@@ -167,101 +512,45 @@ namespace SpaceGraphicsToolkit.Sky
 			}
 		}
 
+		public Texture3D RadianceLut
+		{
+			get
+			{
+				return radianceLut;
+			}
+		}
+
+		public Texture2D LightingLut
+		{
+			get
+			{
+				return lightingLut;
+			}
+		}
+
+		public void MarkLutDirty()
+		{
+			lutDirty = true;
+		}
+
 		public bool HasChild(CwChild child)
 		{
 			return child == model;
 		}
 
-		public void DirtyLightingTexture()
+		public void RandomizeRayleighHue()
 		{
-			DestroyImmediate(lightingTexture);
-		}
+			var h = 0.0f;
+			var s = 0.0f;
+			var v = 0.0f;
 
-		public void DirtyScatteringTexture()
-		{
-			DestroyImmediate(scatteringTexture);
-		}
+			Color.RGBToHSV(rayleighColor, out h, out s, out v);
 
-		public void RandomizeLightingSharpnessRGB()
-		{
-			var oldMid = (lightingSharpnessR + lightingSharpnessG + lightingSharpnessB) / 3.0f;
+			h = UnityEngine.Random.value;
 
-			lightingSharpnessR = Random.Range(1.0f, 3.0f);
-			lightingSharpnessG = Random.Range(1.0f, 3.0f);
-			lightingSharpnessB = Random.Range(1.0f, 3.0f);
+			rayleighColor = Color.HSVToRGB(h, s, v);
 
-			if (oldMid > 0.0f)
-			{
-				var newMid = (lightingSharpnessR + lightingSharpnessG + lightingSharpnessB) / 3.0f;
-				var scale  = oldMid / newMid;
-
-				lightingSharpnessR *= scale;
-				lightingSharpnessG *= scale;
-				lightingSharpnessB *= scale;
-			}
-		}
-
-		private static float Ease(float t)
-		{
-			return t * t * (3.0f - 2.0f * t);
-		}
-
-		private void UpdateLightingTexture()
-		{
-			var width = 256;
-
-			if (lightingTexture == null)
-			{
-				lightingTexture = CwHelper.CreateTempTexture2D("Lighting (Generated)", width, 1, TextureFormat.ARGB32);
-
-				lightingTexture.wrapMode = TextureWrapMode.Clamp;
-			}
-
-			var stepU = 1.0f / (width  - 1);
-
-			for (var x = 0; x < width; x++)
-			{
-				var sunsetU = Mathf.InverseLerp(lightingEnd, lightingStart, stepU * x);
-				var color   = default(Color);
-
-				color.r = Ease(1.0f - CwHelper.Sharpness(sunsetU, lightingSharpnessR));
-				color.g = Ease(1.0f - CwHelper.Sharpness(sunsetU, lightingSharpnessG));
-				color.b = Ease(1.0f - CwHelper.Sharpness(sunsetU, lightingSharpnessB));
-				color.a = 0.0f;
-
-				lightingTexture.SetPixel(x, 0, CwHelper.ToLinear(CwHelper.Saturate(color)));
-			}
-
-			lightingTexture.Apply();
-		}
-
-		private void UpdateScatteringTexture()
-		{
-			var width = 64;
-
-			if (scatteringTexture == null)
-			{
-				scatteringTexture = CwHelper.CreateTempTexture2D("Scattering (Generated)", width, 1, TextureFormat.ARGB32);
-
-				scatteringTexture.wrapMode = TextureWrapMode.Clamp;
-			}
-
-			var stepU = 1.0f / (width  - 1);
-
-			for (var x = 0; x < width; x++)
-			{
-				var sunsetU = Mathf.InverseLerp(scatteringEnd, scatteringStart, stepU * x);
-				var color   = default(Color);
-
-				color.r = Ease(1.0f - CwHelper.Sharpness(sunsetU, scatteringSharpnessR));
-				color.g = Ease(1.0f - CwHelper.Sharpness(sunsetU, scatteringSharpnessG));
-				color.b = Ease(1.0f - CwHelper.Sharpness(sunsetU, scatteringSharpnessB));
-				color.a = (color.r + color.g + color.b) / 3.0f;
-
-				scatteringTexture.SetPixel(x, 0, CwHelper.ToLinear(CwHelper.Saturate(color)));
-			}
-
-			scatteringTexture.Apply();
+			MarkLutDirty();
 		}
 
 		private void HandleCameraPreRender(Camera camera)
@@ -334,180 +623,220 @@ namespace SpaceGraphicsToolkit.Sky
 			return GetLocalDensity(localEye + localDir * mid);
 		}
 
-		public override void RenderWaterBuffers(SgtVolumeManager manager, Camera finalCamera, int frame, Vector2Int renderSize)
+		public void ApplySettings(MaterialPropertyBlock properties, Camera finalCamera)
 		{
+			var worldToSky = Matrix4x4.Scale(Vector3.one * 2.0f * sphereInflate) * model.transform.worldToLocalMatrix;
+
+			properties.SetMatrix(_SGT_WorldToSky, worldToSky);
+			properties.SetMatrix(_SGT_SkyToWorld, worldToSky.inverse);
+			properties.SetColor(_SGT_Color, color);
+			properties.SetFloat(_SGT_Brightness, brightness);
+			properties.SetFloat(_SGT_AltitudeScale, (innerMeshRadius + height) / height);
+			properties.SetVector(_SGT_AltitudeWeight, new Vector4(1.0f / rayleighHeight, 1.0f / mieHeight, 0.0f, 0.0f));
+
+			if (radianceLut != null)
+			{
+				properties.SetTexture(_SGT_RadianceTex, radianceLut);
+				properties.SetFloat(_SGT_RadianceLod, jobStage);
+			}
+
+			if (lightingLut != null)
+			{
+				properties.SetTexture(_SGT_LightingTex, lightingLut);
+			}
+
+			var planetRadius = innerMeshRadius / (double)(innerMeshRadius + height);
+
+			properties.SetVector(_SGT_Radius, new Vector4(innerMeshRadius, innerMeshRadius + height, (float)planetRadius, 0.0f));
+			properties.SetFloat(_SGT_DepthOpaque, depthOpaque);
+			properties.SetFloat(_SGT_Density, density);
+			properties.SetFloat(_SGT_Exposure, exposure);
+
+			if (albedoTex != null)
+			{
+				properties.SetTexture(_SGT_AlbedoTex, albedoTex);
+			}
+
+			var mieWeight = math.pow(new float3(680.0f, 550.0f, 440.0f) / 550.0f, 4.0f - mieAsymmetry);
+
+			properties.SetVector(_SGT_MieWeight, (Vector3)mieWeight);
+			properties.SetVector(_SGT_MieData, new Vector4(mieAsymmetry, mieAsymmetry2, 0.0f, 0.0f));
+
+			// Write lights and shadows
+			var mask   = 1 << gameObject.layer;
+			var lights = SgtLight.Find(mask, transform.position);
+
+			CwHelper.SetTempMaterial(properties);
+
+			SgtShadow.Find(true, mask, lights);
+			SgtShadow.FilterOutSphere(transform.position);
+			SgtShadow.WriteSphere(SgtShadow.MAX_SPHERE_SHADOWS);
+			SgtShadow.WriteRing(SgtShadow.MAX_RING_SHADOWS);
+
+			SgtLight.FilterOut(transform.position);
+			SgtLight.Write(transform.position, CwHelper.UniformScale(model.transform.lossyScale) * InnerMeshRadius, model.transform, null, SgtLight.MAX_LIGHTS);
 		}
 
-		public override void RenderBuffers(SgtVolumeManager manager, Camera finalCamera, int frame, Vector2Int renderSize)
+		public void UpdateSkyLut()
 		{
-			if (blitMaterial == null) blitMaterial = CwHelper.CreateTempMaterial("Blit Mat", "Hidden/SgtSky");
-			if (blitMaterial == null) return;
-
-			var colorDelta = (Vector4)lowerColor - (Vector4)upperColor;
-
-			blitMaterial.SetMatrix(_SGT_Object2World, model.transform.localToWorldMatrix);
-			blitMaterial.SetMatrix(_SGT_World2Object, model.transform.worldToLocalMatrix);
-			blitMaterial.SetMatrix(_SGT_Object2Local, transform.worldToLocalMatrix * model.transform.localToWorldMatrix);
-			blitMaterial.SetMatrix(_SGT_World2View, finalCamera.worldToCameraMatrix);
-			blitMaterial.SetVector(_SGT_WCam, finalCamera.transform.position);
-			blitMaterial.SetFloat(_SGT_Frame, Time.frameCount);
-			blitMaterial.SetVector(_SGT_Resolution, (Vector2)renderSize);
-			blitMaterial.SetColor(_SGT_Color, upperColor);
-			blitMaterial.SetFloat(_SGT_Brightness, brightness);
-			blitMaterial.SetVector(_SGT_Density, new Vector4(colorDelta.x, colorDelta.y, colorDelta.z, density));
-			blitMaterial.SetVector(_SGT_Weight, new Vector4(colorWeight, colorWeight, colorWeight, weight));
-			blitMaterial.SetFloat(_SGT_Detail, detail);
-			blitMaterial.SetFloat(_SGT_AltitudeScale, (innerMeshRadius + height) / height);
-			blitMaterial.SetFloat(_SGT_DepthOpaque, depthOpaque);
-
-			blitMaterial.SetMatrix(_SGT_WorldToLocal, transform.worldToLocalMatrix);
-			blitMaterial.SetMatrix(_SGT_LocalToWorld, transform.localToWorldMatrix);
-
-			blitMaterial.SetTexture(_SGT_BlueNoiseTex, SgtVolumeManager.BlueNoiseTex);
-			blitMaterial.SetFloat(_SGT_SilhouetteRange, surfaceScattering);
-
-			if (clouds != null && clouds.isActiveAndEnabled == true)
+			if (jobRunning == true)
 			{
-				var cloudHeight    = default(Vector4);
-				var cloudThickness = default(Vector4);
-				var cloudDensity   = default(Vector4);
-				//var cloudOpacity   = default(Vector4);
-				var cloudShape     = default(Vector4);
-
-				for (var i = 0; i < 4; i++)
+				if (jobHandle.IsCompleted == true)
 				{
-					if (clouds.CloudLayers.Count > i)
-					{
-						var cloudLayer = clouds.CloudLayers[i];
-
-						cloudHeight[i]    = cloudLayer.Height;
-						cloudThickness[i] = cloudLayer.Thickness * 0.5f;
-						cloudDensity[i]   = cloudLayer.Density * clouds.Density;
-						//cloudOpacity[i]   = cloudLayer.Density * cloudLayer.Thickness * cloudLayer.Shadow;
-						cloudShape[i]     = cloudLayer.Shape + 1.0f;
-					}
-				}
-				
-				blitMaterial.SetTexture(_SGT_CoverageTex, clouds.GeneratedTexture);
-
-				blitMaterial.SetFloat(_SGT_CloudWarp, clouds.Warp);
-				blitMaterial.SetColor(_SGT_CloudColor, clouds.Color);
-				blitMaterial.SetVector(_SGT_CloudLayerHeight, cloudHeight);
-				blitMaterial.SetVector(_SGT_CloudLayerThickness, cloudThickness);
-				blitMaterial.SetVector(_SGT_CloudLayerDensity, cloudDensity);
-				blitMaterial.SetVector(_SGT_CloudLayerShape, cloudShape);
-				blitMaterial.SetFloat(_SGT_LightingDensity, clouds.ShadowDensity);
-				blitMaterial.SetFloat(_SGT_LightingScale, clouds.ShadowOffset);
-
-				if (clouds.Albedo == true)
-				{
-					blitMaterial.SetTexture(_SGT_CloudAlbedoTex, clouds.GeneratedAlbedoTexture);
-
-					blitMaterial.EnableKeyword("_SGT_CLOUDS_ALBEDO");
-					blitMaterial.DisableKeyword("_SGT_CLOUDS");
+					CompleteAndApply();
 				}
 				else
 				{
-					blitMaterial.EnableKeyword("_SGT_CLOUDS");
-					blitMaterial.DisableKeyword("_SGT_CLOUDS_ALBEDO");
+					return;
 				}
-
-				var carveLayerCount = 0;
-
-				foreach (var carveLayer in clouds.CarveLayers)
-				{
-					if (carveLayer != null && carveLayer.Texture != null)
-					{
-						blitMaterial.SetTexture("_SGT_CarveTex" + carveLayerCount, carveLayer.Texture);
-						blitMaterial.SetVector("_SGT_CarveData" + carveLayerCount, new Vector4(carveLayer.Tiling, carveLayer.Strength, 0.0f, 0.0f));
-						blitMaterial.SetVector("_SGT_CarveWeights" + carveLayerCount, carveLayer.Channels * carveLayer.Strength);
-
-						if (++carveLayerCount >= 2)
-						{
-							break;
-						}
-					}
-				}
-
-				blitMaterial.DisableKeyword("_SGT_CARVE0");
-				blitMaterial.DisableKeyword("_SGT_CARVE1");
-				blitMaterial.DisableKeyword("_SGT_CARVE2");
-				blitMaterial.EnableKeyword("_SGT_CARVE" + carveLayerCount);
 			}
-			else
+
+			var lutSize = new int3(128, 32, 64);
+
+			if (transmittanceData.IsCreated == false)
 			{
-				blitMaterial.DisableKeyword("_SGT_CLOUDS");
-				blitMaterial.DisableKeyword("_SGT_CLOUDS_ALBEDO");
+				transmittanceSize = new int2(256, 128);
+				transmittanceData = new NativeArray<double3>(transmittanceSize.x * transmittanceSize.y, Allocator.Persistent);
+
+				lutDirty = true;
 			}
 
-			if (lighting == true)
+			if (lightingLut == null)
 			{
-				// Write lights and shadows
-				CwHelper.SetTempMaterial(blitMaterial);
+				lightingLut = new Texture2D(transmittanceSize.x, transmittanceSize.y, TextureFormat.RGBAFloat, false);
+				lightingLut.wrapMode = TextureWrapMode.Clamp;
 
-				var mask   = 1 << gameObject.layer;
-				var lights = SgtLight.Find(mask, transform.position);
-
-				SgtShadow.Find(true, mask, lights);
-				SgtShadow.FilterOutSphere(transform.position);
-				SgtShadow.WriteSphere(SgtShadow.MAX_SPHERE_SHADOWS);
-				SgtShadow.WriteRing(SgtShadow.MAX_RING_SHADOWS);
-
-				SgtLight.FilterOut(transform.position);
-				SgtLight.Write(transform.position, CwHelper.UniformScale(model.transform.lossyScale) * InnerMeshRadius, model.transform, null, SgtLight.MAX_LIGHTS);
-
-				if (lightingTexture == null)
-				{
-					UpdateLightingTexture();
-				}
-
-				blitMaterial.SetTexture(_SGT_LightingTex, lightingTexture);
-
-				if (scatteringTexture == null)
-				{
-					UpdateScatteringTexture();
-				}
-
-				blitMaterial.SetVector(_SGT_ScatteringTerms, scatteringTerms);
-				blitMaterial.SetVector(_SGT_ScatteringPower, scatteringPower);
-				blitMaterial.SetTexture(_SGT_ScatteringTex, scatteringTexture);
-
-				blitMaterial.DisableKeyword("_SGT_UNLIT");
-				blitMaterial.EnableKeyword("_SGT_ONE_LIGHT");
+				lutDirty = true;
 			}
-			else
+
+			if (radianceLut == null)
 			{
-				blitMaterial.EnableKeyword("_SGT_UNLIT");
+				radianceLut = new Texture3D(lutSize.x, lutSize.y, lutSize.z, TextureFormat.RGBAFloat, 4);
+				radianceLut.wrapMode = TextureWrapMode.Clamp;
+
+				lutDirty = true;
 			}
 
-			var smooth = manager.Smooth != SgtVolumeManager.SmoothType.None;
-			var range  = manager.SmoothRange;
-
-			if (smooth == false && manager.Downscale > 1)
+			// Build lowest res lod immediately
+			if (lutDirty == true)
 			{
-				smooth = true;
-				range  = 0.5f;
+				jobStage  = 4;
+				jobHandle = default(JobHandle);
+				lutDirty  = false;
+
+				ScheduleTransmittanceAndLighting(8);
+				ScheduleRadiance(jobStage - 1, 8);
+
+				CompleteAndApply();
 			}
 
-			if (smooth == true)
+			// Schedule next LOD
+			//if (jobRunning == false && jobProgress < lutSize.x / 2)
+			if (jobStage > 0)
 			{
-				blitMaterial.DisableKeyword("_SGT_SHARP");
-				blitMaterial.EnableKeyword("_SGT_SMOOTH");
+				jobHandle = default(JobHandle);
 
-				blitMaterial.SetFloat(_SGT_SmoothRange, range);
+				ScheduleRadiance(jobStage - 1, 4);
 			}
-			else
-			{
-				blitMaterial.EnableKeyword("_SGT_SHARP");
-			}
-
-			SgtVolumeCamera.AddDrawMesh(outerMesh, 0, model.transform.localToWorldMatrix, blitMaterial, 0, false);
 		}
 
-		protected override void OnEnable()
+		private void CompleteAndApply()
 		{
-			base.OnEnable();
+			jobHandle.Complete();
 
+			jobRunning = false;
+
+			jobStage -= 1;
+			
+			if (jobStage == 3)
+			{
+				lightingLut.Apply(false);
+			}
+
+			radianceLut.Apply(false);
+		}
+
+		private static int3 GetMipSize(int3 baseSize, int mipIndex)
+		{
+			var x = math.max(1, baseSize.x >> mipIndex);
+			var y = math.max(1, baseSize.y >> mipIndex);
+			var z = math.max(1, baseSize.z >> mipIndex);
+
+			return new int3(x, y, z);
+		}
+
+		private void ScheduleTransmittanceAndLighting(int batches)
+		{
+			var transmittanceJob = new TransmittanceJob();
+
+			transmittanceJob.PlanetRadius     = innerMeshRadius;
+			transmittanceJob.AtmosphereHeight = height;
+			transmittanceJob.AltitudeScale    = (innerMeshRadius + height) / height;
+			transmittanceJob.Density          = density;
+			transmittanceJob.Size             = transmittanceSize;
+			transmittanceJob.Data             = transmittanceData;
+
+			transmittanceJob.Rayleigh.Height = height * rayleighHeight;
+			transmittanceJob.Rayleigh.Color  = rayleighMultiplier * new double3(rayleighColor.r, rayleighColor.g, rayleighColor.b);
+			transmittanceJob.Rayleigh.Absorb = 0.0;
+
+			transmittanceJob.Mie.Height = height * mieHeight;
+			transmittanceJob.Mie.Color  = mieMultiplier * new double3(1.0, 1.0, 1.0);
+			transmittanceJob.Mie.Absorb = mieAbsorb;
+
+			transmittanceJob.Ozone.Height    = height * ozoneHeight;
+			transmittanceJob.Ozone.Thickness = height * ozoneThickness;
+			transmittanceJob.Ozone.Color     = ozoneMultiplier * new double3(ozoneColor.r, ozoneColor.g, ozoneColor.b);
+
+			jobHandle = transmittanceJob.Schedule(transmittanceSize.x * transmittanceSize.y, transmittanceSize.x * transmittanceSize.y / batches, jobHandle);
+
+			var lightingJob = new LightingJob();
+
+			lightingJob.Input  = transmittanceData;
+			lightingJob.Size   = transmittanceSize;
+			lightingJob.Blur   = (int)math.round(lightingLut.width * math.saturate(height / innerMeshRadius));
+			lightingJob.Output = lightingLut.GetPixelData<float4>(0);
+
+			jobHandle = lightingJob.Schedule(lightingLut.width * lightingLut.height, lightingLut.width * lightingLut.height / batches, jobHandle);
+		}
+
+		private void ScheduleRadiance(int mip, int batches)
+		{
+			var radianceJob = new RadianceJob();
+			var mipSize     = GetMipSize(new int3(radianceLut.width, radianceLut.height, radianceLut.depth), mip);
+
+			radianceJob.PlanetRadius     = innerMeshRadius;
+			radianceJob.AtmosphereHeight = height;
+			radianceJob.AltitudeScale    = (innerMeshRadius + height) / height;
+			radianceJob.RayWeight        = 1.0f / rayleighHeight;
+			radianceJob.RayColor         = (float3)(Vector3)(Vector4)rayleighColor * rayleighMultiplier;
+			radianceJob.MieWeight        = 1.0f / mieHeight;
+			radianceJob.MieColor         = 1.0f * mieMultiplier;
+			radianceJob.Density          = density;
+			radianceJob.Size             = mipSize;
+			radianceJob.Pixels           = radianceLut.GetPixelData<float4>(mip);
+
+			radianceJob.Rayleigh.Height = height * rayleighHeight;
+			radianceJob.Rayleigh.Color  = rayleighMultiplier * new double3(rayleighColor.r, rayleighColor.g, rayleighColor.b);
+			radianceJob.Rayleigh.Absorb = 0.0;
+
+			radianceJob.Mie.Height = height * mieHeight;
+			radianceJob.Mie.Color  = mieMultiplier * new double3(1.0, 1.0, 1.0);
+			radianceJob.Mie.Absorb = mieAbsorb;
+
+			radianceJob.Ozone.Height    = height * ozoneHeight;
+			radianceJob.Ozone.Thickness = height * ozoneThickness;
+			radianceJob.Ozone.Color     = ozoneMultiplier * new double3(ozoneColor.r, ozoneColor.g, ozoneColor.b);
+			
+			radianceJob.LutPixels = transmittanceData;
+			radianceJob.LutSize   = transmittanceSize;
+
+			jobHandle  = radianceJob.Schedule(mipSize.x * mipSize.y * mipSize.z, mipSize.x * mipSize.y * mipSize.z / batches, jobHandle);
+			jobRunning = true;
+		}
+
+		protected virtual void OnEnable()
+		{
 			CwHelper.OnCameraPreRender += HandleCameraPreRender;
 
 			if (model == null)
@@ -517,15 +846,27 @@ namespace SpaceGraphicsToolkit.Sky
 
 			model.CachedMeshRenderer.enabled = true;
 
-			SgtLightOccluder.Register(this);
+			if (properties == null)
+			{
+				properties = new MaterialPropertyBlock();
+			}
 
-			UpdateMaterial();
+			if (sphereMesh == null)
+			{
+				var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+
+				go.hideFlags = HideFlags.DontSave;
+
+				sphereMesh = go.GetComponent<MeshFilter>().sharedMesh;
+
+				DestroyImmediate(go);
+			}
+
+			SgtLightOccluder.Register(this);
 		}
 
-		protected override void OnDisable()
+		protected virtual void OnDisable()
 		{
-			base.OnDisable();
-
 			SgtLightOccluder.Unregister(this);
 
 			CwHelper.OnCameraPreRender -= HandleCameraPreRender;
@@ -535,78 +876,49 @@ namespace SpaceGraphicsToolkit.Sky
 				model.CachedMeshRenderer.enabled = false;
 			}
 
-			DestroyImmediate(clonedMaterial);
+			if (jobRunning == true)
+			{
+				CompleteAndApply();
+			}
+
+			if (transmittanceData.IsCreated == true)
+			{
+				transmittanceData.Dispose();
+			}
+
+			DestroyImmediate(lightingLut);
+			DestroyImmediate(radianceLut);
 		}
 
 		protected virtual void OnDestroy()
 		{
-			CwHelper.Destroy(lightingTexture);
-			CwHelper.Destroy(scatteringTexture);
 			DestroyImmediate(blitMaterial);
 		}
 
 		protected virtual void OnDidApplyAnimationProperties()
 		{
-			DirtyLightingTexture();
-			DirtyScatteringTexture();
-		}
-
-		/// <summary>If <b>SourceMaterial</b> changes, then you can call this method.</summary>
-		[ContextMenu("Update Material")]
-		public void UpdateMaterial()
-		{
-			if (sourceMaterial != null)
-			{
-				if (clonedMaterial == null)
-				{
-					clonedMaterial = Instantiate(sourceMaterial);
-
-					clonedMaterial.hideFlags = HideFlags.HideAndDontSave;
-				}
-				else
-				{
-					if (clonedMaterial.shader != sourceMaterial.shader)
-					{
-						clonedMaterial.shader = sourceMaterial.shader;
-					}
-
-					clonedMaterial.CopyPropertiesFromMaterial(sourceMaterial);
-				}
-			}
 		}
 
 		protected virtual void LateUpdate()
 		{
 			if (model != null)
 			{
-				model.CachedMeshFilter.sharedMesh = outerMesh;
+				model.CachedMeshFilter.sharedMesh = sphereMesh;
 			}
 
-			var del = Vector3.Normalize(transform.InverseTransformVector(Camera.main.transform.position - model.transform.position));
-			var lon = Mathf.Atan2(del.x, del.z) * Mathf.Rad2Deg;
-			var lat = -Mathf.Asin(del.y) * Mathf.Rad2Deg;
-			model.transform.localRotation = Quaternion.Euler(lat, lon, 0.0f);
-			//model.transform.localScale = Vector3.one * (radius + height * 1.5f);
-			model.transform.localScale = Vector3.one * CwHelper.Divide(OuterRadius, outerMeshRadius);
+			model.transform.localScale = Vector3.one * CwHelper.Divide(OuterRadius, 0.5f / sphereInflate);
 
-			var scale        = CwHelper.Divide(outerMeshRadius, OuterRadius);
-			var worldToLocal = Matrix4x4.Scale(new Vector3(scale, scale, scale)) * transform.worldToLocalMatrix;
+			UpdateSkyLut();
 
-			if (clonedMaterial != null)
+			if (material != null)
 			{
-				model.CachedMeshRenderer.sharedMaterial = clonedMaterial;
+				model.CachedMeshRenderer.sharedMaterial = material;
 
-				clonedMaterial.SetMatrix(_SGT_WorldToLocal, worldToLocal);
-				clonedMaterial.SetMatrix(_SGT_LocalToWorld, worldToLocal.inverse);
+				model.CachedMeshRenderer.GetPropertyBlock(properties);
 
-				if (SgtVolumeManager.Instances.Count > 0 && SgtVolumeManager.Instances.First.Value.Downscale > 1)
-				{
-					clonedMaterial.EnableKeyword("_SGT_DOWNSCALE");
-				}
-				else
-				{
-					clonedMaterial.DisableKeyword("_SGT_DOWNSCALE");
-				}
+				ApplySettings(properties, Camera.main);
+
+				model.CachedMeshRenderer.SetPropertyBlock(properties);
 			}
 		}
 
@@ -615,6 +927,8 @@ namespace SpaceGraphicsToolkit.Sky
 		{
 			if (isActiveAndEnabled == true)
 			{
+				Gizmos.matrix = transform.localToWorldMatrix;
+
 				var r1 = innerMeshRadius;
 				var r2 = OuterRadius;
 
@@ -644,141 +958,82 @@ namespace SpaceGraphicsToolkit.Sky
 
 		protected override void OnInspector()
 		{
-			var dirtyLightingTexture   = false;
-			var dirtyScatteringTexture = false;
-
 			SgtSky tgt; SgtSky[] tgts; GetTargets(out tgt, out tgts);
 
-			BeginError(Any(tgts, t => t.SourceMaterial == null));
-				Draw("sourceMaterial", "The material used to render this component.\n\nNOTE: This material must use the <b>Space Graphics Toolkit/Sky</b> shader. You cannot use a normal shader.");
+			var markLutDirty = false;
+
+			BeginError(Any(tgts, t => t.Material == null));
+				Draw("material", "The material used to render this component.\n\nNOTE: This material must use the <b>Space Graphics Toolkit/Sky</b> shader. You cannot use a normal shader.");
 			EndError();
-			Draw("upperColor", "This allows you to set the color of the atmosphere at high altitudes.");
-			Draw("lowerColor", "This allows you to set the color of the atmosphere at low altitudes.");
+			Draw("color", "The color tint of the sky.");
 			Draw("brightness", "The <b>Color.rgb</b> values will be multiplied by this.");
 
 			Separator();
 
 			BeginError(Any(tgts, t => t.InnerMeshRadius <= 0.0f));
-				Draw("innerMeshRadius", "The radius of the meshes set in the SgtSharedMaterial.");
+				Draw("innerMeshRadius", ref markLutDirty, "The radius of the meshes set in the SgtSharedMaterial.");
 			EndError();
-			BeginError(Any(tgts, t => t.OuterMesh == null));
-				Draw("outerMesh", "This allows you to set the mesh used to render the atmosphere. This should be a sphere.");
-			EndError();
-			UnityEditor.EditorGUILayout.BeginHorizontal();
-				BeginError(Any(tgts, t => t.OuterMeshRadius <= 0.0f));
-					Draw("outerMeshRadius", "This allows you to set the radius of the OuterMesh. If this is incorrectly set then the atmosphere will render incorrectly.");
-				EndError();
-				if (Any(tgts, t => t.OuterMesh != null) && GUILayout.Button("Calculate", GUILayout.Width(80)) == true)
-				{
-					Each(tgts, t => { if (t.OuterMesh != null) { t.OuterMeshRadius = GetBoundsRadius(t.OuterMesh.bounds); } });
-				}
-			UnityEditor.EditorGUILayout.EndHorizontal();
-			Draw("clouds", "If your planet has clouds, set it here so they can be rendered with the sky.");
+			Draw("innerOcclusion", ref markLutDirty, "The amount the planet blocks light going through the atmosphere.");
 
 			Separator();
 
 			BeginError(Any(tgts, t => t.Height <= 0.0f));
-				Draw("height", "This allows you to set how high the atmosphere extends above the surface of the planet in local space.");
+				Draw("height", ref markLutDirty, "This allows you to set how high the atmosphere extends above the surface of the planet in local space.");
 			EndError();
 			BeginError(Any(tgts, t => t.Density <= 0.0f));
-				Draw("density", "This allows you to adjust the fog level of the atmosphere.");
+				Draw("density", ref markLutDirty, "This allows you to adjust the fog level of the atmosphere.");
 			EndError();
-			Draw("weight", "This allows you to set the weight of the atmosphere, where higher values concentrate the articles toward the surface of the planet, and lower values give a more even distribution.");
-			Draw("colorWeight", "This allows you to set the weight of the atmosphere colors, where higher values push the <b>Upper Color</b> lower in the atmosphere.");
-			Draw("detail", "This allows you to adjust how many samples are used to ray march the atmosphere/clouds.");
-			Draw("surfaceScattering", "This allows you adjust how how atmospheric scattering applies on top of the planet surface.");
 			Draw("cameraOffset", "This allows you to offset the camera distance in world space when rendering the atmosphere, giving you fine control over the render order."); // Updated automatically
 			Draw("depthOpaque", "This allows you to control how fast the opacity of the sky increases as the camera descends."); // Updated automatically
 
 			Separator();
 
-			Draw("lighting");
-
-			if (Any(tgts, t => t.Lighting == true))
-			{
-				BeginIndent();
-					BeginError(Any(tgts, t => t.LightingStart >= t.LightingEnd));
-						Draw("lightingStart", ref dirtyLightingTexture, "The start point of the day/sunset transition (0 = dark side, 1 = light side).", "Start");
-						Draw("lightingEnd", ref dirtyLightingTexture, "The end point of the sunset/night transition (0 = dark side, 1 = light side).", "End");
-					EndError();
-					Draw("lightingSharpnessR", ref dirtyLightingTexture, "The sharpness of the sunset red channel transition.", "Sharpness R");
-					Draw("lightingSharpnessG", ref dirtyLightingTexture, "The sharpness of the sunset green channel transition.", "Sharpness G");
-					Draw("lightingSharpnessB", ref dirtyLightingTexture, "The sharpness of the sunset blue channel transition.", "Sharpness B");
-				EndIndent();
-			}
-
-			if (Any(tgts, t => t.Lighting == true))
-			{
-				Separator();
-
-				BeginDisabled();
-					UnityEditor.EditorGUILayout.Toggle("Scattering", true);
-				EndDisabled();
-				BeginIndent();
-					BeginError(Any(tgts, t => t.ScatteringStart >= t.ScatteringEnd));
-						Draw("scatteringStart", ref dirtyScatteringTexture, "The start point of the day/sunset transition (0 = dark side, 1 = light side).", "Start");
-						Draw("scatteringEnd", ref dirtyScatteringTexture, "The end point of the sunset/night transition (0 = dark side, 1 = light side).", "End");
-					EndError();
-					Draw("scatteringSharpnessR", ref dirtyScatteringTexture, "The sharpness of the sunset red channel transition.", "Sharpness R");
-					Draw("scatteringSharpnessG", ref dirtyScatteringTexture, "The sharpness of the sunset green channel transition.", "Sharpness G");
-					Draw("scatteringSharpnessB", ref dirtyScatteringTexture, "The sharpness of the sunset blue channel transition.", "Sharpness B");
-					DrawVector4("scatteringTerms", "The size of each atmospheric scattering halo, where higher values make the halo smaller. Use negative values for back scattering.", "Terms");
-					DrawVector4("scatteringPower", "The strength of each atmospheric scattering halo layer.", "Power");
-				EndIndent();
-			}
+			Draw("rayleighColor", ref markLutDirty, "The Rayleigh scattering color.");
+			Draw("rayleighMultiplier", ref markLutDirty, "The Rayleigh scattering color is multiplied by this.");
+			Draw("rayleighHeight", ref markLutDirty, "The 0..1 altitude where Rayleigh scattering dominates.");
 
 			Separator();
 
-			if (Any(tgts, t => t.SourceMaterial != null && t.SourceMaterial.IsKeywordEnabled("_SGT_LIGHTING") == true && SgtLight.InstanceCount == 0))
-			{
-				Separator();
+			Draw("mieAbsorb", ref markLutDirty, "The Mie absorption.");
+			Draw("mieMultiplier", ref markLutDirty, "The Mie scattering color is multiplied by this.");
+			Draw("mieHeight", ref markLutDirty, "The 0..1 altitude where Mie scattering dominates.");
+			Draw("mieAsymmetry", "The Mie scattering asymmetry factor.");
+			Draw("mieAsymmetry2", "The secondary Mie scattering asymmetry factor for the sun.");
 
-				Warning("You need to add the SgtLight component to your scene lights for them to work with SGT.");
+			Separator();
+
+			Draw("ozoneColor", ref markLutDirty, "The ozone absorption color.");
+			Draw("ozoneMultiplier", ref markLutDirty, "The ozone absorption color is multiplied by this.");
+			Draw("ozoneHeight", ref markLutDirty, "The 0..1 altitude where ozone absorption dominates.");
+			Draw("ozoneThickness", ref markLutDirty, "The 0..1 thickness ozone absorption dominates.");
+
+			Separator();
+
+			Draw("albedoTex", "The albedo texture applied to the sky.\n\nNOTE: This requires <b>Material</b> to have the <b>ALBEDO</b> setting enabled.");
+			Draw("exposure");
+
+			/*
+			Separator();
+
+			UnityEditor.EditorGUILayout.ObjectField(tgt.TransmittanceLut, typeof(Texture2D), true);
+			UnityEditor.EditorGUILayout.ObjectField(tgt.LightingLut, typeof(Texture2D), true);
+			UnityEditor.EditorGUILayout.ObjectField(tgt.RadianceLut, typeof(Texture3D), true);
+			*/
+
+			Separator();
+
+			if (Button("Randomize Rayleigh Hue") == true)
+			{
+				Each(tgts, t => t.RandomizeRayleighHue(), true, true);
 			}
 
-			if (Any(tgts, t => SetOuterMeshAndOuterMeshRadius(t, false)))
+			if (markLutDirty == true)
 			{
-				Separator();
-
-				if (Button("Set Outer Mesh & Outer Mesh Radius") == true)
-				{
-					Each(tgts, t => SetOuterMeshAndOuterMeshRadius(t, true));
-				}
-			}
-
-			if (dirtyLightingTexture == true)
-			{
-				Each(tgts, t => t.DirtyLightingTexture());
-			}
-
-			if (dirtyScatteringTexture == true)
-			{
-				Each(tgts, t => t.DirtyScatteringTexture());
+				Each(tgts, t => t.MarkLutDirty());
 			}
 
 			SgtVolumeCamera_Editor.Require();
 			SgtVolumeManager_Editor.Require();
-		}
-
-		private bool SetOuterMeshAndOuterMeshRadius(SgtSky sky, bool apply)
-		{
-			if (sky.OuterMesh == null)
-			{
-				var mesh = CwHelper.LoadFirstAsset<Mesh>("Geosphere40 t:mesh");
-
-				if (mesh != null)
-				{
-					if (apply == true)
-					{
-						sky.OuterMesh       = mesh;
-						//atmosphere.OuterMeshRadius = SgtCommon.GetBoundsRadius(mesh.bounds);
-					}
-
-					return true;
-				}
-			}
-
-			return false;
 		}
 
 		[UnityEditor.MenuItem("GameObject/CW/Space Graphics Toolkit/Sky", false, 10)]

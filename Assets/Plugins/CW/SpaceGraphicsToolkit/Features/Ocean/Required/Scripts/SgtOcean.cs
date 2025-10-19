@@ -239,7 +239,6 @@ namespace SpaceGraphicsToolkit.Ocean
 		protected static readonly int _SGT_CloudTex     = Shader.PropertyToID("_SGT_CloudTex");
 		protected static readonly int _SGT_CloudMatrix  = Shader.PropertyToID("_SGT_CloudMatrix");
 		protected static readonly int _SGT_CloudOpacity = Shader.PropertyToID("_SGT_CloudOpacity");
-		protected static readonly int _SGT_CloudWarp    = Shader.PropertyToID("_SGT_CloudWarp");
 		protected static readonly int _SGT_UnderwaterShadowRange = Shader.PropertyToID("_SGT_UnderwaterShadowRange");
 		
 		private static readonly int _SGT_Texture    = Shader.PropertyToID("_SGT_Texture");
@@ -318,12 +317,10 @@ namespace SpaceGraphicsToolkit.Ocean
 
 		public void ApplyCloudShadowSettings(MaterialPropertyBlock properties)
 		{
-			if (cloudShadow != null && cloudShadow.GeneratedTexture != null)
+			if (cloudShadow != null)
 			{
-				properties.SetTexture(_SGT_CloudTex, cloudShadow.GeneratedTexture);
-				properties.SetMatrix(_SGT_CloudMatrix, cloudShadow.GeneratedMatrix);
-				properties.SetVector(_SGT_CloudOpacity, cloudShadow.GeneratedOpacity);
-				properties.SetFloat(_SGT_CloudWarp, cloudShadow.Warp);
+				cloudShadow.ApplyShadowSettings(properties);
+
 				properties.SetFloat(_SGT_UnderwaterShadowRange, underwaterShadowRange);
 			}
 		}
@@ -659,6 +656,11 @@ namespace SpaceGraphicsToolkit.Ocean
 			DrawTriangles();
 		}
 
+		public override void CalculateSortDistance(Vector3 worldPoint)
+		{
+			sortDistance = Vector3.Distance(worldPoint, transform.position);
+		}
+
 		public override void RenderWaterBuffers(SgtVolumeManager manager, Camera finalCamera, int frame, Vector2Int renderSize)
 		{
 			if (blitMaterial == null)
@@ -701,7 +703,7 @@ namespace SpaceGraphicsToolkit.Ocean
 				properties.SetMatrixArray(_SGT_CoordsZ, batch.CoordZ);
 				properties.SetMatrixArray(_SGT_CoordsW, batch.CoordW);
 
-				SgtVolumeCamera.AddDrawMeshInstancedProcedural(GetMesh(), 0, blitMaterial, 2, false, batch.Count, properties);
+				SgtVolumeCamera.AddDrawMeshInstancedProcedural(GetMesh(), 0, blitMaterial, 2, batch.Count, properties);
 			}
 		}
 

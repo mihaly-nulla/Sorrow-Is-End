@@ -167,8 +167,8 @@ void CW_ContributeFeatures(inout float4 finalAlbedo, inout float finalOcclusion,
 		float4 coord = mul(coordM, _CwGlobalDetailLayer[i]) * tile + _CwHeightTopologyAtlasSize.zwzw * 0.5f;
 
 		#ifdef CW_TWO_COORDS
-			float4 topologyA = UNITY_SAMPLE_TEX2DARRAY(_CwHeightTopologyAtlas, float3(coord.xy, heightIndex)) * pole2.x; topologyA.xy = CW_Rotate(topologyA.xy, angle1);
-			float4 topologyB = UNITY_SAMPLE_TEX2DARRAY(_CwHeightTopologyAtlas, float3(coord.zw, heightIndex)) * pole2.y;
+			float4 topologyA = UNITY_SAMPLE_TEX2DARRAY(_CwHeightTopologyAtlas, float3(coord.xy, heightIndex)) * pole2.x;
+			float4 topologyB = UNITY_SAMPLE_TEX2DARRAY(_CwHeightTopologyAtlas, float3(coord.zw, heightIndex)) * pole2.y; topologyB.xy = CW_Rotate(topologyB.xy, angle1);
 			float4 topology  = topologyA + topologyB;
 		#else
 			float4 topology = UNITY_SAMPLE_TEX2DARRAY(_CwHeightTopologyAtlas, float3(coord.xy, heightIndex));

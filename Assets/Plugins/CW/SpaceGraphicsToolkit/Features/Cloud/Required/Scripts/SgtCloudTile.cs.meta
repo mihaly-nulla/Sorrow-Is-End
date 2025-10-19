@@ -1,8 +1,7 @@
 fileFormatVersion: 2
-guid: 10ba0a17f93002e4db69dbe5c963eb82
-timeCreated: 1527583107
-licenseType: Store
+guid: 7e4e2f21c0e99494aa6243c61320868a
 MonoImporter:
+  externalObjects: {}
   serializedVersion: 2
   defaultReferences: []
   executionOrder: 0
@@ -14,6 +13,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 323821
   packageName: Gas Giant Forge
-  packageVersion: 1.2.9
-  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Sky/Required/Scripts/SgtSkyScatteringTex.cs
-  uploadId: 775941
+  packageVersion: 1.3.1
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Cloud/Required/Scripts/SgtCloudTile.cs
+  uploadId: 793624

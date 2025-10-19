@@ -49,6 +49,9 @@ namespace SpaceGraphicsToolkit.LightAndShadow
 
 		private static List<SgtLight> tempLights = new List<SgtLight>();
 
+		private static readonly int _SGT_SunPosition = Shader.PropertyToID("_SGT_SunPosition");
+		private static readonly int _SGT_SunColor    = Shader.PropertyToID("_SGT_SunColor");
+
 		public static int InstanceCount
 		{
 			get
@@ -116,6 +119,22 @@ namespace SpaceGraphicsToolkit.LightAndShadow
 			instances.Remove(node);
 			
 			node = null;
+		}
+
+		protected virtual void Update()
+		{
+			if (instances.First == node)
+			{
+				var position  = default(Vector3);
+				var direction = default(Vector3);
+				var color     = default(Color);
+				var intensity = default(float);
+
+				Calculate(this, transform.position, 0.0f, null, null, ref position, ref direction, ref color, ref intensity);
+
+				Shader.SetGlobalVector(_SGT_SunPosition, new Vector4(position.x, position.y, position.z));
+				Shader.SetGlobalColor(_SGT_SunColor, new Vector4(color.r, color.g, color.b, intensity));
+			}
 		}
 
 		private static Vector3 compareDistanceCenter;

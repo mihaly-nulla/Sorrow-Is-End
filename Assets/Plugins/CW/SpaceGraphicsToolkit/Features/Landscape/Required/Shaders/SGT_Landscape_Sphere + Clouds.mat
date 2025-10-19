@@ -30,6 +30,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _SGT_CloudShadowTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _SGT_CloudTex:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -39,8 +43,15 @@ Material:
     - _CW_Shape: 1
     - _CwStrength: 1
     - _SGT_Clouds: 1
+    - _SGT_OceanDistance: 0
+    - _SGT_OceanFade: 0
+    - _SGT_OceanMinimum: 0
+    - _SGT_OceanSmoothness: 0
     m_Colors:
     - _SGT_CloudOpacity: {r: 0, g: 0, b: 0, a: 0}
+    - _SGT_CloudShadowDirection: {r: 0, g: 0, b: 0, a: 0}
+    - _SGT_CloudShadowOpacity: {r: 0, g: 0, b: 0, a: 0}
+    - _SGT_OceanColor: {r: 0, g: 0, b: 0, a: 1}
     - _SGT_Off: {r: 0.5, g: 0.5, b: -3, a: -1}
     - _Shift: {r: 0, g: 0, b: 1, a: 1}
   m_BuildTextureStacks: []

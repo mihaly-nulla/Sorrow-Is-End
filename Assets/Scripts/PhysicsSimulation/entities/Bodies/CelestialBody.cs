@@ -73,7 +73,8 @@ public class CelestialBody : MonoBehaviour
     //Isolando M, temos M = g * R^2 / G.
     public void RecalculateMass()
     {
-        CelestialMass = CelestialGravity * CelestialRadius * CelestialRadius / Universe.gravitationalConstant;
+        var celestialRadiusFix = CelestialRadius/1000.0f;
+        CelestialMass = CelestialGravity * (celestialRadiusFix * celestialRadiusFix) / Universe.gravitationalConstant;
         RigidbodyReference.mass = CelestialMass;
     }
 
@@ -107,7 +108,8 @@ public class CelestialBody : MonoBehaviour
     void OnValidate()
     {
         RecalculateMass();
-        CelestialMass = CelestialGravity * CelestialRadius * CelestialRadius / Universe.gravitationalConstant;
+        var celestialRadiusFix = CelestialRadius / 1000.0f;
+        CelestialMass = CelestialGravity * (celestialRadiusFix * celestialRadiusFix) / Universe.gravitationalConstant;
         MeshHolder = transform.GetChild(0);
         MeshHolder.localScale = Vector3.one * CelestialRadius * 2.0f;
         gameObject.name = CelestialBodyName;

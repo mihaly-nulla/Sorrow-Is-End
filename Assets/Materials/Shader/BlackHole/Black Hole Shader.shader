@@ -4,8 +4,8 @@ Shader "Unlit/Black Hole Shader"
     {
 		_DiscTex ("Disc texture", 2D) = "white" {}
 		_DiscWidth ("Width of the accretion disc", float) = 0.1
-		_DiscOuterRadius ("Object relative disc outer radius", Range(0,1)) = 1
-		_DiscInnerRadius ("Object relative disc inner radius", Range(0,1)) = 0.25
+		_DiscOuterRadius ("Object relative disc outer radius", Range(0,5)) = 1
+		_DiscInnerRadius ("Object relative disc inner radius", Range(0,5)) = 0.25
 		_DiscSpeed ("Disc rotation speed", float) = 2
 		[HDR]_DiscColor ("Disc main color", Color) = (1,0,0,1)
 		_DopplerBeamingFactor ("Doppler beaming effect factor", float) = 66

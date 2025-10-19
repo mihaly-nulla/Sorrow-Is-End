@@ -18,7 +18,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 64677406196945619, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: carveEdge
-      value: 0.884
+      value: 0.601
       objectReference: {fileID: 0}
     - target: {fileID: 64677406196945619, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: coverageTex

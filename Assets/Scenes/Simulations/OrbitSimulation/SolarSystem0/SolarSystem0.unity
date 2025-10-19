@@ -1058,7 +1058,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   BodyIdentifier: 0
-  CelestialRadius: 9000
+  CelestialRadius: 5000
   CelestialGravity: 10
   CelestialInitialVelocity: {x: 1.1, y: 0, z: 0}
   CelestialBodyName: '?'
@@ -1177,7 +1177,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 169547361}
   serializedVersion: 5
-  m_Mass: 8100000
+  m_Mass: 2500000
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -1592,15 +1592,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7326961380151985726, guid: efc564f7c586c774b8df3e8ead22d60d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 30000
+      value: 18000
       objectReference: {fileID: 0}
     - target: {fileID: 7326961380151985726, guid: efc564f7c586c774b8df3e8ead22d60d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 30000
+      value: 18000
       objectReference: {fileID: 0}
     - target: {fileID: 7326961380151985726, guid: efc564f7c586c774b8df3e8ead22d60d, type: 3}
       propertyPath: m_LocalScale.z
-      value: 30000
+      value: 18000
       objectReference: {fileID: 0}
     - target: {fileID: 7326961380151985726, guid: efc564f7c586c774b8df3e8ead22d60d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1801,7 +1801,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 15000, y: 15000, z: 15000}
+  m_LocalScale: {x: 18000, y: 18000, z: 18000}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1785308189}
@@ -1893,6 +1893,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8866148007277333576}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: spaceShip
       value: 
       objectReference: {fileID: 1623897143}
@@ -1923,6 +1927,10 @@ PrefabInstance:
     - target: {fileID: 1072152825625253163, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Name
       value: Celestial Data
+      objectReference: {fileID: 0}
+    - target: {fileID: 1072152825625253163, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2078,7 +2086,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1000, y: 1000, z: 1000}
+  m_LocalScale: {x: 2000, y: 2000, z: 2000}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 823392211}
@@ -2561,15 +2569,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalScale.x
-      value: 18000
+      value: 10000
       objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalScale.y
-      value: 18000
+      value: 10000
       objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalScale.z
-      value: 18000
+      value: 10000
       objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3483,11 +3491,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 12040
+      value: 10325
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -79336
+      value: -32554
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4883,7 +4891,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   BodyIdentifier: 0
-  CelestialRadius: 15000
+  CelestialRadius: 9000
   CelestialGravity: 30
   CelestialInitialVelocity: {x: -0.77, y: 0, z: 0}
   CelestialBodyName: '?'
@@ -5002,7 +5010,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1785308188}
   serializedVersion: 5
-  m_Mass: 67500000
+  m_Mass: 24300000
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -5384,7 +5392,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   downscale: 2
-  taa: 0
   smooth: 0
   highPrecision: 1
 --- !u!4 &1951772942
@@ -5797,7 +5804,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 9000, y: 9000, z: 9000}
+  m_LocalScale: {x: 10000, y: 10000, z: 10000}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 169547362}

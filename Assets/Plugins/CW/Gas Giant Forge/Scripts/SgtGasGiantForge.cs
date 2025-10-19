@@ -51,7 +51,19 @@ namespace SpaceGraphicsToolkit
 			GetInstance().CreateGasGiant_FullFluidSim(5000.0f);
 		}
 
-		[UnityEditor.MenuItem("GameObject/CW/Gas Giant Forge/Gas Giant (Full Fluid Sim) (radius = 5,000,000)", false, 10)]
+		[UnityEditor.MenuItem("GameObject/CW/Gas Giant Forge/Gas Giant (Full Fluid Sim) (radius = 8,000)", false, 10)]
+		public static void CreateFullFluidSim8000()
+		{
+			GetInstance().CreateGasGiant_FullFluidSim(8000.0f);
+		}
+
+            [UnityEditor.MenuItem("GameObject/CW/Gas Giant Forge/Gas Giant (Full Fluid Sim) (radius = 15,000)", false, 10)]
+        public static void CreateFullFluidSim15000()
+        {
+            GetInstance().CreateGasGiant_FullFluidSim(15000.0f);
+        }
+
+        [UnityEditor.MenuItem("GameObject/CW/Gas Giant Forge/Gas Giant (Full Fluid Sim) (radius = 5,000,000)", false, 10)]
 		public static void CreateFullFluidSim5000000()
 		{
 			GetInstance().CreateGasGiant_FullFluidSim(5000000.0f);

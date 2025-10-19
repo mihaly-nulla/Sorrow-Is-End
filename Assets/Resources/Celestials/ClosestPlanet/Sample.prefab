@@ -58,8 +58,8 @@ MonoBehaviour:
   rayleighMultiplier: 33.1
   rayleighHeight: 0.257
   mieAbsorb: 4.4
-  mieMultiplier: 20
-  mieHeight: 0.058
+  mieMultiplier: 21
+  mieHeight: 0.049
   mieAsymmetry: 0.76
   mieAsymmetry2: 0.999
   ozoneColor: {r: 0.345, g: 1, b: 0.045, a: 1}
@@ -171,6 +171,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7768075097429165150}
+  - component: {fileID: 7619257059509055817}
   m_Layer: 0
   m_Name: Sample
   m_TagString: Untagged
@@ -197,6 +198,27 @@ Transform:
   - {fileID: 597345043455128502}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7619257059509055817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3670888348068144982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  EnvironmentID: 
+  EnvironmentName: '?'
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
 --- !u!1 &4777085270588215740
 GameObject:
   m_ObjectHideFlags: 0

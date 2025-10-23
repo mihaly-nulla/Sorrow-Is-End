@@ -90,15 +90,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.b
-      value: 0.8773585
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.g
-      value: 0.32286796
+      value: 0.7219086
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.r
-      value: 0
+      value: 0.5613208
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color2.b
@@ -190,11 +190,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: bandsRange.y
-      value: 0.5893536
+      value: -0.1406844
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: bandsVariation.x
-      value: 0.09885931
+      value: 0.46387833
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: bandsVariation.y

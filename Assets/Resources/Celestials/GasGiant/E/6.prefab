@@ -154,19 +154,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.a
-      value: 0.15686275
+      value: 0.050980393
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.b
-      value: 0.3679245
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.g
-      value: 0.3679245
+      value: 0.23042585
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.r
-      value: 0.3679245
+      value: 0.31132078
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: density
@@ -175,7 +175,7 @@ PrefabInstance:
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: bandsTex
       value: 
-      objectReference: {fileID: 2800000, guid: a89b62acb35c0b3478a8f61b0b4b0203, type: 3}
+      objectReference: {fileID: 2800000, guid: 391abb95856bdc44ca271312bccc8751, type: 3}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: thickness
       value: 20

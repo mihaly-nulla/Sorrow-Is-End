@@ -154,19 +154,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.a
-      value: 0.24705882
+      value: 0.047058824
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.b
-      value: 0.4716981
+      value: 0.11974902
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.g
-      value: 0.4716981
+      value: 0.22091609
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.r
-      value: 0.4716981
+      value: 0.3679245
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: density
@@ -175,7 +175,7 @@ PrefabInstance:
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: bandsTex
       value: 
-      objectReference: {fileID: 2800000, guid: 391abb95856bdc44ca271312bccc8751, type: 3}
+      objectReference: {fileID: 2800000, guid: 6d2cd3713e4a7664ba0d9194dd99e1f7, type: 3}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: thickness
       value: 20
@@ -189,6 +189,10 @@ PrefabInstance:
       value: 22000
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
+      propertyPath: bandsRange.x
+      value: -0.26996198
+      objectReference: {fileID: 0}
+    - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: backgroundMesh
       value: 
       objectReference: {fileID: 0}
@@ -198,7 +202,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: bandsVariation.x
-      value: 1
+      value: 0.1901141
       objectReference: {fileID: 0}
     - target: {fileID: 5938325211600700261, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: bandsVariation.y

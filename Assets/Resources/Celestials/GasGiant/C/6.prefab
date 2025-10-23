@@ -102,15 +102,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color2.b
-      value: 0.3669455
+      value: 0.5807227
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color2.g
-      value: 0.5239507
+      value: 0.7147622
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color2.r
-      value: 0.5849056
+      value: 0.8490566
       objectReference: {fileID: 0}
     - target: {fileID: 4394341551334932663, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: m_LocalRotation.w

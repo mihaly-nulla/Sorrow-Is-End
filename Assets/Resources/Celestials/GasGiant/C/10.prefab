@@ -9,12 +9,16 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 498343226383449049, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
+      propertyPath: color.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 498343226383449049, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.g
-      value: 0.93220735
+      value: 0.7129013
       objectReference: {fileID: 0}
     - target: {fileID: 498343226383449049, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 498343226383449049, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: brightness
@@ -22,15 +26,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 498343226383449049, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: rayleighColor.b
-      value: 1
+      value: 0.56078434
       objectReference: {fileID: 0}
     - target: {fileID: 498343226383449049, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: rayleighColor.g
-      value: 0.9269338
+      value: 0.7593593
       objectReference: {fileID: 0}
     - target: {fileID: 498343226383449049, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: rayleighColor.r
-      value: 0.5613208
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 910742438949758363, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -86,15 +90,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.b
-      value: 0
+      value: 0.31933072
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.g
-      value: 0.60071737
+      value: 0.80848825
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color.r
-      value: 0.8113208
+      value: 0.9811321
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color2.b

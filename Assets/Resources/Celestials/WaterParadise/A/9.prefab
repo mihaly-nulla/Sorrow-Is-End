@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8574117699693559245
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3278624004004501627, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: 'heightTextures.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2800000, guid: 249d9b50e1e02f843bd752928e69a9d8, type: 3}
+    - target: {fileID: 3278624004004501627, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: 'heightTextures.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2800000, guid: 11faff14f3854484d8f28e73f879b702, type: 3}
+    - target: {fileID: 3278624004004501627, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: 'gradientTextures.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2800000, guid: 916c13b2c4e871745a15d1a2dea34c41, type: 3}
+    - target: {fileID: 3278624004004501627, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: 'gradientTextures.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2800000, guid: e75c113b729af4e4e95ba7e7c8d6e303, type: 3}
+    - target: {fileID: 4686703212814029937, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: layers.Array.data[0].globalSize
+      value: 7500
+      objectReference: {fileID: 0}
+    - target: {fileID: 4686703212814029937, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: layers.Array.data[0].heightRange
+      value: 750
+      objectReference: {fileID: 0}
+    - target: {fileID: 4825924543102178233, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: scale
+      value: 0.632
+      objectReference: {fileID: 0}
+    - target: {fileID: 4825924543102178233, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: speed
+      value: 0.0015
+      objectReference: {fileID: 0}
+    - target: {fileID: 4825924543102178233, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: carveEdge
+      value: 0.453
+      objectReference: {fileID: 0}
+    - target: {fileID: 4825924543102178233, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: coverageTex
+      value: 
+      objectReference: {fileID: 2800000, guid: c1aac6b372eca5740b2fde7a2380441a, type: 3}
+    - target: {fileID: 5198591585975343787, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_Name
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5198591585975343787, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5524047247351429794, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: globalSize
+      value: 4096
+      objectReference: {fileID: 0}
+    - target: {fileID: 5524047247351429794, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: heightIndex
+      value: 1779655673
+      objectReference: {fileID: 0}
+    - target: {fileID: 6163538845888939117, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: color.b
+      value: 0.9411765
+      objectReference: {fileID: 0}
+    - target: {fileID: 6163538845888939117, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: color.g
+      value: 0.9098039
+      objectReference: {fileID: 0}
+    - target: {fileID: 6163538845888939117, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: rayleighColor.b
+      value: 0.99607843
+      objectReference: {fileID: 0}
+    - target: {fileID: 6163538845888939117, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: rayleighColor.g
+      value: 0.24705882
+      objectReference: {fileID: 0}
+    - target: {fileID: 6163538845888939117, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: rayleighColor.r
+      value: 0.1764706
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7534528747889332420, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7645261358598870279, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8006134649203169591, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: strata
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8006134649203169591, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: variation
+      value: 0.9953965
+      objectReference: {fileID: 0}
+    - target: {fileID: 8006134649203169591, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: gradientIndex
+      value: 1255193118
+      objectReference: {fileID: 0}
+    - target: {fileID: 8438688038494374120, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: radius
+      value: 4850
+      objectReference: {fileID: 0}
+    - target: {fileID: 8438688038494374120, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: surfaceColor.b
+      value: 0.7735849
+      objectReference: {fileID: 0}
+    - target: {fileID: 8438688038494374120, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: surfaceColor.g
+      value: 0.7286424
+      objectReference: {fileID: 0}
+    - target: {fileID: 8438688038494374120, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: surfaceColor.r
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8479293438913498578, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: speed
+      value: 0.002
+      objectReference: {fileID: 0}
+    - target: {fileID: 8479293438913498578, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: coverageTex
+      value: 
+      objectReference: {fileID: 2800000, guid: 28648574d18246a439db80b0dc4a208f, type: 3}
+    - target: {fileID: 9091861914016968752, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: radius
+      value: 5000
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}

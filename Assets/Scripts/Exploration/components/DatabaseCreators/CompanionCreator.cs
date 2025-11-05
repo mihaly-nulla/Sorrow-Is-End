@@ -32,7 +32,10 @@ public class CompanionCreator : MonoBehaviour
     public CompanionSocialStandingEntry SocialStanding = new CompanionSocialStandingEntry();
 
     [Header("Character Game Context")]
-    public string CharacterGameContext = string.Empty;
+    public List<string> CharacterGameContextList = new List<string>();
+    [Header("Character Game Context Samples")]
+    [TextArea(3, 10)]
+    public string CharacterGameContextSample = string.Empty;
 
     [System.Serializable]
     public class CompanionIdentityEntry

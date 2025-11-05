@@ -11,7 +11,9 @@ public class CelestialData : MonoBehaviour
 
     [Header("Environment Informations")]
     public string EnvironmentType = string.Empty;
+    [TextArea(3, 20)]
     public string EnvironmentDescription = string.Empty;
+    [TextArea(3, 20)]
     public string EnvironmentHistoryTheory = string.Empty;
     public List<string> EnvironmentCharacteristics = new List<string>();
 

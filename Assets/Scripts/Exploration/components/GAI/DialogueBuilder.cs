@@ -21,7 +21,9 @@ public static class DialogueBuilder
         StringBuilder prompt = new StringBuilder();
         prompt.AppendLine("Você e o jogador acabaram de entrar na órbita de um corpo celeste ainda inexplorado.");
         prompt.AppendLine("Gere um diálogo introdutório para que o jogador faça a descrição do corpo celeste para você, dado o seu contexto de persona.");
-        prompt.AppendLine($"- Contexto da sua persona -");
+        prompt.AppendLine("O objetivo é, a partir da descrição emocional do jogador, buscar recuperar informações perdidas em seu sistema sobre o corpo celeste.");
+        prompt.AppendLine("Você desconhece qual emoção o Viajante anterior sentiu, apenas sabe que ele visitou esse corpo celeste.");
+        prompt.AppendLine($"- Contexto e Regras -");
         prompt.AppendLine(companionContext);
         return prompt.ToString();
     }
@@ -58,7 +60,7 @@ public static class DialogueBuilder
                 break;
         }
 
-        prompt.AppendLine($"- Contexto da sua persona -");
+        prompt.AppendLine($"- Contexto e Regras  -");
         prompt.AppendLine(companionContext);
 
         Debug.Log($"Prompt construído:{prompt.ToString()}");
@@ -77,7 +79,17 @@ public static class DialogueBuilder
         return prompt.ToString();
     }
 
+    public static string BuildCompanionContext(CompanionCreator companionCreator)
+    {
+        StringBuilder contextBuilder = new StringBuilder();
+        contextBuilder.AppendLine("A seguir são apresentados contextos e regras que você deve respeitar para se adequar ao cenário do jogo:");
+        foreach (var context in companionCreator.CharacterGameContextList)
+        {
+            contextBuilder.AppendLine(context);
+        }
 
+        return contextBuilder.ToString();
+    }
 
     public static async Task<string> BuildNPCResponse(string environmentId, string npcId, CompanionCreator companionCreator, string userInput, string emotion)
     {
@@ -96,8 +108,10 @@ public static class DialogueBuilder
 
         if (userInput == string.Empty)
         {
-            prompt = BuildIntroductionToUser(companionCreator.CharacterGameContext);
+            string characterContext = BuildCompanionContext(companionCreator);
+            prompt = BuildIntroductionToUser(characterContext);
         }
+
         else if (emotion == "A" || emotion == "C" || emotion == "E" || emotion == "F" || emotion == "T")
         {
             var curEnvironment = atlas.GetEnvironmentManager().GetEnvironmentById(environmentId);
@@ -107,7 +121,8 @@ public static class DialogueBuilder
 
             NewtonsoftSerializer serializer = new NewtonsoftSerializer();
 
-            prompt = BuildDescriptionPrompt(serializer.Serialize(environmentDTO), companionCreator.CharacterGameContext, emotion);
+            string characterContext = BuildCompanionContext(companionCreator);
+            prompt = BuildDescriptionPrompt(serializer.Serialize(environmentDTO), characterContext, emotion);
         } else
         {
             prompt = CheckPlayerEmotion(userInput);
@@ -122,7 +137,7 @@ public static class DialogueBuilder
         try
         {
             // A linha onde a execução está parando
-            response = await atlas.CommunicateWithCharacter("test", prompt, "AIzaSyCNj8tgO5AqHIGT2uTw9dMvLG2Wl_4DyM8");
+            response = await atlas.CommunicateWithCharacter(npcId, prompt, "AIzaSyBDTBV47FytEoz4OYkxyz4ABtSmGLTzy8I");
         }
         catch (System.Exception ex)
         {

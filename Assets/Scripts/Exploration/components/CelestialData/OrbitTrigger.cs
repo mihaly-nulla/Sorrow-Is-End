@@ -101,7 +101,7 @@ public class OrbitTrigger : MonoBehaviour
         this.OutputScreen.SetActive(false);
         this.InputScreen.SetActive(false);
 
-        string firstResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "test", this.GAICompanionCreator, "", "");
+        string firstResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "chica", this.GAICompanionCreator, "", "");
 
         Debug.Log($"Resposta da IA: {firstResponse}");
 
@@ -122,8 +122,28 @@ public class OrbitTrigger : MonoBehaviour
         {
             this.InputTextField.text = string.Empty;
             string userInputText = await textGrabber.WaitUntilInputReceivedAsync();
+            string originalPrompt = userInputText;
+            var validResponses = new HashSet<string> { "A", "C", "E", "F", "T" };
+            bool isValidResponse = false;
+            string secondResponse = null;
+            int attempts = 0;
+            while (!isValidResponse && attempts < 3)
+            {
+                attempts++;
+                secondResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "chica", this.GAICompanionCreator, userInputText, "");
 
-            string secondResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "test", this.GAICompanionCreator, userInputText, "");
+                string cleanedResponse = secondResponse?.Trim();
+
+                if (validResponses.Contains(cleanedResponse))
+                {
+                    isValidResponse = true;
+                    secondResponse = cleanedResponse;
+                    Debug.Log($"Resposta válida recebida: {secondResponse}");
+                } else
+                {
+                    userInputText = $"[Instrução do Sistema: Sua resposta anterior '{secondResponse}' foi inválida. Sua resposta DEVE ser um único caractere: A, C, E, F, ou T.]\n\n{originalPrompt}";
+                }
+            }
 
             this.InputScreen.SetActive(false);
 
@@ -162,7 +182,7 @@ public class OrbitTrigger : MonoBehaviour
                     }
                 }
 
-                string thirdResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "test", this.GAICompanionCreator, userInputText, secondResponse);
+                string thirdResponse = await DialogueBuilder.BuildNPCResponse(EnvironmentIntel.EnvironmentID, "chica", this.GAICompanionCreator, userInputText, secondResponse);
 
                 Debug.Log($"Resposta final da IA: {thirdResponse}");
 

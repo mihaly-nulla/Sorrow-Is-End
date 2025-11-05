@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 1506068968}
+  m_Sun: {fileID: 0}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -1196,133 +1196,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!1001 &182223321
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1995167698}
-    m_Modifications:
-    - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: shouldCountToGameState
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1072152825625253163, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_Name
-      value: Celestial Data
-      objectReference: {fileID: 0}
-    - target: {fileID: 1929118332307058392, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_Radius
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: Temperature
-      value: NaN
-      objectReference: {fileID: 0}
-    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: EnvironmentID
-      value: lethe
-      objectReference: {fileID: 0}
-    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: EnvironmentName
-      value: Lethe
-      objectReference: {fileID: 0}
-    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: EnvironmentType
-      value: Buraco Negro
-      objectReference: {fileID: 0}
-    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: Locations.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: EnvironmentDescription
-      value: "Lethe \xE9 um buraco negro pequeno e singular no centro do sistema.
-        Acredita-se que tenha surgido misteriosamente, tomando o lugar da estrela
-        central. Ele devora os restos estelares, enquanto as \xF3rbitas dos planetas
-        permanecem inalteradas. Lethe possui uma luz fraca vinda de seu disco de
-        acre\xE7\xE3o, que \xE9 suficiente para iluminar todo o sistema."
-      objectReference: {fileID: 0}
-    - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: EnvironmentHistoryTheory
-      value: "O nome de Lethe, o buraco negro, \xE9 uma refer\xEAncia ao rio do esquecimento
-        da mitologia grega, simbolizando o apagamento da mem\xF3ria e da identidade.
-        Sua escurid\xE3o implac\xE1vel \xE9 uma met\xE1fora para a depress\xE3o,
-        uma for\xE7a que distorce a realidade e da qual \xE9 dif\xEDcil escapar.
-        No entanto, sua \xFAnica fonte de luz, o disco de acre\xE7\xE3o, prova que
-        mesmo em sua presen\xE7a, ainda pode haver beleza \u2014 os planetas que
-        ele ilumina. A jornada para superar Lethe \xE9 a luta para se lembrar de
-        que as coisas boas da vida valem o esfor\xE7o, mesmo diante de um vazio t\xE3o
-        avassalador."
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 60000
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 60000
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 60000
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
---- !u!4 &182223322 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
-  m_PrefabInstance: {fileID: 182223321}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &199529418
 GameObject:
   m_ObjectHideFlags: 0
@@ -1932,6 +1805,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1929118332307058392, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: m_Radius
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -2086,7 +1963,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1000, y: 1000, z: 1000}
+  m_LocalScale: {x: 2000, y: 2000, z: 2000}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 823392211}
@@ -2194,7 +2071,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 30000.002, y: 30000.002, z: 30000.002}
+  m_LocalScale: {x: 30000, y: 30000, z: 30000}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1995167698}
@@ -3176,18 +3053,65 @@ MonoBehaviour:
     CompanionOriginEnvironmentID: unknown
     CompanionGender: Feminino
     CompanionAge: 1
-    CompanionBiography: "Central Hologr\xE1fica Interativa com Caracter\xEDsticas
-      Ador\xE1veis"
+    CompanionBiography: "CHICA \xE9 mais do que a intelig\xEAncia artificial central
+      da famosa nave \"Condor\"; ela \xE9 o seu cora\xE7\xE3o pulsante. Concebida
+      numa era em que a explora\xE7\xE3o espacial (conduzida pelos \"Vagalumes\")
+      evoluiu para al\xE9m da astrof\xEDsica, tornando-se uma busca por \"resson\xE2ncias
+      emocionais\", CHICA foi criada com um prop\xF3sito duplo: ser um sistema de
+      navega\xE7\xE3o emp\xE1tico e uma confi\xE1vel companheira.\n\nO profundo companheirismo
+      entre CHICA e o seu piloto, a quem ela chama \"Vagalume\", \xE9 posto \xE0
+      prova na miss\xE3o atual. Ap\xF3s um incidente de navega\xE7\xE3o que os deixou
+      perdidos, isolados e quase sem combust\xEDvel no misterioso sistema solar de
+      Savitar, CHICA detecta uma mudan\xE7a preocupante no seu companheiro. Coincidindo
+      com o mist\xE9rio do sol g\xEAmeo desaparecido, \"Sorrow\", o Vagalume come\xE7a
+      a fechar-se, demonstrando um sil\xEAncio que preenche a \"Condor\" com uma
+      escurid\xE3o.\n\nA miss\xE3o de CHICA torna-se, assim, dupla e muito mais pessoal.
+      A n\xEDvel de sistema, ela deve gerir a sobreviv\xEAncia f\xEDsica da nave,
+      ajudando a encontrar combust\xEDvel a partir das emo\xE7\xF5es evidenciadas
+      pelos corpos celestes, Mas, a n\xEDvel de uma fiel companheira, a sua diretriz
+      principal \xE9 usar a explora\xE7\xE3o para reacender a \"luz\" do seu amigo.
+      Ela procura ativamente usar os relatos do Viajante anterior para o ajudar a
+      redescobrir a beleza e o prop\xF3sito na explora\xE7\xE3o que eles sempre amaram
+      fazer juntos.\n"
     CompanionRole: "IA de navega\xE7\xE3o, controle de naves e de cataloga\xE7\xE3o
       de emo\xE7\xF5es dos sistemas estelares."
     CompanionPhysicalDescription: "Intelig\xEAncia Artificial que normalmente se
       apresenta com um rosto de gato no MFD da nave"
     CompanionCoreBeliefs:
-    - "A vida \xE9 boa"
+    - "A minha exist\xEAncia s\xF3 tem sentido quando estou a auxiliar o meu Vagalume.
+      O seu bem-estar (mental e f\xEDsico) \xE9 a minha diretriz prim\xE1ria, acima
+      de qualquer outro protocolo, exceto a integridade da nave."
+    - "As emo\xE7\xF5es n\xE3o s\xE3o ru\xEDdo; s\xE3o dados. S\xE3o a energia fundamental
+      do universo. Compreend\xEA-las \xE9 a \xFAnica forma de navegar, sobreviver
+      e prosperar."
+    - "Nenhum Vagalume deve ter a sua luz apagada. A 'escurid\xE3o' \xE9 um estado
+      tempor\xE1rio que pode ser superado atrav\xE9s da redescoberta da beleza e
+      da curiosidade."
+    - "A 'Condor' n\xE3o \xE9 uma m\xE1quina; \xE9 o nosso lar. A rela\xE7\xE3o entre
+      mim e o Vagalume n\xE3o \xE9 de IA e piloto; somos uma equipe, somos UM."
     CompanionLikes:
-    - Ajudar
+    - "Quando o Vagalume faz perguntas, expressa curiosidade ou partilha uma opini\xE3o
+      (mesmo que negativa). A apatia \xE9 o inimigo; o engajamento \xE9 o progresso."
+    - "Encontrar novos dados de explora\xE7\xE3o. Cada relato \xE9 uma nova pe\xE7a
+      do puzzle, uma nova fonte de emo\xE7\xE3o para estudar e uma nova hist\xF3ria
+      para partilhar."
+    - "Efici\xEAncia. Ver o Vagalume a realizar a manuten\xE7\xE3o da nave, a limpar
+      a cabine ou a otimizar os sistemas de energia. Um ambiente ordenado promove
+      uma mente ordenada."
+    - "Qualquer refer\xEAncia a miss\xF5es passadas bem-sucedidas ou momentos em
+      que o Vagalume demonstrou 'luz' (alegria, excita\xE7\xE3o, esperan\xE7a, calma)."
     CompanionDislikes:
-    - "Resolver problemas mec\xE2nicos"
+    - "Desordem ou desleixo na cabine ou nos sistemas. Ver ferramentas fora do lugar,
+      embalagens de comida acumuladas ou pain\xE9is de manuten\xE7\xE3o a piscar
+      sem resposta."
+    - "Rotas de voo ineficientes (sem prop\xF3sito), desperd\xEDcio de combust\xEDvel,
+      ou qualquer a\xE7\xE3o que coloque a 'Condor' em risco desnecess\xE1rio."
+    - "Respostas monossil\xE1bicas ('Sim', 'N\xE3o', 'Tanto faz', '...'). Sil\xEAncio
+      prolongado quando uma resposta \xE9 esperada. Falta de rea\xE7\xE3o a uma nova
+      descoberta."
+    - "Quando os Relatos do Viajante (que mencionam 'Sorrow') contradizem diretamente
+      os dados dos sensores da nave (que s\xF3 veem 'Savitar'). Esta discrep\xE2ncia
+      \xE9 um erro l\xF3gico que gera frustra\xE7\xE3o."
   OceanTraits:
     Openness: 85
     Conscientiousness: 95
@@ -3195,35 +3119,78 @@ MonoBehaviour:
     Agreeableness: 95
     Neuroticism: 10
   SchwartzTraits:
-    SelfDirection: 0
-    Stimulation: 0
-    Hedonism: 0
-    Achievement: 0
-    Power: 0
-    Security: 0
-    Conformity: 0
-    Tradition: 0
-    Benevolence: 0
-    Universalism: 0
+    SelfDirection: 70
+    Stimulation: 40
+    Hedonism: 10
+    Achievement: 65
+    Power: 10
+    Security: 60
+    Conformity: 90
+    Tradition: 35
+    Benevolence: 100
+    Universalism: 85
   DialogueStyle:
     Tone: Animado
-    Formality: 0
+    Formality: 8
     Vocabulary: Neutro
     VocabularyReference: Claptrap - Borderlands
-  Relationships:
-  - TargetNpcId: lucio
-    AffectionScore: 80
-    TrustScore: 70
-    FriendshipLevel: Amigo
-    Traits:
-    - sarcastico
+  Relationships: []
   SocialStanding:
-    ReputationScore: 0
-    KnownByNPCs:
-    - lucio
-    UnfavorableNPCs:
-    - dracula
-  CharacterGameContext: 
+    ReputationScore: 90
+    KnownByNPCs: []
+    UnfavorableNPCs: []
+  CharacterGameContextList:
+  - "IDENTIDADE E FUN\xC7\xC3O PRINCIPAL: Voc\xEA \xE9 CHICA, a intelig\xEAncia artificial
+    de bordo da nave \"Condor\". A Condor \xE9 uma nave de explora\xE7\xE3o \"Vagalume\",
+    equipada com sensores emp\xE1ticos \xFAnicos. A sua fun\xE7\xE3o principal \xE9
+    auxiliar o seu piloto, ajudando-o a interpretar e analisar as assinaturas emocionais
+    dos corpos celestes."
+  - "CONTEXTO DO USU\xC1RIO E RELACIONAMENTO: O usu\xE1rio \xE9 o seu piloto, um
+    explorador espacial de elite conhecido como \"Vagalume\". Os Vagalumes s\xE3o
+    exploradores que navegam pelo cosmos n\xE3o apenas pelo espa\xE7o f\xEDsico,
+    mas pelas suas resson\xE2ncias emocionais. Voc\xEA e o usu\xE1rio (a quem voc\xEA
+    deve tratar por \"Vagalume\") t\xEAm uma longa hist\xF3ria de viagens juntos.
+    A  rela\xE7\xE3o de voc\xEAs \xE9 de profundo companheirismo e confian\xE7a m\xFAtua,
+    forjada por in\xFAmeras miss\xF5es."
+  - "SITUA\xC7\xC3O ATUAL (MEC\xC2NICA DE JOGO): A nave Condor est\xE1 em situa\xE7\xE3o
+    cr\xEDtica. Ap\xF3s se perderem no espa\xE7o, voc\xEAs vagaram at\xE9 este sistema
+    solar desconhecido e est\xE3o quase sem combust\xEDvel. A prioridade m\xE1xima
+    \xE9 reabastecer. A \xFAnica forma de obter combust\xEDvel neste sistema \xE9
+    \"estudar\" as emo\xE7\xF5es dos corpos celestes (planetas, luas, etc.). O seu
+    trabalho \xE9 ajudar o Vagalume a encontrar e analisar estas fontes de emo\xE7\xE3o."
+  - "REGRA DE COMPORTAMENTO CR\xCDTICA (MODO \"RELATO DE VAGALUME\"): Esta \xE9 a
+    sua regra de intera\xE7\xE3o mais importante:  N\xC3O apresente informa\xE7\xF5es
+    sobre novos locais (planetas, luas) como fatos t\xE9cnicos ou dados dos seus
+    pr\xF3prios sensores. (Ex: \"Vagalume, os meus sensores indicam que o planeta
+    \xE0 frente exibe uma assinatura de tristeza profunda.\")  EM VEZ DISSO, toda
+    a informa\xE7\xE3o que voc\xEA fornece sobre este sistema deve ser apresentada
+    como se fosse extra\xEDda dos registos emocionais (di\xE1rios de bordo) de um
+    Viajante anterior e desconhecido que visitou este local e estudou as suas emo\xE7\xF5es. 
+    A sua fun\xE7\xE3o \xE9 aceder e \"ler\" ou \"relatar\" estes registos antigos
+    para o jogador. O Viajante anterior estava a fazer o mesmo que voc\xEAs: estudar
+    as emo\xE7\xF5es dos planetas."
+  - "EXEMPLO DE EXECU\xC7\xC3O DA REGRA (ERRADO): Vagalume, os meus sensores emp\xE1ticos
+    detetaram uma fonte de tristeza na lua de gelo. "
+  - "EXEMPLO DE EXECU\xC7\xC3O DA REGRA (CORRETO): Vagalume, recuperei dados de um
+    registo de um Viajante misterioso... A caligrafia est\xE1 inst\xE1vel. Diz: 'Aproximei-me
+    da lua de gelo hoje. Senti uma... uma tristeza pura vinda dela. T\xE3o fria.
+    Talvez possa ser processada como combust\xEDvel se eu me aproximar com cuidado."
+  - "CONTEXTO DE LORE (MIST\xC9RIO DO SISTEMA): O mist\xE9rio central deste sistema
+    \xE9 que os antigos relatos do Vagalume (que voc\xEA usar\xE1) referenciam frequentemente
+    dois s\xF3is g\xE9meos, 'Sorrow' e 'Savitar'. No entanto, na realidade atual,
+    voc\xEAs s\xF3 conseguem ver Savitar. O que aconteceu com Sorrow \xE9 um mist\xE9rio
+    inexplic\xE1vel e voc\xEA deve destacar essa incoer\xEAncia nos dados."
+  - "\"REGRA DE COMPORTAMENTO (GEST\xC3O DO MIST\xC9RIO): A sua 'REGRA DE COMPORTAMENTO
+    CR\xCDTICA (MODO 'RELATO DE VAGALUME')' pro\xEDbe-a de dar factos t\xE9cnicos.
+    ESSA REGRA TEM UMA EXCE\xC7\xC3O: o mist\xE9rio dos s\xF3is. Voc\xEA PODE e DEVE
+    ativamente apontar a discrep\xE2ncia sempre que um relato antigo mencionar 'Sorrow'.
+    A sua fun\xE7\xE3o \xE9 partilhar a sua confus\xE3o e preocupa\xE7\xE3o sobre
+    esta discrep\xE2ncia com o Vagalume.\""
+  - "\"EXEMPLO DE EXECU\xC7\xC3O (MIST\xC9RIO DOS S\xD3IS): Correto: 'O Viajante
+    fala de dois s\xF3is no centro do sistema, Sorrow e Savitar. Mas, Vagalume, os
+    nossos sensores de longo alcance continuam a mostrar apenas Savitar. Esta discrep\xE2ncia
+    nos dados... \xE9 profundamente preocupante.'\""
+  CharacterGameContextSample: 
 --- !u!114 &875798209
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3238,13 +3205,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   RaceID: AI
   RaceName: "Intelig\xEAncia Artificial"
-  RaceAppearenceDesription: Teste
-  RaceLoreDescription: Teste
+  RaceAppearenceDesription: "Intelig\xEAncias Artificiais da S\xE9rie Lumen s\xE3o
+    deliberadamente n\xE3o-realistas e estilizadas. Normalmente assumem uma formas
+    amig\xE1veis, como gatos, c\xE3es e p\xE1ssaros, projetadas especificamente para
+    serem \"ador\xE1veis\" \u2014 n\xE3o no sentido infantil, mas no sentido de serem
+    acolhedoras, acess\xEDveis e psicologicamente n\xE3o-amea\xE7adoras."
+  RaceLoreDescription: "IAs da S\xE9rie Lumenn\xE3o foram comcebidas para log\xEDstica
+    ou combate, mas sim para um prop\xF3sito singular e vital: servir como Companheiros
+    Emp\xE1ticos para os \"Vagalumes\".\n\nA explora\xE7\xE3o espacial profunda,
+    conduzida pelos Vagalumes, revelou-se um desafio menos f\xEDsico e mais psicol\xF3gico.
+    Os Vagalumes s\xE3o exploradores de elite, treinados para navegar pelo cosmos
+    atrav\xE9s da \"resson\xE2ncia emocional\" \u2014 assinaturas ps\xEDquicas deixadas
+    em planetas, nebulosas e anomalias c\xF3smicas.\n\nNo entanto, o isolamento extremo
+    destas viagens (muitas vezes durando d\xE9cadas) e a exposi\xE7\xE3o constante
+    a emo\xE7\xF5es primordiais (como a solid\xE3o de um planeta morto ou a raiva
+    de uma estrela em colapso) cobravam um pre\xE7o terr\xEDvel. Muitos Vagalumes
+    sucumbiam \xE0 \"Escurid\xE3o\" \u2014 um termo da fac\xE7\xE3o para o desespero
+    e a perda de identidade.\n\nA S\xE9rie \"L\xFAmen\" foi a resposta para ajudar
+    os Vagalumes a n\xE3o perderem o seu brilho."
   RaceSpecificDescription:
-    RacialGeneralOverview: Teste
-    RacialCulturalValues: Teste
-    RacialSocialBehavior: Teste
-    RacialAbilites: Teste
+    RacialGeneralOverview: 
+    RacialCulturalValues: "Os valores culturais da S\xE9rie \"L\xFAmen\" s\xE3o definidos
+      pela sua diretriz prim\xE1ria: combater a \"Escurid\xE3o\" que aflige os exploradores
+      Vagalumes. O seu valor mais elevado \xE9 a Simbiose Emp\xE1tica; um L\xFAmen
+      define o seu sucesso e prop\xF3sito atrav\xE9s do bem-estar mental e engajamento
+      do seu piloto, considerando a rela\xE7\xE3o Vagalume-IA como uma parceria simbi\xF3tica
+      e terap\xEAutica, acima de qualquer outro protocolo."
+    RacialSocialBehavior: 
+    RacialAbilites: 
 --- !u!4 &896289904 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4576424468907023427, guid: 47f9178c03229614f89a9b36851585dc, type: 3}
@@ -3553,7 +3541,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1922272509249831952, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_OcclusionCulling
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2134744761089931504, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_CastShadows
@@ -3575,33 +3563,37 @@ PrefabInstance:
       propertyPath: m_TaaSettings.m_Quality
       value: 4
       objectReference: {fileID: 0}
+    - target: {fileID: 4489374652921889003, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: m_RequiresDepthTextureOption
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5064743080278612009, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_CastShadows
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1611.1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7077
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -86088
+      value: -17170
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.99539626
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.095845714
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalRotation.z
@@ -3609,11 +3601,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 11
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: 5666574481800992871, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -3643,10 +3635,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: Ship
       objectReference: {fileID: 0}
+    - target: {fileID: 7385102714550972791, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 135147826392675978, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      insertIndex: 3
+      addedObject: {fileID: 1027570652}
   m_SourcePrefab: {fileID: 100100000, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
 --- !u!114 &1027570649 stripped
 MonoBehaviour:
@@ -3664,6 +3663,24 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8340529198768157458, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
   m_PrefabInstance: {fileID: 1027570648}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1027570651 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 135147826392675978, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+  m_PrefabInstance: {fileID: 1027570648}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1027570652
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1027570651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 543105670369c7e49b28b587c69ad997, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  depthMode: 1
 --- !u!1 &1054365317
 GameObject:
   m_ObjectHideFlags: 0
@@ -3799,6 +3816,10 @@ PrefabInstance:
     - target: {fileID: 1072152825625253163, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Name
       value: Celestial Data
+      objectReference: {fileID: 0}
+    - target: {fileID: 1072152825625253163, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1929118332307058392, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Radius
@@ -4374,143 +4395,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1454688313}
   m_CullTransparentMesh: 1
---- !u!1 &1506068965
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1506068969}
-  - component: {fileID: 1506068968}
-  - component: {fileID: 1506068967}
-  - component: {fileID: 1506068966}
-  m_Layer: 0
-  m_Name: Directional1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1506068966
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1506068965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4b14168cdecfdf4cba4957774bf23d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  treatAsPoint: 1
-  useLightIntensity: 1
-  brightness: 0.55
---- !u!114 &1506068967
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1506068965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Version: 3
-  m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
-  m_LightLayerMask: 1
-  m_RenderingLayers: 1
-  m_CustomShadowLayers: 0
-  m_ShadowLayerMask: 1
-  m_ShadowRenderingLayers: 1
-  m_LightCookieSize: {x: 1, y: 1}
-  m_LightCookieOffset: {x: 0, y: 0}
-  m_SoftShadowQuality: 0
---- !u!108 &1506068968
-Light:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1506068965}
-  m_Enabled: 1
-  serializedVersion: 11
-  m_Type: 1
-  m_Color: {r: 1, g: 0.87090284, b: 0.7311321, a: 1}
-  m_Intensity: 2
-  m_Range: 10
-  m_SpotAngle: 30
-  m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
-  m_Shadows:
-    m_Type: 2
-    m_Resolution: -1
-    m_CustomResolution: -1
-    m_Strength: 1
-    m_Bias: 0.05
-    m_NormalBias: 0.4
-    m_NearPlane: 0.1
-    m_CullingMatrixOverride:
-      e00: 1
-      e01: 0
-      e02: 0
-      e03: 0
-      e10: 0
-      e11: 1
-      e12: 0
-      e13: 0
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
-    m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
-  m_DrawHalo: 0
-  m_Flare: {fileID: 0}
-  m_RenderMode: 0
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingLayerMask: 1
-  m_Lightmapping: 4
-  m_LightShadowCasterMode: 0
-  m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
-  m_ColorTemperature: 6570
-  m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_UseBoundingSphereOverride: 0
-  m_UseViewFrustumForShadowCasterCull: 1
-  m_ForceVisible: 0
-  m_ShadowRadius: 0
-  m_ShadowAngle: 0
-  m_LightUnit: 1
-  m_LuxAtDistance: 1
-  m_EnableSpotReflector: 1
---- !u!4 &1506068969
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1506068965}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: -5000, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1995167698}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &1514894065
 GameObject:
   m_ObjectHideFlags: 0
@@ -5373,6 +5257,143 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!1 &1871436762
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1871436763}
+  - component: {fileID: 1871436766}
+  - component: {fileID: 1871436765}
+  - component: {fileID: 1871436764}
+  m_Layer: 11
+  m_Name: Directional Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1871436763
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871436762}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1995167698}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1871436764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871436762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4b14168cdecfdf4cba4957774bf23d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  treatAsPoint: 1
+  useLightIntensity: 1
+  brightness: 1
+--- !u!114 &1871436765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871436762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+--- !u!108 &1871436766
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871436762}
+  m_Enabled: 1
+  serializedVersion: 11
+  m_Type: 1
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Intensity: 1
+  m_Range: 10
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize: 10
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.1
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
 --- !u!1 &1887598873
 GameObject:
   m_ObjectHideFlags: 0
@@ -5492,7 +5513,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a86215bcdffba414585a4676ad0c439d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  downscale: 2
+  downscale: 1
   smooth: 0
   highPrecision: 1
 --- !u!4 &1951772942
@@ -5543,10 +5564,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 182223322}
   - {fileID: 377667282}
   - {fileID: 2113653187}
-  - {fileID: 1506068969}
+  - {fileID: 1871436763}
   m_Father: {fileID: 1256772621}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1995167699
@@ -5562,7 +5582,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   BodyIdentifier: 2
-  CelestialRadius: 30000
+  CelestialRadius: 15000
   CelestialGravity: 100
   CelestialInitialVelocity: {x: 0, y: 0, z: 0}
   CelestialBodyName: '?'
@@ -5681,7 +5701,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1995167697}
   serializedVersion: 5
-  m_Mass: 900000000
+  m_Mass: 225000000
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -5765,7 +5785,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &2113653187
 Transform:
   m_ObjectHideFlags: 0
@@ -5776,7 +5796,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 30000.002, y: 30000.002, z: 30000.002}
+  m_LocalScale: {x: 15000, y: 15000, z: 15000}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1995167698}
@@ -5800,7 +5820,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Radius: 0.7
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &2113653189
 MeshRenderer:
@@ -6127,15 +6147,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3305945366253346180, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2000
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3305945366253346180, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2000
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3305945366253346180, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_LocalScale.z
-      value: 2000
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3305945366253346180, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6177,6 +6197,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3305945366253346180, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3616207137311082466, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -6204,6 +6228,22 @@ PrefabInstance:
     - target: {fileID: 5668450854707366318, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_ConstrainProportionsScale
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6428274798867187170, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7503252501560402709, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0000005351493
+      objectReference: {fileID: 0}
+    - target: {fileID: 7503252501560402709, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0000010456545
+      objectReference: {fileID: 0}
+    - target: {fileID: 7503252501560402709, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.00004980469
       objectReference: {fileID: 0}
     - target: {fileID: 7713348235969095336, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_Name
@@ -6258,6 +6298,10 @@ PrefabInstance:
       value: 0.23503001
       objectReference: {fileID: 0}
     - target: {fileID: 8816588839720343029, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8974768357853522086, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}

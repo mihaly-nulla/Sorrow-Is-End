@@ -29,18 +29,18 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _DiscInnerRadius: 0.3
+    - _DiscInnerRadius: 0.38
     - _DiscOuterRadius: 1
     - _DiscSpeed: 0.5
     - _DiscWidth: 0.1
     - _DopplerBeamingFactor: 80
-    - _GConst: 1250
+    - _GConst: 1363.47
     - _HueRadius: 0.272
     - _HueShiftFactor: -0.03
-    - _SSRadius: 0.2
-    - _StepSize: 1000
+    - _SSRadius: 0.092
+    - _StepSize: 200
     - _Steps: 256
     m_Colors:
-    - _DiscColor: {r: 47.93726, g: 18.252907, b: 2.9395504, a: 1}
+    - _DiscColor: {r: 33.81132, g: 6.112728, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

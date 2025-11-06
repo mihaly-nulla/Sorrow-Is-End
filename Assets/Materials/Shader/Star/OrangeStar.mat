@@ -51,13 +51,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _CellDensity: 50
+    - _CellDensity: 500
     - _CellSpeed: 1.5
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _SolarFlareStrength: 2.5
+    - _SolarFlareStrength: 30
     m_Colors:
-    - _BaseColor: {r: 1.1443313, g: 0.48271263, b: 0, a: 1}
-    - _CellColor: {r: 3.9999998, g: 0.3104242, b: 0, a: 1}
+    - _BaseColor: {r: 1.1443313, g: 0.29135597, b: 0, a: 1}
+    - _CellColor: {r: 9.068457, g: 2.6526868, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

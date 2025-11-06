@@ -123,6 +123,73 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: Temperature
+      value: 32
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentID
+      value: sonifera2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentName
+      value: Sonifera II
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentType
+      value: Planeta
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentDescription
+      value: "Descri\xE7\xE3o do Viajante:\n\nNomeei este pequeno planeta de Sonifera
+        II. \xC9 o menor planeta rochoso que encontro nesta viagem, e ele \xE9 a
+        pr\xF3pria defini\xE7\xE3o de Saudade.\n\nEmbora seja pequenino, o que mais
+        sinto \xE9 o peso. \xC9 um peso opressor, n\xE3o da gravidade de um gigante,
+        mas da pr\xF3pria emo\xE7\xE3o. Ele orbita sozinho, olhando para Sorrow e
+        Savitar, sem nenhum outro companheiro.\n\nSua atmosfera \xE9 de um azul-escuro
+        profundo e denso, que me lembra um oceano noturno. O terreno, composto por
+        rochas com alta concentra\xE7\xE3o de \xD3xidos de Ferro e Silicato, tem
+        um tom de marrom-\xE9bano que \xE9 quase preto, de luto. Minhas an\xE1lises
+        confirmam a densidade: a atmosfera \xE9 rica em Metano e Hidrog\xEAnio, o
+        que, junto ao azul, explica o manto de melancolia do planeta."
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentHistoryTheory
+      value: "Sonifera II \xE9 um mundo marcado pela fatalidade e pelo isolamento.
+        Os dados de densidade mostram que o planeta \xE9 sustentado por um n\xFAcleo
+        incrivelmente pesado. Metaforicamente, essa gravidade alta seria equivalente
+        ao sentimento predominante: Tristeza.\n\nA trag\xE9dia deste mundo \xE9 atribu\xEDda
+        \xE0 proximidade com Sorrow e Savitar. Por \xE9ons, o planeta esteve indefeso
+        contra a f\xFAria dos raios c\xF3smicos desses astros g\xEAmeos. Essa radia\xE7\xE3o
+        n\xE3o apenas esterilizou qualquer chance de vida complexa, mas tamb\xE9m
+        bombardeou a superf\xEDcie rochosa, fixando a tonalidade marrom-\xE9bano
+        como uma cicatriz eterna.\n\nApesar da atmosfera opressiva, existe um instante
+        onde, ao me inclinar contra o peso da alta gravidade e olhar na dire\xE7\xE3o
+        de Sorrow e Savitar, a luz da dupla estelar \xE9 filtrada por uma camada
+        de aeross\xF3is de Sulfa-Di\xF3xido de Enxofre. O azul da melancolia cede,
+        e o mundo \xE9 brevemente banhado em um lindo brilho dourado. N\xE3o \xE9
+        um sinal de esperan\xE7a, mas sim um vest\xEDgio qu\xEDmico de um potencial
+        perdido; a lembran\xE7a dolorosa de um mundo radiante que Sonifera II poderia
+        ter sido.\n\nBom, esse brilho simboliza uma saudade destilada, triste, sem
+        poder voltar para casa...\n\nTentarei utilizar esse sentimento como fonte
+        de combust\xEDvel para a nave."
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: PredominantElements.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[0]'
+      value: Ferro
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[1]'
+      value: "Sil\xEDcio"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[2]'
+      value: Enxofre
+      objectReference: {fileID: 0}
     - target: {fileID: 7768075097429165150, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

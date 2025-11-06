@@ -29,8 +29,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3567911293992274729}
-  - {fileID: 4637724680834269886}
+  - {fileID: 6959156724760871228}
+  - {fileID: 229228985408529052}
   - {fileID: 2871207288831747105}
   - {fileID: 8679137132680609815}
   - {fileID: 5322586945612314014}
@@ -41,7 +41,7 @@ Transform:
   - {fileID: 3961535420700223924}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &3968777796450204163
+--- !u!1001 &3154774705083124022
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -49,113 +49,47 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8599790164162132426}
     m_Modifications:
-    - target: {fileID: 3347105544883493813, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 1326244594543799042, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_Name
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: Temperature
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: EnvironmentID
-      value: duval
-      objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: EnvironmentName
-      value: Duval
-      objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: EnvironmentType
-      value: Planeta
-      objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: EnvironmentDescription
-      value: "Duval \xE9 o primeiro planeta rochoso do sistema. Ainda que pequenino,
-        Duval remete a uma Tristeza profunda e solit\xE1ria, como o tom azul escuro
-        de sua densa atmosfera. Duval n\xE3o possui nenhum companheiro pr\xF3ximo,
-        a n\xE3o ser Sorrow e Savitar, os astros no centro do sistema. Ele possui
-        um terreno majoritariamente composto por rochas com alta concentra\xE7\xE3o
-        de \xD3xidos de Ferro e Silicato, num tom de um marrom escuro. Sua atmosfera
-        possui altas concentra\xE7\xF5es de Metano e Hidrog\xEAnio, o que poderia
-        explicar a sua colora\xE7\xE3o."
-      objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: EnvironmentHistoryTheory
-      value: "Duval \xE9 um mundo marcado pela fatalidade e pelo isolamento. Os dados
-        de densidade, coletados pelo \xFAltimo Vagalume a penetrar sua densa atmosfera
-        azul-marinho, sugerem que o planeta \xE9 sustentado por um n\xFAcleo incrivelmente
-        denso e pesado. Metaforicamente, essa gravidade \xE9 o peso da Tristeza que
-        Duval n\xE3o consegue abandonar. \n\nA trag\xE9dia do planeta \xE9 atribu\xEDda
-        ao seu vizinho orbital mais pr\xF3ximo e influente: a dupla estelar Sorrow
-        e Savitar. Por \xE9ons, Duval esteve indefeso contra a f\xFAria dos raios
-        c\xF3smicos emanados desses astros g\xEAmeos. A radia\xE7\xE3o n\xE3o apenas
-        esterilizou qualquer chance de desenvolvimento de vida complexa, mas tamb\xE9m
-        bombardeou a superf\xEDcie rochosa, fixando a sua tonalidade num tom marrom-\xE9bano.\n\nRelatos
-        do Vagalume:\n\nO legado de Duval reside na beleza de sua afli\xE7\xE3o.
-        O Vagalume relatou que, apesar da atmosfera opressiva, existe um momento
-        de beleza insustent\xE1vel. Ao se inclinar contra o peso da alta gravidade
-        e olhar na dire\xE7\xE3o de Sorrow e Savitar, a luz da dupla estelar \xE9
-        filtrada pelos aeross\xF3is de Sulfa-Di\xF3xido de Enxofre. O azul da melancolia
-        cede e o mundo \xE9 brevemente banhado em um lindo brilho dourado. N\xE3o
-        \xE9 um sinal de esperan\xE7a, mas sim um vest\xEDgio qu\xEDmico de um potencial
-        perdido; a lembran\xE7a de um mundo radiante que Duval poderia ter sido.
-        \xC9 a beleza da saudade destilada: a vis\xE3o fugaz e dolorosa de um passado
-        que jamais poder\xE1 retornar."
-      objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: PredominantElements.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: 'PredominantElements.Array.data[0]'
-      value: Ferro
-      objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: 'PredominantElements.Array.data[1]'
-      value: "Sil\xEDcio"
-      objectReference: {fileID: 0}
-    - target: {fileID: 8448711875089206698, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-      propertyPath: 'PredominantElements.Array.data[2]'
-      value: Enxofre
-      objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
@@ -163,11 +97,11 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: e8e7401e50050ee44922a99376df1875, type: 3}
---- !u!4 &4637724680834269886 stripped
+  m_SourcePrefab: {fileID: 100100000, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
+--- !u!4 &6959156724760871228 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
-  m_PrefabInstance: {fileID: 3968777796450204163}
+  m_CorrespondingSourceObject: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
+  m_PrefabInstance: {fileID: 3154774705083124022}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4252602401630276205
 PrefabInstance:
@@ -541,6 +475,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3509254562137619063, guid: 840dc8bb2a3bd634f8de725ec86cba02, type: 3}
   m_PrefabInstance: {fileID: 8262263328244849781}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8386000381163919905
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8599790164162132426}
+    m_Modifications:
+    - target: {fileID: 3347105544883493813, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_Name
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+--- !u!4 &229228985408529052 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8597209400541673661, guid: e8e7401e50050ee44922a99376df1875, type: 3}
+  m_PrefabInstance: {fileID: 8386000381163919905}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8796644632725841449
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -602,144 +598,6 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 171568426340116030, guid: 9d4d75a32198b16479947f3594e680bb, type: 3}
   m_PrefabInstance: {fileID: 8796644632725841449}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &8851863145669002019
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 8599790164162132426}
-    m_Modifications:
-    - target: {fileID: 1326244594543799042, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_Name
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: Temperature
-      value: 10
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: EnvironmentID
-      value: tempor
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: EnvironmentName
-      value: Tempor
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: EnvironmentType
-      value: Planeta
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: EnvironmentDescription
-      value: "Tempor \xE9 o primeiro planeta rochoso do sistema, um pequenino sombrio
-        que orbita solit\xE1rio pr\xF3ximo de Savitar e Sorrow. Ele \xE9 um planeta
-        que remete uma Tristeza profunda, pesada, como a sua tempestade. Condenado
-        a uma solid\xE3o primordial sem o consolo de uma lua, possui um terreno composto
-        por rochas \xEDgneas escuras, cobertas por musgos ocasionais. A paisagem
-        \xE9 desolada, mas estranhamente plana, e possui uma atmosfera tomada por
-        um tom lil\xE1s-escuro decorrente de uma alta concentra\xE7\xE3o de Iodo."
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: EnvironmentHistoryTheory
-      value: "Tempor nasceu em uma \xF3rbita de isolamento, e sua hist\xF3ria geol\xF3gica
-        reflete essa solid\xE3o. Por incont\xE1veis eras, os dados levam a crer que
-        o planeta foi um mon\xF3lito de rocha \xEDgnea, com sua atmosfera de Iodo
-        agindo como um manto venenoso de melancolia. Os ventos carregavam apenas
-        a poeira escura de sua pr\xF3pria superf\xEDcie, e a metade sob a Grande
-        Tempestade era considerada um dom\xEDnio de tristeza irrevers\xEDvel. \n\nNo
-        entanto, o \xFAltimo dos nossos Vagalumes que esteve aqui, descreveu esse
-        planeta como uma fonte para um curioso paradoxo. Aparentemente, a planicidade
-        do terreno n\xE3o \xE9 resultado de um processo de eros\xE3o, mas sim de
-        uma uniformidade geol\xF3gica milenar! Al\xE9m disso,  os dados registrados
-        por esse Vagalume levam a crer que os musgos n\xE3o s\xE3o formas de vida
-        primitivas, mas sim formas de vida resilientes que foram capazes de se adaptar
-        \xE1 penumbra. Eles crescem em padr\xF5es lentos e teimosos, e sua bioqu\xEDmica
-        est\xE1 lentamente, e quase imperceptivelmente, neutralizando fra\xE7\xF5es
-        de Iodo perto do solo."
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: PredominantElements.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: 'PredominantElements.Array.data[0]'
-      value: Iodo
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: 'PredominantElements.Array.data[1]'
-      value: Carbono
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: 'PredominantElements.Array.data[2]'
-      value: "Oxig\xEAnio"
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: EnvironmentCharacteristics.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: 'EnvironmentCharacteristics.Array.data[0]'
-      value: Atmosfera de Iodo
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: 'EnvironmentCharacteristics.Array.data[1]'
-      value: "Presen\xE7a de vida"
-      objectReference: {fileID: 0}
-    - target: {fileID: 5272395763115425053, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: 'EnvironmentCharacteristics.Array.data[2]'
-      value: Terreno rochoso plano
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
---- !u!4 &3567911293992274729 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5430187533826426890, guid: 1544b05650e657449a2f6c07911e20ac, type: 3}
-  m_PrefabInstance: {fileID: 8851863145669002019}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8913648295971542952
 PrefabInstance:

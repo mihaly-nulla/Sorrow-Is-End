@@ -52,10 +52,10 @@ Material:
     m_Ints: []
     m_Floats:
     - _CellDensity: 500
-    - _CellSpeed: 1.5
+    - _CellSpeed: 0.5
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _SolarFlareStrength: 30
+    - _SolarFlareStrength: 15
     m_Colors:
     - _BaseColor: {r: 1.1443313, g: 0.29135597, b: 0, a: 1}
     - _CellColor: {r: 9.068457, g: 2.6526868, b: 0, a: 1}

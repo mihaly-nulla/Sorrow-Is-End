@@ -425,6 +425,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: 7
       objectReference: {fileID: 0}
+    - target: {fileID: 5574611996437703193, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
+      propertyPath: color.b
+      value: 0.8235294
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768285689210953434, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
+      propertyPath: ozoneColor.b
+      value: 0.043137252
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768285689210953434, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
+      propertyPath: ozoneColor.g
+      value: 0.42837223
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768285689210953434, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
+      propertyPath: ozoneColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768285689210953434, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
+      propertyPath: rayleighColor.b
+      value: 0.1716981
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768285689210953434, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
+      propertyPath: rayleighColor.g
+      value: 0.6399293
+      objectReference: {fileID: 0}
     - target: {fileID: 8152059092011521887, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -464,6 +488,36 @@ PrefabInstance:
     - target: {fileID: 8152059092011521887, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8309519839943811656, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
+      propertyPath: EnvironmentID
+      value: mango
+      objectReference: {fileID: 0}
+    - target: {fileID: 8309519839943811656, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
+      propertyPath: EnvironmentName
+      value: Mango
+      objectReference: {fileID: 0}
+    - target: {fileID: 8309519839943811656, guid: f41950fe3fe43db4b8205019bd1bb072, type: 3}
+      propertyPath: EnvironmentHistoryTheory
+      value: "Relatos do Viajante:\n\nMinhas an\xE1lises confirmam: Mango superou
+        sozinho uma s\xE9rie de situa\xE7\xF5es extremas. A Calma que sentimos aqui
+        n\xE3o \xE9 inata; \xE9 o resultado de uma batalha vencida.\n\nAs informa\xE7\xF5es
+        geol\xF3gicas mostram que, no passado, Mango esteve \xE0 beira de se tornar
+        uma esfera de rochas ferventes por conta da radia\xE7\xE3o emitida por Sorrow
+        e Savitar, os s\xF3is g\xEAmeos. Ainda assim, o planeta se protegeu com uma
+        camada de poeira que nos d\xE1 o tom alaranjado suave da atmosfera que \xE9,
+        na verdade, uma vasta concentra\xE7\xE3o de \xD3xido de Ferro em aerossol
+        \u2014 basicamente, ferrugem suspensa. Um trof\xE9u da sua estabilidade clim\xE1tica.\n\nMinha
+        companheira de bordo notou algo incr\xEDvel. N\xE3o detectamos \xE1gua l\xEDquida,
+        mas a vida org\xE2nica prospera. O ac\xFAmulo do \xD3xido de Ferro permitiu
+        que o vapor de \xE1gua se condensasse, e isso deu in\xEDcio a um lento e
+        paciente processo biol\xF3gico. Essa vegeta\xE7\xE3o rasteira, com acesso
+        a grandes quantidades de Mon\xF3xido de Carbono, conseguiu, por fotoss\xEDntese
+        persistente, convert\xEA-lo em Oxig\xEAnio. \xC9 assim que o ar se tornou
+        respir\xE1vel. O planeta, com a ajuda de sua vida simples, limpou-se e criou
+        a sua pr\xF3pria zona de conforto.\n\nPara mim, esse lugar transmite Calma,
+        uma paz que me faz querer ficar mais um pouco. Ser\xE1 uma \xF3tima fonte
+        de combust\xEDvel para a nave!\n\n"
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

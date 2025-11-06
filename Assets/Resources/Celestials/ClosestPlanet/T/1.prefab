@@ -119,6 +119,76 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: Temperature
+      value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentID
+      value: tempor
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentName
+      value: Tempor
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentType
+      value: Planeta
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentDescription
+      value: "Descri\xE7\xE3o do Viajante:\n\nQuando aterrissei nesse planeta imediatamente
+        pude sentir todo o seu peso.  Bom, n\xE3o parecia necessariamente ser a gravidade
+        do seu n\xFAcleo ou a atra\xE7\xE3o de Sorrow e Savitar, mas sim da emo\xE7\xE3o
+        que esse lugar transmite. Uma Tristeza profunda... \xC9 um lugar que te exaure
+        antes mesmo de voc\xEA tirar os p\xE9s da rampa.\n\nDei o nome de Tempor
+        por conta do grante temporal que assola metade do planeta. Suas nuvens levemente
+        amareladas se combinam com sua densa atmosfera lil\xE1s-escuro, consequ\xEAncia
+        da alta concentra\xE7\xE3o de Vapor de Iodo.  O ar \xE9 t\xF3xico; n\xE3o
+        consigo respirar sem o meu traje de prote\xE7\xE3o, ou o sistema de sobreviv\xEAncia
+        da nave.\n\nTempor n\xE3o possui nenhuma lua,  e isso s\xF3 aumenta a sensa\xE7\xE3o
+        de isolamento. O terreno, composto por rochas \xEDgneas escuras, \xE9 duro
+        e frio sob meus p\xE9s, pontuado apenas por musgos ocasionais de cor apagada.
+        A paisagem \xE9 desolada e majoritariamente plana."
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentHistoryTheory
+      value: "Relatos do Viajante:\n\nPelas minhas an\xE1lises, Tempor sempre foi
+        assim. Os dados geol\xF3gicos indicam que o planeta tem sido um mon\xF3lito
+        de rocha \xEDgnea por incont\xE1veis eras. A atmosfera de Iodo agiu como
+        um filtro, garantindo que o planeta permanecesse em uma penumbra venenosa
+        de melancolia, e os ventos sempre carregaram apenas a poeira de sua pr\xF3pria
+        superf\xEDcie.\n\nSurpreendentemente no entanto, existe uma luz em meio a
+        toda essa carga emocional, moldada em um curioso paradoxo: A planicidade
+        do terreno n\xE3o \xE9 resultado da eros\xE3o; \xE9 uma uniformidade geol\xF3gica
+        milenar.\n\nAl\xE9m disso, aqueles musgos ocasionais n\xE3o s\xE3o primitivos.
+        Os dados que a minha companheira de bordo coletou indicam que s\xE3o formas
+        de vida resilientes que se adptaram \xE0 penumbra. Eles crescem em padr\xF5es
+        lentos e teimosos, e a bioqu\xEDmica deles est\xE1 lentamente, e quase imperceptivelmente,
+        neutralizando fra\xE7\xF5es de Iodo perto do solo.\n\nPor mais triste que
+        seja, poderei usar esse peso emocional do planeta como combust\xEDvel, para
+        ficar mais pr\xF3ximo de deixar esse sistema."
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: PredominantElements.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[0]'
+      value: Iodo
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[1]'
+      value: Carbono
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[2]'
+      value: "Silicato de Alum\xEDnio"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[3]'
+      value: "Oxig\xEAnio"
+      objectReference: {fileID: 0}
     - target: {fileID: 7768075097429165150, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

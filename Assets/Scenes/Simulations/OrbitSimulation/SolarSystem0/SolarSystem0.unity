@@ -14156,7 +14156,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4b14168cdecfdf4cba4957774bf23d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  treatAsPoint: 0
+  treatAsPoint: 1
   useLightIntensity: 1
   brightness: 1
 --- !u!114 &1871436765

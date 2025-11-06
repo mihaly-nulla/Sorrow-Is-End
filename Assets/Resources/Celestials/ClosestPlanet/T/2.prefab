@@ -155,24 +155,24 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: EnvironmentHistoryTheory
-      value: "Sonifera II \xE9 um mundo marcado pela fatalidade e pelo isolamento.
-        Os dados de densidade mostram que o planeta \xE9 sustentado por um n\xFAcleo
-        incrivelmente pesado. Metaforicamente, essa gravidade alta seria equivalente
-        ao sentimento predominante: Tristeza.\n\nA trag\xE9dia deste mundo \xE9 atribu\xEDda
-        \xE0 proximidade com Sorrow e Savitar. Por \xE9ons, o planeta esteve indefeso
-        contra a f\xFAria dos raios c\xF3smicos desses astros g\xEAmeos. Essa radia\xE7\xE3o
-        n\xE3o apenas esterilizou qualquer chance de vida complexa, mas tamb\xE9m
-        bombardeou a superf\xEDcie rochosa, fixando a tonalidade marrom-\xE9bano
-        como uma cicatriz eterna.\n\nApesar da atmosfera opressiva, existe um instante
-        onde, ao me inclinar contra o peso da alta gravidade e olhar na dire\xE7\xE3o
-        de Sorrow e Savitar, a luz da dupla estelar \xE9 filtrada por uma camada
-        de aeross\xF3is de Sulfa-Di\xF3xido de Enxofre. O azul da melancolia cede,
-        e o mundo \xE9 brevemente banhado em um lindo brilho dourado. N\xE3o \xE9
-        um sinal de esperan\xE7a, mas sim um vest\xEDgio qu\xEDmico de um potencial
-        perdido; a lembran\xE7a dolorosa de um mundo radiante que Sonifera II poderia
-        ter sido.\n\nBom, esse brilho simboliza uma saudade destilada, triste, sem
-        poder voltar para casa...\n\nTentarei utilizar esse sentimento como fonte
-        de combust\xEDvel para a nave."
+      value: "Relatos do Viajante:\n\nSonifera II \xE9 um mundo marcado pela fatalidade
+        e pelo isolamento. Os dados de densidade mostram que o planeta \xE9 sustentado
+        por um n\xFAcleo incrivelmente pesado. Metaforicamente, essa gravidade alta
+        seria equivalente ao sentimento predominante: Tristeza.\n\nA trag\xE9dia
+        deste mundo \xE9 atribu\xEDda \xE0 proximidade com Sorrow e Savitar. Por
+        \xE9ons, o planeta esteve indefeso contra a f\xFAria dos raios c\xF3smicos
+        desses astros g\xEAmeos. Essa radia\xE7\xE3o n\xE3o apenas esterilizou qualquer
+        chance de vida complexa, mas tamb\xE9m bombardeou a superf\xEDcie rochosa,
+        fixando a tonalidade marrom-\xE9bano como uma cicatriz eterna.\n\nApesar
+        da atmosfera opressiva, existe um instante onde, ao me inclinar contra o
+        peso da alta gravidade e olhar na dire\xE7\xE3o de Sorrow e Savitar, a luz
+        da dupla estelar \xE9 filtrada por uma camada de aeross\xF3is de Sulfa-Di\xF3xido
+        de Enxofre. O azul da melancolia cede, e o mundo \xE9 brevemente banhado
+        em um lindo brilho dourado. N\xE3o \xE9 um sinal de esperan\xE7a, mas sim
+        um vest\xEDgio qu\xEDmico de um potencial perdido; a lembran\xE7a dolorosa
+        de um mundo radiante que Sonifera II poderia ter sido.\n\nBom, esse brilho
+        simboliza uma saudade destilada, triste, sem poder voltar para casa...\n\nTentarei
+        utilizar esse sentimento como fonte de combust\xEDvel para a nave."
       objectReference: {fileID: 0}
     - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: PredominantElements.Array.size

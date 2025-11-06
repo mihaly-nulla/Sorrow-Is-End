@@ -36,11 +36,11 @@ public class CelestialSpawner : MonoBehaviour
         {
             // Escolhe um prefab aleatoriamente e o ativa
             int randomIndex = Random.Range(0, variants.Length);
-            variants[randomIndex].gameObject.SetActive(true);
+            variants[0].gameObject.SetActive(true);
 
             Debug.Log($"Variante '{variants[randomIndex].name}' da emoção '{emotionToLoad}' ativada com sucesso.");
             //return variants[randomIndex].GetComponent<CelestialData>();
-            return variants[1].GetComponent<CelestialData>();
+            return variants[0].GetComponent<CelestialData>();
         }
         else
         {

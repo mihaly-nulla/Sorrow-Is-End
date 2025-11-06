@@ -135,6 +135,23 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentID
+      value: hyveron
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentName
+      value: Hyveron
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentDescription
+      value: "Descri\xE7\xE3o do Viajante:\n\nEste planeta \xE9 no m\xEDnimo... estranho.
+        Visto da \xF3rbita, \xE9 poss\xEDvel notar padr\xF5es que se destacam no
+        seu solo sombrio.\nEste planeta, que batizei de L\xE1crima, \xE9 a manifesta\xE7\xE3o
+        da tristeza na sua forma mais crua e geol\xF3gica. De longe, ele nos atinge
+        com uma atmosfera de azul cinzento p\xE1lido \u2013 uma cor de des\xE2nimo,
+        de um c\xE9u que chora em sil\xEAncio."
+      objectReference: {fileID: 0}
     - target: {fileID: 7768075097429165150, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

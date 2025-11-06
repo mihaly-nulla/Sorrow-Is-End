@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &443429315048293297
+--- !u!1001 &1940015328423957249
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -10,20 +10,28 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 64677406196945619, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: scale
-      value: 0.138
+      value: 0.936
       objectReference: {fileID: 0}
     - target: {fileID: 64677406196945619, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: speed
-      value: 0.002
+      value: 0.0015
+      objectReference: {fileID: 0}
+    - target: {fileID: 64677406196945619, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: offset
+      value: -1.73
+      objectReference: {fileID: 0}
+    - target: {fileID: 64677406196945619, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: carveCore
+      value: 0.683
       objectReference: {fileID: 0}
     - target: {fileID: 64677406196945619, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: carveEdge
-      value: 0.865
+      value: 0.738
       objectReference: {fileID: 0}
     - target: {fileID: 64677406196945619, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: coverageTex
       value: 
-      objectReference: {fileID: 2800000, guid: 684a955cf8a3e6b42ad1ef51f07593fe, type: 3}
+      objectReference: {fileID: 2800000, guid: e8e293e98190d924892493c930c7a443, type: 3}
     - target: {fileID: 1677736111535655442, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -44,6 +52,18 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 2346
       objectReference: {fileID: 0}
+    - target: {fileID: 2764574244731825381, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2764574244731825381, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00024529774
+      objectReference: {fileID: 0}
+    - target: {fileID: 2764574244731825381, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.0999997
+      objectReference: {fileID: 0}
     - target: {fileID: 3670888348068144982, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_Name
       value: 1
@@ -54,19 +74,94 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6318921615204235544, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: color.b
-      value: 0.8584906
+      value: 0.8207288
       objectReference: {fileID: 0}
     - target: {fileID: 6318921615204235544, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: color.g
-      value: 0.8584906
+      value: 0.8509804
       objectReference: {fileID: 0}
     - target: {fileID: 6318921615204235544, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: color.r
-      value: 0.8584906
+      value: 0.78039217
       objectReference: {fileID: 0}
     - target: {fileID: 6697230988619585158, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_Layer
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: Temperature
+      value: 19
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentID
+      value: mango
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentName
+      value: Mango
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentType
+      value: Planeta
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentDescription
+      value: "Descri\xE7\xE3o do viajante:\n\nAhh, esse planeta aqui eu fiz quest\xE3o
+        de chamar de Mango! E sim, \xE9 por causa da fruta que os nossos antepassados
+        comiam bastante l\xE1 na Terra. Este \xE9, sem d\xFAvida, o mundo que me
+        obrigou a respirar fundo e sentir, pela primeira vez em muito tempo, uma
+        tranquilidade da qual eu nem lembrava a falta.\n\nA aus\xEAncia de estresse
+        \xE9 f\xEDsica aqui. Mango \xE9 rochoso, mas sua aspereza est\xE1 oculta
+        sob um v\xE9u de paz. N\xE3o h\xE1 um \xFAnico oceano vis\xEDvel; a superf\xEDcie
+        \xE9 seca, coberta por um tapete infinito de gram\xEDneas verdejantes, e
+        a geologia \xE9 t\xE3o gentil que aterrissar aqui foi como descarregar todo
+        o peso dos meus ombros.\n\nO ar... ah, o ar \xE9 um milagre! Eu mal pude
+        acreditar que consegui abrir o capacete. A atmosfera de Mango \xE9 perfeitamente
+        respir\xE1vel, com n\xEDveis de Oxig\xEAnio que nos acolhem, sem a toxicidade
+        de tantos outros mundos.\n\nA ilumina\xE7\xE3o \xE9 de uma Calma absoluta.
+        No lado voltado para o sol, a atmosfera brilha com um alaranjado suave e
+        quente, filtrado por uma fina camada de nuvens sedosas. Mas ao viajar para
+        a sombra, esse caloroso alaranjado se desfaz, e a densidade atmosf\xE9rica
+        se revela em um azul profundo e l\xEDmpido, antes de se fundir silenciosamente
+        com o preto do espa\xE7o."
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: EnvironmentHistoryTheory
+      value: "Relatos do Viajante:\n\nMinhas an\xE1lises confirmam: Mango superou
+        sozinho uma s\xE9rie de situa\xE7\xF5es extremas. A Calma que sentimos aqui
+        n\xE3o \xE9 inata; \xE9 o resultado de uma batalha vencida.\n\nAs informa\xE7\xF5es
+        geol\xF3gicas mostram que, no passado, Mango esteve \xE0 beira de se tornar
+        uma esfera de rochas ferventes por conta da radia\xE7\xE3o emitida por Sorrow
+        e Savitar, os s\xF3is g\xEAmeos. Ainda assim, o planeta se protegeu com uma
+        camada de poeira que nos d\xE1 o tom alaranjado suave da atmosfera que \xE9,
+        na verdade, uma vasta concentra\xE7\xE3o de \xD3xido de Ferro em aerossol
+        \u2014 basicamente, ferrugem suspensa. Um trof\xE9u da sua estabilidade clim\xE1tica.\n\nMinha
+        companheira de bordo notou algo incr\xEDvel. N\xE3o detectamos \xE1gua l\xEDquida,
+        mas a vida org\xE2nica prospera. O ac\xFAmulo do \xD3xido de Ferro permitiu
+        que o vapor de \xE1gua se condensasse, e isso deu in\xEDcio a um lento e
+        paciente processo biol\xF3gico. Essa vegeta\xE7\xE3o rasteira, com acesso
+        a grandes quantidades de Mon\xF3xido de Carbono, conseguiu, por fotoss\xEDntese
+        persistente, convert\xEA-lo em Oxig\xEAnio. \xC9 assim que o ar se tornou
+        respir\xE1vel. O planeta, com a ajuda de sua vida simples, limpou-se e criou
+        a sua pr\xF3pria zona de conforto.\n\nPara mim, esse lugar transmite Calma,
+        uma paz que me faz querer ficar mais um pouco. Ser\xE1 uma \xF3tima fonte
+        de combust\xEDvel para a nave!"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: PredominantElements.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[0]'
+      value: "Oxig\xEAnio"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[1]'
+      value: "Hidrog\xEAnio"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7619257059509055817, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: 'PredominantElements.Array.data[2]'
+      value: "\xD3xido de Ferro"
       objectReference: {fileID: 0}
     - target: {fileID: 7768075097429165150, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_LocalPosition.x
@@ -86,15 +181,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7768075097429165150, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7768075097429165150, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7768075097429165150, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7768075097429165150, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -119,50 +214,50 @@ PrefabInstance:
     - target: {fileID: 8107312334731647085, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: 'heightTextures.Array.data[0]'
       value: 
-      objectReference: {fileID: 2800000, guid: 22a78d284d0584347b177b84eb20c50f, type: 3}
+      objectReference: {fileID: 2800000, guid: 9c4f33617ebde424f90df065c2b5bd60, type: 3}
     - target: {fileID: 8107312334731647085, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: 'gradientTextures.Array.data[0]'
       value: 
-      objectReference: {fileID: 2800000, guid: 5a01e28ac1f85a74c8f6b66841bf3363, type: 3}
+      objectReference: {fileID: 2800000, guid: 66c6b084039d1514b861d9ca88e4ee1a, type: 3}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: height
       value: 150
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: color.b
-      value: 1
+      value: 0.9411765
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: color.g
-      value: 0.8537736
+      value: 0.9490196
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: color.r
-      value: 0.9662554
-      objectReference: {fileID: 0}
-    - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
-      propertyPath: ozoneColor.b
-      value: 0.41037738
-      objectReference: {fileID: 0}
-    - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
-      propertyPath: ozoneColor.g
-      value: 0.8214611
-      objectReference: {fileID: 0}
-    - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
-      propertyPath: ozoneColor.r
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: ozoneColor.b
+      value: 0.9905302
+      objectReference: {fileID: 0}
+    - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: ozoneColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
+      propertyPath: ozoneColor.r
+      value: 0.043137252
+      objectReference: {fileID: 0}
+    - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: rayleighColor.b
-      value: 0.7140954
+      value: 0.17254902
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: rayleighColor.g
-      value: 0.8113208
+      value: 0.6392157
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: rayleighColor.r
-      value: 0.16456035
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -171,20 +266,20 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 6697230988619585158, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 3096593994081393578}
+      addedObject: {fileID: 8037002632649652253}
   m_SourcePrefab: {fileID: 100100000, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
---- !u!1 &6545481252598338871 stripped
+--- !u!1 &5052205010023957895 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6697230988619585158, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
-  m_PrefabInstance: {fileID: 443429315048293297}
+  m_PrefabInstance: {fileID: 1940015328423957249}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &3096593994081393578
+--- !u!114 &8037002632649652253
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6545481252598338871}
+  m_GameObject: {fileID: 5052205010023957895}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e3bf08acafc2a1d4d908df95ff9629a0, type: 3}

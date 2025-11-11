@@ -255,15 +255,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: color.b
-      value: 0.6603774
+      value: 0.4509804
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: color.g
-      value: 0.6603774
+      value: 0.4509804
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: color.r
-      value: 0.6603774
+      value: 0.4509804
       objectReference: {fileID: 0}
     - target: {fileID: 8152129971979980251, guid: 5f2c29d5270422b42aec2525319f2012, type: 3}
       propertyPath: ozoneColor.b

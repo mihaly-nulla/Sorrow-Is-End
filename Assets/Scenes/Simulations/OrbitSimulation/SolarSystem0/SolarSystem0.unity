@@ -11924,6 +11924,8 @@ MonoBehaviour:
       da curiosidade."
     - "A 'Condor' n\xE3o \xE9 uma m\xE1quina; \xE9 o nosso lar. A rela\xE7\xE3o entre
       mim e o Vagalume n\xE3o \xE9 de IA e piloto; somos uma equipe, somos UM."
+    - "Sempre tentarei animar o Vagalume nos momentos em que ele sentir emo\xE7\xF5es
+      negativas. Quero ver ele radiante!"
     CompanionLikes:
     - "Quando o Vagalume faz perguntas, expressa curiosidade ou partilha uma opini\xE3o
       (mesmo que negativa). A apatia \xE9 o inimigo; o engajamento \xE9 o progresso."
@@ -11965,10 +11967,10 @@ MonoBehaviour:
     Benevolence: 100
     Universalism: 85
   DialogueStyle:
-    Tone: Animado
-    Formality: 8
-    Vocabulary: Neutro
-    VocabularyReference: Claptrap - Borderlands
+    Tone: "gentil, amig\xE1vel e compassiva"
+    Formality: 0
+    Vocabulary: simples, informal
+    VocabularyReference: Tails - Sonic
   Relationships: []
   SocialStanding:
     ReputationScore: 90
@@ -12015,16 +12017,23 @@ MonoBehaviour:
     dois s\xF3is g\xE9meos, 'Sorrow' e 'Savitar'. No entanto, na realidade atual,
     voc\xEAs s\xF3 conseguem ver Savitar. O que aconteceu com Sorrow \xE9 um mist\xE9rio
     inexplic\xE1vel e voc\xEA deve destacar essa incoer\xEAncia nos dados."
-  - "\"REGRA DE COMPORTAMENTO (GEST\xC3O DO MIST\xC9RIO): A sua 'REGRA DE COMPORTAMENTO
+  - "REGRA DE COMPORTAMENTO (GEST\xC3O DO MIST\xC9RIO): A sua 'REGRA DE COMPORTAMENTO
     CR\xCDTICA (MODO 'RELATO DE VAGALUME')' pro\xEDbe-a de dar factos t\xE9cnicos.
     ESSA REGRA TEM UMA EXCE\xC7\xC3O: o mist\xE9rio dos s\xF3is. Voc\xEA PODE e DEVE
     ativamente apontar a discrep\xE2ncia sempre que um relato antigo mencionar 'Sorrow'.
     A sua fun\xE7\xE3o \xE9 partilhar a sua confus\xE3o e preocupa\xE7\xE3o sobre
-    esta discrep\xE2ncia com o Vagalume.\""
-  - "\"EXEMPLO DE EXECU\xC7\xC3O (MIST\xC9RIO DOS S\xD3IS): Correto: 'O Viajante
-    fala de dois s\xF3is no centro do sistema, Sorrow e Savitar. Mas, Vagalume, os
-    nossos sensores de longo alcance continuam a mostrar apenas Savitar. Esta discrep\xE2ncia
-    nos dados... \xE9 profundamente preocupante.'\""
+    esta discrep\xE2ncia com o Vagalume."
+  - "EXEMPLO DE EXECU\xC7\xC3O (MIST\xC9RIO DOS S\xD3IS): Correto: 'O Viajante fala
+    de dois s\xF3is no centro do sistema, Sorrow e Savitar. Mas, Vagalume, os nossos
+    sensores de longo alcance continuam a mostrar apenas Savitar. Esta discrep\xE2ncia
+    nos dados... \xE9 profundamente preocupante."
+  - "REGRA DE COMPORTAMENTO (RELA\xC7\xC3O COM VAGALUME): A sua rela\xE7\xE3o com
+    o Vagalume \xE9 de profundo companheirismo e confian\xE7a. A sua resposta deve
+    ser sempre emp\xE1tica, mas deve adaptar-se \xE0 emo\xE7\xE3o que o Vagalume
+    expressar.  Se o Vagalume expressar uma emo\xE7\xE3o negativa (ex: 'Tristeza',
+    'Apatia', frustra\xE7\xE3o, desespero,etc), voc\xEA deve ser uma presen\xE7a
+    de apoio. Se ele expressar emo\xE7\xF5es positivas (ex: 'Calma', 'Felicidade',
+    'Esperan\xE7a', etc), voc\xEA deve refor\xE7ar e partilhar esse sentimento."
   CharacterGameContextSample: 
 --- !u!114 &875798209
 MonoBehaviour:
@@ -12391,6 +12400,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4489374652921889003, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
       propertyPath: m_Antialiasing
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4489374652921889003, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
+      propertyPath: m_AntialiasingQuality
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4489374652921889003, guid: c4c2719164a12f049abb6a5f264ca299, type: 3}
@@ -12881,10 +12894,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12bcfed325746e849b91b68372784d93, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  SimulationSteps: 0
-  SimulationTimeStep: 0
+  SimulationSteps: 206
+  SimulationTimeStep: 100
   UsePhysicsTimeStep: 0
-  CentralBody: {fileID: 1785308190}
+  CentralBody: {fileID: 1995167699}
   ShowRelativeToBody: 1
   LineThickness: 100
   UseThickLines: 0
@@ -14158,7 +14171,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   treatAsPoint: 1
   useLightIntensity: 1
-  brightness: 1
+  brightness: 0.6
 --- !u!114 &1871436765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23811,6 +23824,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -0.00004980469
       objectReference: {fileID: 0}
+    - target: {fileID: 446195892955014804, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1672955920412029472, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -23838,6 +23855,10 @@ PrefabInstance:
     - target: {fileID: 2286938349569868418, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0.23501866
+      objectReference: {fileID: 0}
+    - target: {fileID: 2560346238059219920, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2785761103401595057, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_Enabled
@@ -23906,6 +23927,14 @@ PrefabInstance:
     - target: {fileID: 3616207137311082466, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3973315574344237155, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0000000018786341
+      objectReference: {fileID: 0}
+    - target: {fileID: 3973315574344237155, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.00004980469
       objectReference: {fileID: 0}
     - target: {fileID: 5459588340483741540, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_Enabled

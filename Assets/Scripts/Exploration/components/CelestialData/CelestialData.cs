@@ -29,7 +29,8 @@ public class CelestialData : MonoBehaviour
     private void Awake()
     {
         var celestial_body = GetComponentInParent<CelestialBody>();
-        
+
+        transform.localScale = Vector3.one;
 
         if (celestial_body != null)
         {

@@ -1952,7 +1952,7 @@ PrefabInstance:
     - target: {fileID: 415971624532527858, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
       propertyPath: m_Resource
       value: 
-      objectReference: {fileID: 8300000, guid: 61867f253f37f65418a4743292354bcd, type: 3}
+      objectReference: {fileID: 8300000, guid: 40bc303a67a8e5c468fa3de23a151386, type: 3}
     - target: {fileID: 575506872221625700, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
       propertyPath: m_LocalPosition.z
       value: -7

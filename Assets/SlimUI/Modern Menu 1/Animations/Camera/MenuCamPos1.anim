@@ -37,7 +37,7 @@ AnimationClip:
         outWeight: {x: 0.33333334, y: 0.07919187, z: 0.07050497}
       - serializedVersion: 3
         time: 0.71666664
-        value: {x: -0.95400006, y: 72.325005, z: 358.345}
+        value: {x: -0.954, y: 150, z: 358.345}
         inSlope: {x: 0, y: 2.5265267, z: 0}
         outSlope: {x: 0, y: 2.5265267, z: 0}
         tangentMode: 0
@@ -72,7 +72,7 @@ AnimationClip:
         outWeight: {x: 0.13999994, y: 0.33333334, z: 0.33333334}
       - serializedVersion: 3
         time: 0.71666664
-        value: {x: 5.499524, y: -2.4446285, z: -24.067497}
+        value: {x: 5.499524, y: -2.4446285, z: 15}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
@@ -235,7 +235,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 0.71666664
-        value: -24.067497
+        value: 15
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -274,7 +274,7 @@ AnimationClip:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 0.71666664
-        value: -0.95400006
+        value: -0.954
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -313,7 +313,7 @@ AnimationClip:
         outWeight: 0.07919187
       - serializedVersion: 3
         time: 0.71666664
-        value: 72.325005
+        value: 150
         inSlope: 2.5265267
         outSlope: 2.5265267
         tangentMode: 0
@@ -379,7 +379,7 @@ AnimationClip:
     path: 
     classID: 4
     script: {fileID: 0}
-    flags: 16
+    flags: 0
   - serializedVersion: 2
     curve:
       serializedVersion: 2
@@ -391,7 +391,7 @@ AnimationClip:
     path: 
     classID: 4
     script: {fileID: 0}
-    flags: 16
+    flags: 0
   - serializedVersion: 2
     curve:
       serializedVersion: 2
@@ -403,7 +403,7 @@ AnimationClip:
     path: 
     classID: 4
     script: {fileID: 0}
-    flags: 16
+    flags: 0
   m_HasGenericRootTransform: 1
   m_HasMotionFloatCurves: 0
   m_Events: []

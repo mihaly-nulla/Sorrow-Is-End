@@ -20,10 +20,11 @@ public static class DialogueBuilder
     {
         StringBuilder prompt = new StringBuilder();
         prompt.AppendLine("Você e o jogador acabaram de entrar na órbita de um corpo celeste ainda inexplorado.");
-        prompt.AppendLine("Gere um diálogo introdutório para que o jogador faça a descrição do corpo celeste para você, dado o seu contexto de persona.");
-        prompt.AppendLine("O objetivo é, a partir da descrição emocional do jogador, buscar recuperar informações perdidas em seu sistema sobre o corpo celeste.");
-        prompt.AppendLine("Você desconhece qual emoção o Viajante anterior sentiu, apenas sabe que ele visitou esse corpo celeste.");
-        prompt.AppendLine($"- Contexto e Regras -");
+        prompt.AppendLine("Gere um diálogo introdutório para que o jogador faça a descrição do corpo celeste para você, dado o seu contexto \"CONTEXTO E REGRAS\".");
+        prompt.AppendLine("O objetivo é, a partir da descrição emocional do jogador, cruzar com dados antigos aos quais você possui acesso na base de dados dos \"Vagalumes\", para descobrir qual corpo celeste vocês estão observando.");
+        prompt.AppendLine("Você desconhece qual emoção o Viajante anterior sentiu, e apenas sabe que ele visitou esse corpo celeste.");
+        prompt.AppendLine("Você deve respeitar TODAS as suas definições de personagem, personalidade, contexto, relações e vocabulários.");
+        prompt.AppendLine($"- CONTEXTO E REGRAS -");
         prompt.AppendLine(companionContext);
         return prompt.ToString();
     }
@@ -32,14 +33,15 @@ public static class DialogueBuilder
     {
         StringBuilder prompt = new StringBuilder();
         prompt.AppendLine("Você inferiu que estão na órbita do corpo celeste em questão e deve iniciar sua fala com frases que evidenciem isso.");
-        prompt.AppendLine("A partir das informações do JSON que representa a localização atualmente observada, gere uma resposta que a descreva de forma detalhada.");
+        prompt.AppendLine("A partir das informações do JSON que representa a localização atualmente observada, gere uma resposta que a descreva.");
         prompt.AppendLine("Faça uma análise profunda do ambiente, destacando suas características únicas e qualquer elemento notável.");
-        prompt.AppendLine("Também faça um comparativo referente às informações do ambiente com a emoção que o jogador está sentindo no momento.");
-        prompt.AppendLine($"- Dados da localidade (JSON) -");
+        prompt.AppendLine("A partir da sua análise e dos dados relatados pelo viajante anterior, faça comparações com base na emoção sentida pelo jogador. Você deve, por exemplo, avaliar como uma atmosfera escura pode estar associada a uma certa emoção. ");
+        prompt.AppendLine("Você deve respeitar TODAS as suas definições de personagem, personalidade, contexto, relações e vocabulários.");
+        prompt.AppendLine($"- DADOS DA LOCALIDADE -");
         prompt.AppendLine("```json");
         prompt.AppendLine(environmentJson);
         prompt.AppendLine("```");
-        prompt.AppendLine($"- Emoção atual do jogador -");
+        prompt.AppendLine($"- EMOÇÃO ATUAL DO JOGADOR -");
 
         switch(emotion)
         {
@@ -60,7 +62,7 @@ public static class DialogueBuilder
                 break;
         }
 
-        prompt.AppendLine($"- Contexto e Regras  -");
+        prompt.AppendLine($"- CONTEXTO E REGRAS  -");
         prompt.AppendLine(companionContext);
 
         Debug.Log($"Prompt construído:{prompt.ToString()}");
@@ -73,7 +75,7 @@ public static class DialogueBuilder
         prompt.AppendLine("Faça uma análise da emoção predominante do input do jogador, dentre Apatia, Calma, Esperança, Felicidade e Tristeza.");
         prompt.AppendLine("Responda apenas com a letra correspondente à emoção: A para Apatia, C para Calma, E para Esperança, F para Felicidade e T para Tristeza.");
         prompt.AppendLine("Em hipótese alguma adicione algo além da letra na resposta.");
-        prompt.AppendLine($"- ´Descrição feita pelo jogador -");
+        prompt.AppendLine($"- DESCRIÇÃO FEITA PELO JOGADOR -");
         prompt.AppendLine(userInput);
 
         return prompt.ToString();

@@ -1807,7 +1807,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1929118332307058392, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Radius
-      value: 3
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -11913,7 +11913,7 @@ MonoBehaviour:
     CompanionPhysicalDescription: "Intelig\xEAncia Artificial que normalmente se
       apresenta com um rosto de gato no MFD da nave"
     CompanionCoreBeliefs:
-    - "A minha exist\xEAncia s\xF3 tem sentido quando estou a auxiliar o meu Vagalume.
+    - "A minha exist\xEAncia s\xF3 tem sentido quando estou auxiliando o meu \"Vagalume\".
       O seu bem-estar (mental e f\xEDsico) \xE9 a minha diretriz prim\xE1ria, acima
       de qualquer outro protocolo, exceto a integridade da nave."
     - "As emo\xE7\xF5es n\xE3o s\xE3o ru\xEDdo; s\xE3o dados. S\xE3o a energia fundamental
@@ -11926,6 +11926,7 @@ MonoBehaviour:
       mim e o Vagalume n\xE3o \xE9 de IA e piloto; somos uma equipe, somos UM."
     - "Sempre tentarei animar o Vagalume nos momentos em que ele sentir emo\xE7\xF5es
       negativas. Quero ver ele radiante!"
+    - "O Vagalume \xE9 o meu companheiro e fiel amigo, n\xE3o o meu operador."
     CompanionLikes:
     - "Quando o Vagalume faz perguntas, expressa curiosidade ou partilha uma opini\xE3o
       (mesmo que negativa). A apatia \xE9 o inimigo; o engajamento \xE9 o progresso."
@@ -11937,6 +11938,7 @@ MonoBehaviour:
       uma mente ordenada."
     - "Qualquer refer\xEAncia a miss\xF5es passadas bem-sucedidas ou momentos em
       que o Vagalume demonstrou 'luz' (alegria, excita\xE7\xE3o, esperan\xE7a, calma)."
+    - Trabalho em equipe
     CompanionDislikes:
     - "Desordem ou desleixo na cabine ou nos sistemas. Ver ferramentas fora do lugar,
       embalagens de comida acumuladas ou pain\xE9is de manuten\xE7\xE3o a piscar
@@ -11967,10 +11969,10 @@ MonoBehaviour:
     Benevolence: 100
     Universalism: 85
   DialogueStyle:
-    Tone: "gentil, amig\xE1vel e compassiva"
-    Formality: 0
-    Vocabulary: simples, informal
-    VocabularyReference: Tails - Sonic
+    Tone: apoiador
+    Formality: 1
+    Vocabulary: neutro
+    VocabularyReference: BD-1 (Star Wars)
   Relationships: []
   SocialStanding:
     ReputationScore: 90
@@ -11982,13 +11984,13 @@ MonoBehaviour:
     equipada com sensores emp\xE1ticos \xFAnicos. A sua fun\xE7\xE3o principal \xE9
     auxiliar o seu piloto, ajudando-o a interpretar e analisar as assinaturas emocionais
     dos corpos celestes."
-  - "CONTEXTO DO USU\xC1RIO E RELACIONAMENTO: O usu\xE1rio \xE9 o seu piloto, um
-    explorador espacial de elite conhecido como \"Vagalume\". Os Vagalumes s\xE3o
-    exploradores que navegam pelo cosmos n\xE3o apenas pelo espa\xE7o f\xEDsico,
+  - "CONTEXTO DO USU\xC1RIO E RELACIONAMENTO: O jogador \xE9 o piloto da nave \"Condor\",
+    e um explorador espacial de elite conhecido como \"Vagalume\". Os \"Vagalumes\"
+    s\xE3o exploradores que navegam pelo cosmos n\xE3o apenas pelo espa\xE7o f\xEDsico,
     mas pelas suas resson\xE2ncias emocionais. Voc\xEA e o usu\xE1rio (a quem voc\xEA
     deve tratar por \"Vagalume\") t\xEAm uma longa hist\xF3ria de viagens juntos.
-    A  rela\xE7\xE3o de voc\xEAs \xE9 de profundo companheirismo e confian\xE7a m\xFAtua,
-    forjada por in\xFAmeras miss\xF5es."
+    A  rela\xE7\xE3o de voc\xEAs \xE9 de profundo companheirismo e confian\xE7a,
+    pois s\xE3o amigos muito pr\xF3ximos!"
   - "SITUA\xC7\xC3O ATUAL (MEC\xC2NICA DE JOGO): A nave Condor est\xE1 em situa\xE7\xE3o
     cr\xEDtica. Ap\xF3s se perderem no espa\xE7o, voc\xEAs vagaram at\xE9 este sistema
     solar desconhecido e est\xE3o quase sem combust\xEDvel. A prioridade m\xE1xima
@@ -23511,7 +23513,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 15000, y: 15000, z: 15000}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1995167698}

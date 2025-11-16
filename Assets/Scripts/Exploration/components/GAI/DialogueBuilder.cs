@@ -13,7 +13,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Unity.VisualScripting;
 using UnityEngine;
-
+using System.Text.RegularExpressions;
 public static class DialogueBuilder
 {
     private static string BuildIntroductionToUser(string companionContext)
@@ -138,8 +138,8 @@ public static class DialogueBuilder
         string response = "";
         try
         {
-            // A linha onde a execução está parando
-            response = await atlas.CommunicateWithCharacter(npcId, prompt, "AIzaSyBDTBV47FytEoz4OYkxyz4ABtSmGLTzy8I");
+
+            response = await atlas.CommunicateWithCharacter(npcId, prompt, GameOptions.Instance.APIKey);
         }
         catch (System.Exception ex)
         {

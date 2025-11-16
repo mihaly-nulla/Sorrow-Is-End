@@ -17,5 +17,10 @@ namespace SlimUI.ModernMenu{
         public void Essence(){
             Application.OpenURL("http://u3d.as/1t11");
         }
+
+        public void GoogleAiStudio()
+        {
+            Application.OpenURL("https://aistudio.google.com/welcome");
+        }
     }
 }

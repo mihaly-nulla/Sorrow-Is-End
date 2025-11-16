@@ -41,6 +41,11 @@ public class SpaceShip : MonoBehaviour //
         targetRot = transform.rotation; //
         smoothedRot = transform.rotation; //
         shipInput = new PlayerControls();
+        mouseSensitivity = GameOptions.Instance.mouseSensitivity;
+        if(mouseSensitivity <= 0)
+        {
+            mouseSensitivity = 0.1f;
+        }
     }
 
     private void DisableShipInput()

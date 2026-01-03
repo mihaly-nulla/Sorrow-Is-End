@@ -301,6 +301,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 910742438949758363}
+  - component: {fileID: 4989742276243425938}
   m_Layer: 0
   m_Name: SampleFFS
   m_TagString: Untagged
@@ -326,6 +327,28 @@ Transform:
   - {fileID: 4394341551334932663}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4989742276243425938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2663993624369159217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04c6d155b7885146bd79861c3b11f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  IgnoreScaleFromParent: 1
+  EnvironmentID: 
+  EnvironmentName: '?'
+  EnvironmentType: 
+  EnvironmentDescription: 
+  EnvironmentHistoryTheory: 
+  EnvironmentCharacteristics: []
+  Temperature: 0
+  PredominantElements: []
+  Locations: []
 --- !u!1 &8533795549741617978
 GameObject:
   m_ObjectHideFlags: 0

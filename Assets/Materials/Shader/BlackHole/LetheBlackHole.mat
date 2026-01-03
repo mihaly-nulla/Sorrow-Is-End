@@ -31,7 +31,7 @@ Material:
     m_Floats:
     - _DiscInnerRadius: 0.38
     - _DiscOuterRadius: 1
-    - _DiscSpeed: 0.5
+    - _DiscSpeed: 0.75
     - _DiscWidth: 0.1
     - _DopplerBeamingFactor: 80
     - _GConst: 1363.47
@@ -41,6 +41,6 @@ Material:
     - _StepSize: 200
     - _Steps: 256
     m_Colors:
-    - _DiscColor: {r: 33.81132, g: 6.112728, b: 0, a: 1}
+    - _DiscColor: {r: 2.7761896, g: 2.7761896, b: 2.7761896, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

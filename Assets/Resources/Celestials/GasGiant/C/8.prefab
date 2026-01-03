@@ -136,6 +136,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -249.8
       objectReference: {fileID: 0}
+    - target: {fileID: 4989742276243425938, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
+      propertyPath: EnvironmentID
+      value: xaladon
+      objectReference: {fileID: 0}
+    - target: {fileID: 4989742276243425938, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
+      propertyPath: EnvironmentName
+      value: Xaladon
+      objectReference: {fileID: 0}
     - target: {fileID: 5926799985252221392, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: sharpnessB
       value: 20

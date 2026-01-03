@@ -5,6 +5,9 @@ using System.Collections.Generic;
 [ExecuteInEditMode]
 public class CelestialData : MonoBehaviour
 {
+    [Header("Configuration")]
+    public bool IgnoreScaleFromParent = true;
+
     [Header("Environment Identificators")]
     public string EnvironmentID = string.Empty;
     public string EnvironmentName = "?";
@@ -30,7 +33,7 @@ public class CelestialData : MonoBehaviour
     {
         var celestial_body = GetComponentInParent<CelestialBody>();
 
-        transform.localScale = Vector3.one;
+        if(IgnoreScaleFromParent) transform.localScale = Vector3.one;
 
         if (celestial_body != null)
         {

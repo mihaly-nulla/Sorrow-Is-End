@@ -13,9 +13,6 @@ public class PostProcessingController : MonoBehaviour
     private ColorAdjustments colorAdjustments;
     private Vignette vignette;
 
-    [Tooltip("O nome da classe da sua Full Screen Pass Renderer Feature.")]
-    public string featureName;
-    private ScriptableRendererFeature featureToToggle;
     public int CountUntil = 0;
     private int GameStateRenderValue = 0;
     private bool isPermanentlyDeactivated = false;
@@ -40,7 +37,6 @@ public class PostProcessingController : MonoBehaviour
             Debug.LogError("Vignette não foi encontrada no perfil do volume!");
         }
 
-        FindRendererFeature();
     }
 
     public bool GetState()
@@ -80,7 +76,7 @@ public class PostProcessingController : MonoBehaviour
         }
     }
 
-    private void FindRendererFeature()
+    /*private void FindRendererFeature()
     {
         var pipelineAsset = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
         if (pipelineAsset == null) return;
@@ -119,7 +115,7 @@ public class PostProcessingController : MonoBehaviour
                 break;
             }
         }
-    }
+    }*/
 
     public void IncrementGameStateValue()
     {
@@ -134,14 +130,14 @@ public class PostProcessingController : MonoBehaviour
         if (GameStateRenderValue >= CountUntil)
         {
             Debug.Log("Condição atingida! Desativando a Render Feature permanentemente.");
-            DeactivateFeature();
+            //DeactivateFeature();
             isPermanentlyDeactivated = true;
             this.colorAdjustments.saturation.value = TargetedSaturation;
             this.vignette.intensity.value = TargetedVignetteIntensity;
         }
     }
 
-    private void SetFeatureActive(bool active)
+    /*private void SetFeatureActive(bool active)
     {
         if (featureToToggle != null)
         {
@@ -154,7 +150,7 @@ public class PostProcessingController : MonoBehaviour
         {
             Debug.LogWarning($"Não foi possível encontrar a Renderer Feature com o nome '{featureName}'. Verifique o nome e se ela está no seu URP Renderer Asset.");
         }
-    }
+    }*
 
     public void ActivateFeature()
     {
@@ -167,7 +163,7 @@ public class PostProcessingController : MonoBehaviour
     public void DeactivateFeature()
     {
         SetFeatureActive(false);
-    }
+    }*/
 
     /*
     public static PostProcessingController Instance { get; private set; }

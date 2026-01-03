@@ -216,6 +216,14 @@ PrefabInstance:
       propertyPath: coverageTex
       value: 
       objectReference: {fileID: 2800000, guid: 2ef5383116958b24c9d425ab7731c089, type: 3}
+    - target: {fileID: 8890702997164554758, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: EnvironmentID
+      value: deunus
+      objectReference: {fileID: 0}
+    - target: {fileID: 8890702997164554758, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: EnvironmentName
+      value: Deunus
+      objectReference: {fileID: 0}
     - target: {fileID: 9091861914016968752, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
       propertyPath: radius
       value: 4985

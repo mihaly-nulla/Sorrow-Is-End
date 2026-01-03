@@ -156,6 +156,14 @@ PrefabInstance:
       propertyPath: coverageTex
       value: 
       objectReference: {fileID: 2800000, guid: 28648574d18246a439db80b0dc4a208f, type: 3}
+    - target: {fileID: 8890702997164554758, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: EnvironmentID
+      value: guleon
+      objectReference: {fileID: 0}
+    - target: {fileID: 8890702997164554758, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
+      propertyPath: EnvironmentName
+      value: Guleon
+      objectReference: {fileID: 0}
     - target: {fileID: 9091861914016968752, guid: d2f68aeaa8d81f548a19e4e1cc476ca9, type: 3}
       propertyPath: radius
       value: 5000

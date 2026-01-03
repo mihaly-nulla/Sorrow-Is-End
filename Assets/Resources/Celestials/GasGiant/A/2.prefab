@@ -88,6 +88,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2604355095209970693, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
+      propertyPath: slices.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2663993624369159217, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: m_Name
       value: 2
@@ -110,15 +114,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color2.b
-      value: 0
+      value: 0.6392157
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color2.g
-      value: 0
+      value: 0.92156863
       objectReference: {fileID: 0}
     - target: {fileID: 3899997031776733467, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: color2.r
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4394341551334932663, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: m_LocalRotation.w
@@ -143,6 +147,14 @@ PrefabInstance:
     - target: {fileID: 4394341551334932663, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: -316.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4989742276243425938, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
+      propertyPath: EnvironmentID
+      value: sater
+      objectReference: {fileID: 0}
+    - target: {fileID: 4989742276243425938, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
+      propertyPath: EnvironmentName
+      value: Sater
       objectReference: {fileID: 0}
     - target: {fileID: 5926799985252221392, guid: a579b72d86341a749ae7a015f76b3beb, type: 3}
       propertyPath: sharpnessB

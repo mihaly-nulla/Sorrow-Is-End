@@ -1843,7 +1843,7 @@ PrefabInstance:
       objectReference: {fileID: 8866148007277333576}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: spaceShip
@@ -1887,7 +1887,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1929118332307058392, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalScale.x
@@ -2044,7 +2044,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &377350214
 Transform:
   m_ObjectHideFlags: 0
@@ -2557,7 +2557,7 @@ PrefabInstance:
       objectReference: {fileID: 1499735545}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: spaceShip
@@ -2601,7 +2601,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1929118332307058392, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4080677319651120975, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Enabled
@@ -12758,7 +12758,7 @@ PrefabInstance:
       objectReference: {fileID: 240479031}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 895867372689330513, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: spaceShip
@@ -12822,7 +12822,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1929118332307058392, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5008116665029267362, guid: 54e9eb4a9b7eef14e8de448d1060294e, type: 3}
       propertyPath: m_LocalScale.x
@@ -13027,7 +13027,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12bcfed325746e849b91b68372784d93, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  SimulationSteps: 206
+  SimulationSteps: 0
   SimulationTimeStep: 100
   UsePhysicsTimeStep: 0
   CentralBody: {fileID: 1995167699}
@@ -13476,7 +13476,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5376754953709437491, guid: 8ae1187ea99ae194cb79a59e149445c8, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5818338944118376670, guid: 8ae1187ea99ae194cb79a59e149445c8, type: 3}
       propertyPath: m_IsActive
@@ -13484,7 +13484,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7539699874221460895, guid: 8ae1187ea99ae194cb79a59e149445c8, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8251319384657889138, guid: 8ae1187ea99ae194cb79a59e149445c8, type: 3}
       propertyPath: m_Enabled
@@ -23882,7 +23882,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &2119002976
 Transform:
   m_ObjectHideFlags: 0
@@ -24039,7 +24039,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 72582798279929070, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 142417149608858256, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -24127,7 +24127,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2646080499068567978, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2785761103401595057, guid: 189977016fc741a4985b9699ecf14e2d, type: 3}
       propertyPath: m_Enabled

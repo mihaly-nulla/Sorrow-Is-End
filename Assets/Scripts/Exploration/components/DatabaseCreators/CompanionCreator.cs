@@ -48,7 +48,9 @@ public class CompanionCreator : MonoBehaviour
 
         [TextArea(3, 10)] // Min 3 lines, Max 10 lines
         public string CompanionBiography = string.Empty;
+        [TextArea(3, 10)] // Min 3 lines, Max 10 lines
         public string CompanionRole = string.Empty;
+        [TextArea(3, 10)] // Min 3 lines, Max 10 lines
         public string CompanionPhysicalDescription = string.Empty;
         public List<string> CompanionCoreBeliefs = new List<string>();
         public List<string> CompanionLikes = new List<string>();
@@ -85,6 +87,7 @@ public class CompanionCreator : MonoBehaviour
         public string Tone = string.Empty;
         public int Formality = 0;
         public string Vocabulary = string.Empty;
+        [TextArea(3, 10)]
         public string VocabularyReference = string.Empty;
     }
 

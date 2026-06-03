@@ -58,7 +58,7 @@ public class GameOptions : MonoBehaviour
     public void UpdateApiKey()
     {
         string temp = apiKeyInputField.text;
-        string invalidCharacters = @"[^a-zA-Z0-9_-]";
+        string invalidCharacters = @"[^a-zA-Z0-9_\.-]";
         string cleanedKey = Regex.Replace(temp, invalidCharacters, "");
         this.APIKey = cleanedKey;
         this.fieldPlaceholder.text = this.APIKey;

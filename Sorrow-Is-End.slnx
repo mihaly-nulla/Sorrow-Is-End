@@ -1,0 +1,12 @@
+﻿<Solution>
+  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="SpaceGraphicsToolkit.csproj" />
+  <Project Path="SpaceGraphicsToolkit.Ocean.csproj" />
+  <Project Path="Assembly-CSharp-firstpass.csproj" />
+  <Project Path="CW.Common.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="SpaceGraphicsToolkit.Landscape.csproj" />
+  <Project Path="GasGiantForge.csproj" />
+  <Project Path="CW.ShaderBundle.csproj" />
+  <Project Path="PlanetForge.csproj" />
+</Solution>

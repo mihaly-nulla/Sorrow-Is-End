@@ -129,6 +129,7 @@ public class CompanionCreator : MonoBehaviour
     public void CreateCharacter()
     {
         Atlas atlas = Atlas.Instance;
+        atlas.SelectLLMProvider(LLMTypes.OLLAMA, "ATLAS:8b");
 
         if (atlas.GetCharacterManager().GetNPCBrain(CompanionID) == null)
         {

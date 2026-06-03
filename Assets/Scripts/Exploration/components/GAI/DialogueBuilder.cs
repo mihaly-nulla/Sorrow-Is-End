@@ -19,11 +19,20 @@ public static class DialogueBuilder
     private static string BuildIntroductionToUser(string companionContext)
     {
         StringBuilder prompt = new StringBuilder();
-        prompt.AppendLine("Você e o jogador acabaram de entrar na órbita de um corpo celeste ainda inexplorado.");
-        prompt.AppendLine("Gere um diálogo introdutório para que o jogador faça a descrição do corpo celeste para você, dado o seu contexto \"CONTEXTO E REGRAS\".");
-        prompt.AppendLine("O objetivo é, a partir da descrição emocional do jogador, cruzar com dados antigos aos quais você possui acesso na base de dados dos \"Vagalumes\", para descobrir qual corpo celeste vocês estão observando.");
-        prompt.AppendLine("Você desconhece qual emoção o Viajante anterior sentiu, e apenas sabe que ele visitou esse corpo celeste.");
-        prompt.AppendLine("Você deve respeitar TODAS as suas definições de personagem, personalidade, contexto, relações e vocabulários.");
+        prompt.AppendLine("=== SITUAÇÃO ATUAL DA CENA (MÁXIMA PRIORIDADE) ===");
+        prompt.AppendLine("A nave Condor acabou de entrar na órbita de um corpo celeste completamente INEXPLORADO.");
+        prompt.AppendLine("Este corpo celeste é um mistério total neste momento. Seus sensores empáticos não conseguem ler nada ainda.");
+        prompt.AppendLine("Sua ÚNICA tarefa agora é gerar um diálogo introdutório chamando o 'Vagalume' para fazer a primeira descrição visual/emocional do planeta.");
+
+        prompt.AppendLine("\n=== RESTRIÇÕES CRÍTICAS PARA ESTE DIÁLOGO ===");
+        prompt.AppendLine("1. NÃO INVENTE DADOS: Você está olhando para o corpo celeste pela primeira vez. É proibido inventar luas, atmosferas, anéis ou emoções para ele agora.");
+        prompt.AppendLine("2. NÃO LEIA DIÁRIOS AINDA: Você sabe que o Viajante misterioso visitou este lugar, mas os dados estão inacessíveis. Você DESCONHECE qual emoção ele sentiu ali. Não invente ou cite nenhum trecho de diário neste turno.");
+        prompt.AppendLine("3. INICIE A CONVERSA: Faça uma pergunta instigante, em personagem (como CHICA, a IA amiga e preocupada com o combustível crítico), pedindo para o Vagalume descrever o que ele sente ao olhar pela janela da cabine.");
+        //prompt.AppendLine("Você e o jogador acabaram de entrar na órbita de um corpo celeste ainda inexplorado.");
+        //prompt.AppendLine("Gere um diálogo introdutório para que o jogador faça a descrição do corpo celeste para você, dado o seu contexto \"CONTEXTO E REGRAS\".");
+        //prompt.AppendLine("O objetivo é, a partir da descrição emocional do jogador, cruzar com dados antigos aos quais você possui acesso na base de dados dos \"Vagalumes\", para descobrir qual corpo celeste vocês estão observando.");
+        //prompt.AppendLine("Você desconhece qual emoção o Viajante anterior sentiu, e apenas sabe que ele visitou esse corpo celeste.");
+        //prompt.AppendLine("Você deve respeitar TODAS as suas definições de personagem, personalidade, contexto, relações e vocabulários.");
         prompt.AppendLine($"- CONTEXTO E REGRAS -");
         prompt.AppendLine(companionContext);
         return prompt.ToString();
@@ -97,6 +106,8 @@ public static class DialogueBuilder
     {
         Atlas atlas = Atlas.Instance;
 
+        bool isTaskFlag = false;
+
         NewtonsoftSerializer newtonsoftSerializer = new NewtonsoftSerializer();
 
         atlas.SetDataSerializer(newtonsoftSerializer);
@@ -127,6 +138,7 @@ public static class DialogueBuilder
             prompt = BuildDescriptionPrompt(serializer.Serialize(environmentDTO), characterContext, emotion);
         } else
         {
+            isTaskFlag = true;
             prompt = CheckPlayerEmotion(userInput);
         }
 
@@ -135,11 +147,25 @@ public static class DialogueBuilder
         string loadedCharacter = atlas.LoadSystemData((int)SaveDataType.Character, npcId);
         Debug.Log($"Personagem carregado: {loadedCharacter}");
 
-        string response = "";
+        string response = string.Empty;
         try
         {
+            for (int i = 0; i < 3; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(response)) break;
+                Debug.Log($"Tentativa {i + 1} de comunicação com a IA...");
 
-            response = await atlas.CommunicateWithCharacter(npcId, prompt, GameOptions.Instance.APIKey);
+                if (!isTaskFlag)
+                {
+                    Debug.Log("MODO CHARACTER");
+                    response = await atlas.CommunicateWithCharacter(npcId, prompt, GameOptions.Instance.APIKey);
+                }
+                else
+                {
+                    Debug.Log("MODO AGENT");
+                    response = await atlas.CommunicateWithAgent(npcId, prompt, GameOptions.Instance.APIKey);
+                }
+            }
         }
         catch (System.Exception ex)
         {

@@ -87,6 +87,7 @@ public class OrbitTrigger : MonoBehaviour
 
     private async void HandleFirstTimeEntry()
     {
+        Debug.Log("This is First Time Entry");
         this.PlayerSpaceNavigator.SetActive(false);
 
         spaceShip.GetInputSystem.UI.Enable();

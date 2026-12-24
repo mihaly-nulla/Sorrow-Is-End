@@ -1,0 +1,25 @@
+{
+    "name": "SorrowIsEnd.Exploration",
+    "rootNamespace": "",
+    "references": [
+        "SorrowIsEnd.Core",
+        "SorrowIsEnd.Atlas",
+        "SorrowIsEnd.Physics",
+        "SorrowIsEnd.Input",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "CW.Common",
+        "SpaceGraphicsToolkit"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

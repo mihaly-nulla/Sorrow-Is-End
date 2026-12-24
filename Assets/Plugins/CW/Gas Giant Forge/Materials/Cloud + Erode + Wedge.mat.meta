@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 8da12a24bdd362f4ea3497e0dbd9bc8a
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 323821
+  packageName: Gas Giant Forge
+  packageVersion: 1.5.4
+  assetPath: Assets/Plugins/CW/Gas Giant Forge/Materials/Cloud + Erode + Wedge.mat
+  uploadId: 1091728

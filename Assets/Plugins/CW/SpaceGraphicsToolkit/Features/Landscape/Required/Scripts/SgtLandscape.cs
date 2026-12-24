@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Mathematics;
 using UnityEngine;
+using SpaceGraphicsToolkit.Sky;
+using SpaceGraphicsToolkit.Volumetrics;
 
 namespace SpaceGraphicsToolkit.Landscape
 {
@@ -41,9 +43,7 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			private static void Swap(ref double3 a, ref double3 b)
 			{
-				var temp = a;
-				a = b;
-				b = temp;
+				var temp = a; a = b; b = temp;
 			}
 
 			public bool Equals(TriangleHash other)
@@ -64,10 +64,9 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		public struct Triangle
 		{
-			public double3 PositionA;
-			public double3 PositionB;
-			public double3 PositionC;
-
+			public double3      PositionA;
+			public double3      PositionB;
+			public double3      PositionC;
 			public int          Depth;
 			public bool         Split;
 			public bool         Fixer;
@@ -75,86 +74,35 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			public Triangle(double3 a, double3 b, double3 c, int depth, bool split, bool fixer)
 			{
-				PositionA  = a;
-				PositionB  = b;
-				PositionC  = c;
-				Depth      = depth;
-				Split      = split;
-				Fixer      = fixer;
-				Hash       = new TriangleHash(a, b, c);
+				PositionA = a;
+				PositionB = b;
+				PositionC = c;
+				Depth     = depth;
+				Split     = split;
+				Fixer     = fixer;
+				Hash      = new TriangleHash(a, b, c);
 			}
 
-			public double3 Pivot1
-			{
-				get
-				{
-					var a = math.min(PositionA, PositionB);
-					var b = math.max(PositionA, PositionB);
-					return (a + b) * 0.5f;
-				}
-			}
+			public double3 Pivot1 { get { return (PositionA + PositionB) * 0.5; } }
+			public double3 Pivot2 { get { return (PositionB + PositionC) * 0.5; } }
+			public double3 Pivot3 { get { return (PositionC + PositionA) * 0.5; } }
 
-			public double3 Pivot2
-			{
-				get
-				{
-					var a = math.min(PositionB, PositionC);
-					var b = math.max(PositionB, PositionC);
-					return (a + b) * 0.5f;
-				}
-			}
-
-			public double3 Pivot3
-			{
-				get
-				{
-					var a = math.min(PositionC, PositionA);
-					var b = math.max(PositionC, PositionA);
-					return (a + b) * 0.5f;
-				}
-			}
-
-			public double Size1
-			{
-				get
-				{
-					var a = math.min(PositionA, PositionB);
-					var b = math.max(PositionA, PositionB);
-					return math.length(a.xyz - b.xyz);
-				}
-			}
-
-			public double Size2
-			{
-				get
-				{
-					var a = math.min(PositionB, PositionC);
-					var b = math.max(PositionB, PositionC);
-					return math.length(a.xyz - b.xyz);
-				}
-			}
-
-			public double Size3
-			{
-				get
-				{
-					var a = math.min(PositionC, PositionA);
-					var b = math.max(PositionC, PositionA);
-					return math.length(a.xyz - b.xyz);
-				}
-			}
+			public double Size1 { get { return math.distance(PositionA, PositionB); } }
+			public double Size2 { get { return math.distance(PositionB, PositionC); } }
+			public double Size3 { get { return math.distance(PositionC, PositionA); } }
 		}
 
 		/// <summary>This allows you to control the LOD detail while in edit mode.</summary>
 		public float EditorDetail { set { editorDetail = value; } get { return editorDetail; } } [SerializeField] [Range(1.0f, 20.0f)] private float editorDetail = 1.0f;
 
-		/// <summary>When entering play mode or running the actual game, the landscape will initialize with this level of detail.
-		/// NOTE: 0 means it will initialize with the minimum amount of triangles, and will generate very quickly.
-		/// Higher values will make the planet immediately look better, but may cause the scene to freeze until it's generated.</summary>
+		/// <summary>When entering play mode or running the actual game, the landscape will initialize with this level of detail.</summary>
 		public float InitDetail { set { initDetail = value; } get { return initDetail; } } [SerializeField] [Range(0.0f, 20.0f)] private float initDetail;
 
 		/// <summary>The overall detail of the landscape relative to the camera distance. The higher you set this, the more triangles it will have.</summary>
 		public float Detail { set { detail = value; } get { return detail; } } [SerializeField] [Range(1.0f, 20.0f)] private float detail = 5.0f;
+
+		/// <summary>This allows you to boost the detail of lower LOD stages, so the landscape detail doesn't go too low.</summary>
+		public float BoostMultiplier { set { boostMultiplier = value; } get { return boostMultiplier; } } [SerializeField] [Range(1.0f, 3.0f)] private float boostMultiplier = 1.75f;
 
 		/// <summary>The maximum LOD depth this landscape can have.</summary>
 		public float MinimumTriangleSize { set { minimumTriangleSize = value; } get { return minimumTriangleSize; } } [SerializeField] private float minimumTriangleSize = 0.1f;
@@ -162,15 +110,17 @@ namespace SpaceGraphicsToolkit.Landscape
 		/// <summary>The maximum amount of seconds we can budget for LOD.</summary>
 		public float LodBudget { set { lodBudget = value; } get { return lodBudget; } } [SerializeField] private float lodBudget = 0.001f;
 
-		/// <summary>The maximum LOD chunks that can be generated between each LOD change. For example, if your camera suddenly travels to the planet surface then many LOD chunks will need to be generated. If you set LOD Steps to a high value, then it will take a while for any changes to appear, whereas a low value means the landscape will constantly be updating to the final LOD state.</summary>
+		/// <summary>The maximum LOD chunks that can be generated between each LOD change.</summary>
 		public int LodSteps { set { lodSteps = value; } get { return lodSteps; } } [SerializeField] protected int lodSteps = 30;
 
-		/// <summary>The landscape will be rendered using this Material.
-		/// NOTE: This material must use a shader based on the SGT/Landscape shader.</summary>
+		/// <summary>If you spawn objects on a massive planet, their positions can degrade from floating point precision. If you enable this, then they will spawn on a separate GameObject in the scene root.</summary>
+		public bool UseSpawnAnchor { set { useSpawnAnchor = value; } get { return useSpawnAnchor; } } [SerializeField] private bool useSpawnAnchor;
+
+		/// <summary>The landscape will be rendered using this Material.</summary>
 		public Material Material { set { material = value; } get { return material; } } [SerializeField] private Material material;
 
-		/// <summary>The landscape will use textures from this texture bundle.</summary>
-		public SgtLandscapeBundle Bundle { set { bundle = value; } get { return bundle; } } [SerializeField] protected SgtLandscapeBundle bundle;
+		/// <summary>If you want atmospheric effects to apply to this landscape, drag and drop it into here.</summary>
+		public SgtSky Sky { set { sky = value; } get { return sky; } } [SerializeField] protected SgtSky sky;
 
 		/// <summary>To support massive planets, the global detail/biome UV sizes must be baked into the mesh. This allows you to set up to 4 different tile sizes.</summary>
 		public Vector4 GlobalSizes { set { globalSizes = value; } get { return globalSizes; } } [SerializeField] protected Vector4 globalSizes = new Vector4(1.0f, 100.0f, 10000.0f, 1000000.0f);
@@ -181,8 +131,7 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		public Vector4 GlobalTilingNormalized { get { return globalTilingNormalized; } } [SerializeField] protected Vector4 globalTilingNormalized;
 
-		/// <summary>The landscape LOD will be based on these transform positions.
-		/// None/null = The GameObject with the <b>MainCamera</b> tag will be used.</summary>
+		/// <summary>The landscape LOD will be based on these transform positions. None/null = The GameObject with the <b>MainCamera</b> tag will be used.</summary>
 		public List<Transform> Observers { get { if (observers == null) observers = new List<Transform>(); return observers; } } [SerializeField] private List<Transform> observers;
 
 		/// <summary>Should the landscape cast Unity built-in shadows?</summary>
@@ -191,240 +140,266 @@ namespace SpaceGraphicsToolkit.Landscape
 		/// <summary>Should the landscape receive Unity's built-in shadows?</summary>
 		public bool ReceiveShadows { set { receiveShadows = value; } get { return receiveShadows; } } [SerializeField] private bool receiveShadows = true;
 
-		//public bool DetachMesh { set { detachMesh = value; } get { return detachMesh; } } [SerializeField] private bool detachMesh;
+		/// <summary>Scale the render bounds to be within range of the camera?</summary>
+		public bool CompressBounds { set { compressBounds = value; } get { return compressBounds; } } [SerializeField] private bool compressBounds;
 
-		[System.NonSerialized]
-		private static readonly int PIXEL_WIDTH = 136 * 3; //private static readonly int PIXEL_WIDTH = 136 * 3;
+		private static readonly int PIXEL_WIDTH    = 136 * 3;
+		private static readonly int PIXEL_HEIGHT   = 136;
+		private static readonly int HOLES_CAPACITY = 64;
+		private static readonly int ATLAS_COLUMNS  = 5;
+		private static readonly int ATLAS_ROWS     = 7;
 
-		[System.NonSerialized]
-		private static readonly int PIXEL_HEIGHT = 136; //private static readonly int PIXEL_HEIGHT = 136;
+		[System.NonSerialized] private   FeatureBuffer        featureBuffer;
+		[System.NonSerialized] protected NativeList<Triangle> topology;
+		[System.NonSerialized] protected NativeList<double3>  cameraPositions;
+		[System.NonSerialized] protected NativeList<Triangle> triangles;
 
-		private static readonly int ATLAS_COLUMNS = 5;
-
-		private static readonly int ATLAS_ROWS = 7; // 15
-
-		private static readonly int GLOBAL_DETAIL_CAPACITY = 8;
-
-		private static readonly int LOCAL_DETAIL_CAPACITY = 32;
-
-		private static readonly int GLOBAL_FLATTEN_CAPACITY = 8;
-
-		private static readonly int LOCAL_FLATTEN_CAPACITY = 32;
-
-		private static readonly int GLOBAL_COLOR_CAPACITY = 8;
-
-		private static readonly int LOCAL_COLOR_CAPACITY = 32;
-
-		[System.NonSerialized]
-		protected NativeList<Triangle> topology;
-
-		[System.NonSerialized]
-		protected NativeList<double3> cameraPositions;
-
-		[System.NonSerialized]
-		protected NativeList<Triangle> triangles;
+		public int                    ActiveHoleCount      { get { return activeHoleCount; } }      [System.NonSerialized] private int                    activeHoleCount;
+		public NativeArray<float4>    ActiveHoleDatasNA    { get { return activeHoleDatasNA; } }    [System.NonSerialized] private NativeArray<float4>    activeHoleDatasNA;
+		public NativeArray<double4x4> ActiveHoleMatricesNA { get { return activeHoleMatricesNA; } } [System.NonSerialized] private NativeArray<double4x4> activeHoleMatricesNA;
 
 		[System.NonSerialized] protected NativeList<Triangle> createDiffs;
 		[System.NonSerialized] protected NativeList<Triangle> deleteDiffs;
 		[System.NonSerialized] protected NativeList<Triangle> statusDiffs;
-
-		[System.NonSerialized]
-		private float lodWeight = 1.0f;
-
-		[System.NonSerialized]
-		protected SgtLandscapeBundle registeredBundle;
+		[System.NonSerialized] protected Material             blitMaterial;
 
 		public static LinkedList<SgtLandscape> AllLandscapes = new LinkedList<SgtLandscape>();
 
 		private LinkedListNode<SgtLandscape> node;
 
+		[System.NonSerialized] private   List<SgtLandscapeCave>       caves            = new List<SgtLandscapeCave>();
+		[System.NonSerialized] private   int                          snowHash;
+		[System.NonSerialized] private   bool                         markForRebuild;
+		[System.NonSerialized] private   System.Diagnostics.Stopwatch stopwatch        = new System.Diagnostics.Stopwatch();
+		[System.NonSerialized] protected PendingUpdate                pendingUpdate    = new PendingUpdate();
+		[System.NonSerialized] private   List<PendingTriangle>        pendingTriangles = new List<PendingTriangle>();
+		[System.NonSerialized] protected PendingPoints                cameraPoints;
+		[System.NonSerialized] private   Transform                    spawnAnchor;
+		[System.NonSerialized] protected List<SgtLandscapeFeature>    features         = new List<SgtLandscapeFeature>();
+		[System.NonSerialized] private   PendingTriangle              rootPending;
+
+		public double3 SpawnOffset { get { return spawnOffset; } } [System.NonSerialized] private double3 spawnOffset;
+
 		public event System.Action<Visual, PendingTriangle> OnAddVisual;
+		public event System.Action<PendingTriangle>         OnScheduleTriangle;
+		public event System.Action<Visual>                  OnRemoveVisual;
+		public event System.Action<Visual>                  OnShowVisual;
+		public event System.Action<Visual>                  OnHideVisual;
+		public event System.Action                          OnDispose;
+		public event System.Action                          OnSpawnOffsetChanged;
 
-		public event System.Action<Visual> OnRemoveVisual;
+		private struct FeatureData
+		{
+			public Vector4   A, B, C, D, E, Layer;
+			public Matrix4x4 Matrix;
+		}
 
-		public event System.Action<Visual> OnShowVisual;
+		public bool                  IsUpdating     { get { return pendingUpdate.Running; } }
+		public bool                  IsActivated    { get { return triangles.IsCreated; } }
+		public NativeArray<Triangle> TrianglesArray { get { return triangles.AsArray(); } }
 
-		public event System.Action<Visual> OnHideVisual;
+		[System.NonSerialized] private List<FeatureData> tempGlobalDetails  = new List<FeatureData>();
+		[System.NonSerialized] private List<FeatureData> tempLocalDetails   = new List<FeatureData>();
+		[System.NonSerialized] private List<FeatureData> tempGlobalFlattens = new List<FeatureData>();
+		[System.NonSerialized] private List<FeatureData> tempLocalFlattens  = new List<FeatureData>();
+		[System.NonSerialized] private List<FeatureData> tempGlobalColors   = new List<FeatureData>();
+		[System.NonSerialized] private List<FeatureData> tempLocalColors    = new List<FeatureData>();
+		[System.NonSerialized] private List<FeatureData> tempGlobalTextures = new List<FeatureData>();
+		[System.NonSerialized] private List<FeatureData> tempLocalTextures  = new List<FeatureData>();
 
-		[System.NonSerialized]
-		private bool markForRebuild;
+		[System.NonSerialized] private Vector4 featureRangeDetail;
+		[System.NonSerialized] private Vector4 featureRangeFlatten;
+		[System.NonSerialized] private Vector4 featureRangeColor;
+		[System.NonSerialized] private Vector4 featureRangeTexture;
 
-		[System.NonSerialized]
-		private System.Diagnostics.Stopwatch stopwatch = new System.Diagnostics.Stopwatch();
+		protected static readonly int _CwMatrix                = Shader.PropertyToID("_CwMatrix");
+		protected static readonly int _CwPositionA             = Shader.PropertyToID("_CwPositionA");
+		protected static readonly int _CwPositionB             = Shader.PropertyToID("_CwPositionB");
+		protected static readonly int _CwPositionC             = Shader.PropertyToID("_CwPositionC");
+		protected static readonly int _CwCoordX                = Shader.PropertyToID("_CwCoordX");
+		protected static readonly int _CwCoordY                = Shader.PropertyToID("_CwCoordY");
+		protected static readonly int _CwCoordZ                = Shader.PropertyToID("_CwCoordZ");
+		protected static readonly int _CwCoordW                = Shader.PropertyToID("_CwCoordW");
+		protected static readonly int _CwGlobalTiling          = Shader.PropertyToID("_CwGlobalTiling");
+		protected static readonly int _CwDepth                 = Shader.PropertyToID("_CwDepth");
+		protected static readonly int _CwRadius                = Shader.PropertyToID("_CwRadius");
+		protected static readonly int _CwSquareSize            = Shader.PropertyToID("_CwSquareSize");
+		protected static readonly int _CwAlbedo                = Shader.PropertyToID("_CwAlbedo");
+		protected static readonly int _CwAlbedoSize            = Shader.PropertyToID("_CwAlbedoSize");
+		protected static readonly int _CwTopology              = Shader.PropertyToID("_CwTopology");
+		protected static readonly int _CwTopologySize          = Shader.PropertyToID("_CwTopologySize");
+		protected static readonly int _CwTopologyData          = Shader.PropertyToID("_CwTopologyData");
+		protected static readonly int _CwTopologyRange         = Shader.PropertyToID("_CwTopologyRange");
+		protected static readonly int _SGT_OceanFade           = Shader.PropertyToID("_SGT_OceanFade");
+		protected static readonly int _SGT_OceanDensity        = Shader.PropertyToID("_SGT_OceanDensity");
+		protected static readonly int _SGT_OceanHeight         = Shader.PropertyToID("_SGT_OceanHeight");
+		protected static readonly int _SGT_OceanLightDirection = Shader.PropertyToID("_SGT_OceanLightDirection");
+		protected static readonly int _SGT_OceanLightColor     = Shader.PropertyToID("_SGT_OceanLightColor");
+		protected static readonly int _SGT_OceanColor          = Shader.PropertyToID("_SGT_OceanColor");
+		protected static readonly int _SGT_OceanSmoothness     = Shader.PropertyToID("_SGT_OceanSmoothness");
+		protected static readonly int _SGT_OceanRadius         = Shader.PropertyToID("_SGT_OceanRadius");
+		protected static readonly int _CwHoleCount             = Shader.PropertyToID("_CwHoleCount");
+		protected static readonly int _CwNoiseTex              = Shader.PropertyToID("_CwNoiseTex");
+		protected static readonly int _CwBufferP               = Shader.PropertyToID("_CwBufferP");
+		protected static readonly int _CwBufferSize            = Shader.PropertyToID("_CwBufferSize");
+		protected static readonly int _CwWeights               = Shader.PropertyToID("_CwWeights");
+		protected static readonly int _SGT_WeightTex           = Shader.PropertyToID("_SGT_WeightTex");
+		protected static readonly int _CwCoords                = Shader.PropertyToID("_CwCoords");
+		protected static readonly int _CwPixelSize             = Shader.PropertyToID("_CwPixelSize");
+		protected static readonly int _CwVertexResolution      = Shader.PropertyToID("_CwVertexResolution");
+		protected static readonly int _CwFeatureRangeDetail    = Shader.PropertyToID("_CwFeatureRangeDetail");
+		protected static readonly int _CwFeatureRangeFlatten   = Shader.PropertyToID("_CwFeatureRangeFlatten");
+		protected static readonly int _CwFeatureRangeColor     = Shader.PropertyToID("_CwFeatureRangeColor");
+		protected static readonly int _CwFeatureRangeTexture   = Shader.PropertyToID("_CwFeatureRangeTexture");
+		protected static readonly int _CwOrigins               = Shader.PropertyToID("_CwOrigins");
+		protected static readonly int _CwPositionsA            = Shader.PropertyToID("_CwPositionsA");
+		protected static readonly int _CwPositionsB            = Shader.PropertyToID("_CwPositionsB");
+		protected static readonly int _CwPositionsC            = Shader.PropertyToID("_CwPositionsC");
+		protected static readonly int _CwOffset                = Shader.PropertyToID("_CwOffset");
+		protected static readonly int _CwObjectToWorld         = Shader.PropertyToID("_CwObjectToWorld");
+		protected static readonly int _CwWorldToObject         = Shader.PropertyToID("_CwWorldToObject");
+		protected static readonly int _SGT_LandscapeSnowMask   = Shader.PropertyToID("_SGT_LandscapeSnowMask");
+		protected static readonly int _SGT_LandscapeSnowInvert = Shader.PropertyToID("_SGT_LandscapeSnowInvert");
+		protected static readonly int _SGT_LandscapeSnowData   = Shader.PropertyToID("_SGT_LandscapeSnowData");
 
-		[System.NonSerialized]
-		protected PendingUpdate pendingUpdate = new PendingUpdate();
+		protected void PrepareBlitMaterial(string title)
+		{
+			blitMaterial = CW.Common.CwHelper.CreateTempMaterial(title, "Hidden/" + title);
 
-		[System.NonSerialized]
-		private List<PendingTriangle> pendingTriangles = new List<PendingTriangle>();
+			if (PIXEL_WEIGHTS == null) GenerateTex();
+			if (noiseTex == null)      GenerateNoiseTex();
 
-		[System.NonSerialized]
-		protected PendingPoints cameraPoints;
+			blitMaterial.SetTexture(_CwNoiseTex, noiseTex);
+			blitMaterial.SetTexture(_SGT_WeightTex, PIXEL_WEIGHTS);
+			blitMaterial.SetVectorArray(_CwWeights, VERTEX_BARY);
+			blitMaterial.SetVectorArray(_CwCoords, VERTEX_COORDS);
+			blitMaterial.SetVector(_CwPixelSize, new Vector2(PIXEL_WIDTH, PIXEL_HEIGHT));
+			blitMaterial.SetFloat(_CwVertexResolution, VERTEX_RESOLUTION);
 
-		[System.NonSerialized]
-		protected List<SgtLandscapeFeature> features = new List<SgtLandscapeFeature>();
+			ApplyBlitFeatureData();
+		}
 
-		[System.NonSerialized] private int       globalDetailCount;
-		[System.NonSerialized] private Vector4[] globalDetailDataA = new Vector4[GLOBAL_DETAIL_CAPACITY];
-		[System.NonSerialized] private Vector4[] globalDetailDataB = new Vector4[GLOBAL_DETAIL_CAPACITY];
-		[System.NonSerialized] private Vector4[] globalDetailDataC = new Vector4[GLOBAL_DETAIL_CAPACITY];
-		[System.NonSerialized] private Vector4[] globalDetailDataD = new Vector4[GLOBAL_DETAIL_CAPACITY];
-		[System.NonSerialized] private Vector4[] globalDetailLayer = new Vector4[GLOBAL_DETAIL_CAPACITY];
+		private void ApplyBlitFeatureData()
+		{
+			if (blitMaterial == null) return;
 
-		[System.NonSerialized] private int         localDetailCount;
-		[System.NonSerialized] private Vector4[]   localDetailDataA  = new Vector4[LOCAL_DETAIL_CAPACITY];
-		[System.NonSerialized] private Vector4[]   localDetailDataB  = new Vector4[LOCAL_DETAIL_CAPACITY];
-		[System.NonSerialized] private Vector4[]   localDetailDataC  = new Vector4[LOCAL_DETAIL_CAPACITY];
-		[System.NonSerialized] private Vector4[]   localDetailDataD  = new Vector4[LOCAL_DETAIL_CAPACITY];
-		[System.NonSerialized] private Matrix4x4[] localDetailMatrix = new Matrix4x4[LOCAL_DETAIL_CAPACITY];
+			SgtLandscapeTextures.Write(blitMaterial);
 
-		[System.NonSerialized] private int       globalFlattenCount;
-		[System.NonSerialized] private Vector4[] globalFlattenDataA = new Vector4[GLOBAL_FLATTEN_CAPACITY];
-		[System.NonSerialized] private Vector4[] globalFlattenDataC = new Vector4[GLOBAL_FLATTEN_CAPACITY];
+			var snowMask    = sky != null && sky.SnowMask != null ? sky.SnowMask : Texture2D.blackTexture;
+			var snowInvert  = sky != null && sky.SnowInvert ? 1.0f : 0.0f;
+			var snowHeight  = sky != null ? sky.SnowHeight : 500.0f;
+			var snowFalloff = sky != null ? sky.SnowFalloff : 100.0f;
+			var snowShift   = sky != null ? sky.SnowShift : 0.0f;
 
-		[System.NonSerialized] private int         localFlattenCount;
-		[System.NonSerialized] private Vector4[]   localFlattenDataA  = new Vector4[LOCAL_FLATTEN_CAPACITY];
-		[System.NonSerialized] private Vector4[]   localFlattenDataC  = new Vector4[LOCAL_FLATTEN_CAPACITY];
-		[System.NonSerialized] private Matrix4x4[] localFlattenMatrix = new Matrix4x4[LOCAL_FLATTEN_CAPACITY];
+			blitMaterial.SetTexture(_SGT_LandscapeSnowMask, snowMask);
+			blitMaterial.SetFloat(_SGT_LandscapeSnowInvert, snowInvert);
+			blitMaterial.SetVector(_SGT_LandscapeSnowData, new Vector4(snowHeight, 1.0f / Mathf.Max(0.0001f, snowFalloff), snowShift, GetSnowBaseHeight()));
+			blitMaterial.SetVector(_CwFeatureRangeDetail, featureRangeDetail);
+			blitMaterial.SetVector(_CwFeatureRangeFlatten, featureRangeFlatten);
+			blitMaterial.SetVector(_CwFeatureRangeColor, featureRangeColor);
+			blitMaterial.SetVector(_CwFeatureRangeTexture, featureRangeTexture);
 
-		[System.NonSerialized] private int       globalColorCount;
-		[System.NonSerialized] private Vector4[] globalColorDataA = new Vector4[GLOBAL_COLOR_CAPACITY];
-		[System.NonSerialized] private Vector4[] globalColorDataB = new Vector4[GLOBAL_COLOR_CAPACITY];
-		[System.NonSerialized] private Vector4[] globalColorDataC = new Vector4[GLOBAL_COLOR_CAPACITY];
-		[System.NonSerialized] private Vector4[] globalColorDataD = new Vector4[GLOBAL_COLOR_CAPACITY];
-		[System.NonSerialized] private Vector4[] globalColorDataE = new Vector4[GLOBAL_COLOR_CAPACITY];
+			featureBuffer.Apply(blitMaterial);
+		}
 
-		[System.NonSerialized] private int         localColorCount;
-		[System.NonSerialized] private Vector4[]   localColorDataA  = new Vector4[LOCAL_COLOR_CAPACITY];
-		[System.NonSerialized] private Vector4[]   localColorDataB  = new Vector4[LOCAL_COLOR_CAPACITY];
-		[System.NonSerialized] private Vector4[]   localColorDataC  = new Vector4[LOCAL_COLOR_CAPACITY];
-		[System.NonSerialized] private Vector4[]   localColorDataD  = new Vector4[LOCAL_COLOR_CAPACITY];
-		[System.NonSerialized] private Vector4[]   localColorDataE  = new Vector4[LOCAL_COLOR_CAPACITY];
-		[System.NonSerialized] private Matrix4x4[] localColorMatrix = new Matrix4x4[LOCAL_COLOR_CAPACITY];
+		private int CopyFeatures(List<FeatureData> source, int startIndex, bool isGlobalDetail = false)
+		{
+			for (var i = 0; i < source.Count; i++)
+			{
+				featureBuffer.SetFeature(startIndex++, source[i], isGlobalDetail);
+			}
+			return startIndex;
+		}
 
-		protected static readonly int _CwMatrix        = Shader.PropertyToID("_CwMatrix");
-		protected static readonly int _CwSize          = Shader.PropertyToID("_CwSize");
-		protected static readonly int _CwPositionA     = Shader.PropertyToID("_CwPositionA");
-		protected static readonly int _CwPositionB     = Shader.PropertyToID("_CwPositionB");
-		protected static readonly int _CwPositionC     = Shader.PropertyToID("_CwPositionC");
-		protected static readonly int _CwCoordX        = Shader.PropertyToID("_CwCoordX");
-		protected static readonly int _CwCoordY        = Shader.PropertyToID("_CwCoordY");
-		protected static readonly int _CwCoordZ        = Shader.PropertyToID("_CwCoordZ");
-		protected static readonly int _CwCoordW        = Shader.PropertyToID("_CwCoordW");
-		protected static readonly int _CwGlobalTiling  = Shader.PropertyToID("_CwGlobalTiling");
-		protected static readonly int _CwDepth         = Shader.PropertyToID("_CwDepth");
-		protected static readonly int _CwRadius        = Shader.PropertyToID("_CwRadius");
-		protected static readonly int _CwSquareSize    = Shader.PropertyToID("_CwSquareSize");
-		protected static readonly int _CwAlbedo        = Shader.PropertyToID("_CwAlbedo");
-		protected static readonly int _CwAlbedoSize    = Shader.PropertyToID("_CwAlbedoSize");
-		protected static readonly int _CwTopology      = Shader.PropertyToID("_CwTopology");
-		protected static readonly int _CwTopologySize  = Shader.PropertyToID("_CwTopologySize");
-		protected static readonly int _CwTopologyData  = Shader.PropertyToID("_CwTopologyData");
+		/// <summary>This allows you to add a child GameObject to your planet with high precision positions, regardless of the planet size.</summary>
+		public void AddChild(Transform root, double3 localPos, quaternion localRot, float3 localScale)
+		{
+			root.SetParent(GetSpawnAnchor(), false);
+			root.localPosition = (Vector3)(float3)(localPos - spawnOffset);
+			root.localRotation = localRot;
+			root.localScale    = (Vector3)localScale;
+		}
 
-		protected static readonly int _SGT_OceanDistance   = Shader.PropertyToID("_SGT_OceanDistance");
-		protected static readonly int _SGT_OceanDensity    = Shader.PropertyToID("_SGT_OceanDensity");
-		protected static readonly int _SGT_OceanHeight     = Shader.PropertyToID("_SGT_OceanHeight");
-		protected static readonly int _SGT_OceanColor      = Shader.PropertyToID("_SGT_OceanColor");
-		protected static readonly int _SGT_OceanMinimum    = Shader.PropertyToID("_SGT_OceanMinimum");
-		protected static readonly int _SGT_OceanSmoothness = Shader.PropertyToID("_SGT_OceanSmoothness");
+		public Transform GetSpawnAnchor()
+		{
+			if (useSpawnAnchor == false) return transform;
 
-		protected static readonly int _CwBufferP          = Shader.PropertyToID("_CwBufferP");
-		protected static readonly int _CwWeights          = Shader.PropertyToID("_CwWeights");
-		protected static readonly int _SGT_WeightTex      = Shader.PropertyToID("_SGT_WeightTex");
-		protected static readonly int _CwCoords           = Shader.PropertyToID("_CwCoords");
-		protected static readonly int _CwPixelSize        = Shader.PropertyToID("_CwPixelSize");
-		protected static readonly int _CwVertexResolution = Shader.PropertyToID("_CwVertexResolution");
+			if (spawnAnchor == null)
+			{
+				var anchorName = "SpawnAnchor (" + gameObject.name + ")";
+				var existing   = GameObject.Find(anchorName);
 
-		protected static readonly int _CwLocalDetailCount  = Shader.PropertyToID("_CwLocalDetailCount");
-		protected static readonly int _CwLocalDetailDataA  = Shader.PropertyToID("_CwLocalDetailDataA");
-		protected static readonly int _CwLocalDetailDataB  = Shader.PropertyToID("_CwLocalDetailDataB");
-		protected static readonly int _CwLocalDetailDataC  = Shader.PropertyToID("_CwLocalDetailDataC");
-		protected static readonly int _CwLocalDetailDataD  = Shader.PropertyToID("_CwLocalDetailDataD");
-		protected static readonly int _CwLocalDetailMatrix = Shader.PropertyToID("_CwLocalDetailMatrix");
+				if (existing != null)
+				{
+					spawnAnchor = existing.transform;
+				}
+				else
+				{
+					spawnAnchor = new GameObject(anchorName).transform;
+					spawnAnchor.gameObject.hideFlags = HideFlags.DontSave;
+					spawnOffset = double3.zero;
+					spawnAnchor.SetPositionAndRotation(transform.position, transform.rotation);
+				}
+			}
 
-		protected static readonly int _CwGlobalDetailCount = Shader.PropertyToID("_CwGlobalDetailCount");
-		protected static readonly int _CwGlobalDetailDataA = Shader.PropertyToID("_CwGlobalDetailDataA");
-		protected static readonly int _CwGlobalDetailDataB = Shader.PropertyToID("_CwGlobalDetailDataB");
-		protected static readonly int _CwGlobalDetailDataC = Shader.PropertyToID("_CwGlobalDetailDataC");
-		protected static readonly int _CwGlobalDetailDataD = Shader.PropertyToID("_CwGlobalDetailDataD");
-		protected static readonly int _CwGlobalDetailLayer = Shader.PropertyToID("_CwGlobalDetailLayer");
+			UpdateAnchor();
 
-		protected static readonly int _CwLocalFlattenCount  = Shader.PropertyToID("_CwLocalFlattenCount");
-		protected static readonly int _CwLocalFlattenDataA  = Shader.PropertyToID("_CwLocalFlattenDataA");
-		protected static readonly int _CwLocalFlattenDataC  = Shader.PropertyToID("_CwLocalFlattenDataC");
-		protected static readonly int _CwLocalFlattenMatrix = Shader.PropertyToID("_CwLocalFlattenMatrix");
+			return spawnAnchor;
+		}
 
-		protected static readonly int _CwGlobalFlattenCount = Shader.PropertyToID("_CwGlobalFlattenCount");
-		protected static readonly int _CwGlobalFlattenDataA = Shader.PropertyToID("_CwGlobalFlattenDataA");
-		protected static readonly int _CwGlobalFlattenDataC = Shader.PropertyToID("_CwGlobalFlattenDataC");
-		protected static readonly int _CwGlobalFlattenLayer = Shader.PropertyToID("_CwGlobalFlattenLayer");
-		
-		protected static readonly int _CwLocalColorCount  = Shader.PropertyToID("_CwLocalColorCount");
-		protected static readonly int _CwLocalColorDataA  = Shader.PropertyToID("_CwLocalColorDataA");
-		protected static readonly int _CwLocalColorDataB  = Shader.PropertyToID("_CwLocalColorDataB");
-		protected static readonly int _CwLocalColorDataC  = Shader.PropertyToID("_CwLocalColorDataC");
-		protected static readonly int _CwLocalColorDataD  = Shader.PropertyToID("_CwLocalColorDataD");
-		protected static readonly int _CwLocalColorDataE  = Shader.PropertyToID("_CwLocalColorDataE");
-		protected static readonly int _CwLocalColorMatrix = Shader.PropertyToID("_CwLocalColorMatrix");
+		private void DisposeAnchor()
+		{
+			if (spawnAnchor != null)
+			{
+				DestroyImmediate(spawnAnchor.gameObject);
+				spawnAnchor = null;
+			}
+		}
 
-		protected static readonly int _CwGlobalColorCount = Shader.PropertyToID("_CwGlobalColorCount");
-		protected static readonly int _CwGlobalColorDataA = Shader.PropertyToID("_CwGlobalColorDataA");
-		protected static readonly int _CwGlobalColorDataB = Shader.PropertyToID("_CwGlobalColorDataB");
-		protected static readonly int _CwGlobalColorDataC = Shader.PropertyToID("_CwGlobalColorDataC");
-		protected static readonly int _CwGlobalColorDataD = Shader.PropertyToID("_CwGlobalColorDataD");
-		protected static readonly int _CwGlobalColorDataE = Shader.PropertyToID("_CwGlobalColorDataE");
+		private void UpdateAnchor()
+		{
+			if (spawnAnchor == null) return;
 
-		protected static readonly int _CwOrigins       = Shader.PropertyToID("_CwOrigins");
-		protected static readonly int _CwPositionsA    = Shader.PropertyToID("_CwPositionsA");
-		protected static readonly int _CwPositionsB    = Shader.PropertyToID("_CwPositionsB");
-		protected static readonly int _CwPositionsC    = Shader.PropertyToID("_CwPositionsC");
-		protected static readonly int _CwOffset        = Shader.PropertyToID("_CwOffset");
-		protected static readonly int _CwObjectToWorld = Shader.PropertyToID("_CwObjectToWorld");
-		protected static readonly int _CwWorldToObject = Shader.PropertyToID("_CwWorldToObject");
+			var planetMatrix     = new double4x4(transform.localToWorldMatrix);
+			spawnAnchor.rotation = transform.rotation;
+			spawnAnchor.position = (Vector3)(float3)math.transform(planetMatrix, spawnOffset);
 
-		protected static readonly int _CwHeightTopologyAtlas     = Shader.PropertyToID("_CwHeightTopologyAtlas");
-		protected static readonly int _CwHeightTopologyAtlasSize = Shader.PropertyToID("_CwHeightTopologyAtlasSize");
-		protected static readonly int _CwMaskTopologyAtlas       = Shader.PropertyToID("_CwMaskTopologyAtlas");
-		protected static readonly int _CwMaskTopologyAtlasSize   = Shader.PropertyToID("_CwMaskTopologyAtlasSize");
-		protected static readonly int _CwGradientAtlas           = Shader.PropertyToID("_CwGradientAtlas");
-		protected static readonly int _CwGradientAtlasSize       = Shader.PropertyToID("_CwGradientAtlasSize");
-		protected static readonly int _CwDetailAtlas             = Shader.PropertyToID("_CwDetailAtlas");
-		protected static readonly int _CwDetailAtlasSize         = Shader.PropertyToID("_CwDetailAtlasSize");
+			var camPos = default(Vector3);
+			if (TryGetFirstObserverWorldPosition(ref camPos) == false) return;
+
+			var snapInterval   = 100.0;
+			var snapIntervalSq = snapInterval * snapInterval * 4.0;
+			var camLocal       = math.mul(math.inverse(planetMatrix), new double4(camPos.x, camPos.y, camPos.z, 1.0)).xyz;
+
+			if (math.lengthsq(camLocal - spawnOffset) >= snapIntervalSq)
+			{
+				var snapped = math.round(math.floor(camLocal / snapInterval)) * snapInterval;
+				var offset  = (Vector3)(float3)(spawnOffset - snapped);
+
+				for (var i = 0; i < spawnAnchor.childCount; i++)
+				{
+					spawnAnchor.GetChild(i).localPosition += offset;
+				}
+
+				spawnOffset          = snapped;
+				spawnAnchor.position = (Vector3)(float3)math.transform(planetMatrix, spawnOffset);
+
+				OnSpawnOffsetChanged?.Invoke();
+			}
+		}
 
 		public bool GetTilingLayer(float size, ref int index, ref int tiling)
 		{
 			if (size > 0.0f)
 			{
-				if (size <= globalSizesNormalized.x)
+				for (var i = 0; i < 4; i++)
 				{
-					index  = 0;
-					tiling = (int)math.round(globalSizesNormalized.x / size);
-
-					return true;
-				}
-
-				if (size <= globalSizesNormalized.y)
-				{
-					index  = 1;
-					tiling = (int)math.round(globalSizesNormalized.y / size);
-
-					return true;
-				}
-
-				if (size <= globalSizesNormalized.z)
-				{
-					index  = 2;
-					tiling = (int)math.round(globalSizesNormalized.z / size);
-
-					return true;
-				}
-
-				if (size <= globalSizesNormalized.w)
-				{
-					index  = 3;
-					tiling = (int)math.round(globalSizesNormalized.w / size);
-
-					return true;
+					if (size <= globalSizesNormalized[i])
+					{
+						index  = i;
+						tiling = (int)math.round(globalSizesNormalized[i] / size);
+						return true;
+					}
 				}
 			}
 
@@ -442,103 +417,35 @@ namespace SpaceGraphicsToolkit.Landscape
 			markForRebuild = true;
 		}
 
-		/// <summary>This method will completely reset the landscape and rebuild it from scratch. You can call this if you've modified a setting or feature that causes the landscape to change.</summary>
+		/// <summary>This method will completely reset the landscape and rebuild it from scratch.</summary>
 		[ContextMenu("Rebuild")]
 		public void Rebuild()
 		{
-			if (triangles.IsCreated == true)
-			{
-				Dispose();
-			}
+			if (triangles.IsCreated) Dispose();
 
 			TryGenerateMeshData();
-
 			Prepare();
 
 #if UNITY_EDITOR
-			if (Application.isPlaying == true)
-			{
-				UpdateLod(initDetail, int.MaxValue);
-			}
-			else
-			{
-				UpdateLod(editorDetail, int.MaxValue);
-			}
+			UpdateLod(Application.isPlaying ? initDetail : editorDetail, 1.0f, int.MaxValue);
 #else
-			UpdateLod(initDetail, int.MaxValue);
+			UpdateLod(initDetail, 1.0f, int.MaxValue);
 #endif
 		}
 
-		[System.NonSerialized]
-		private static PendingTriangle rootPending;
+		public abstract int           CalculateLodDepth(float triangleSize);
+		public abstract double3       GetLocalPoint(double3 localPoint);
+		public abstract PendingPoints SchedulePoints(NativeList<double3> localPoints);
+		public abstract double3       GetLocalDirection(double3 localPoint);
+		public abstract double3       GetWorldDirection(double3 worldPoint);
+		public abstract double3       GetWorldPivot(double3 worldPoint);
+		public abstract float         GetApproximateWorldDistance(Vector3 worldPoint);
 
-		public abstract int CalculateLodDepth(float triangleSize);
-
-		public abstract double3 GetLocalPoint(double3 localPoint);
-
-		public bool IsActivated
-		{
-			get
-			{
-				return triangles.IsCreated == true;
-			}
-		}
-
-		public int GetMaskIndex(int index)
-		{
-			if (index >= 0 && registeredBundle != null && registeredBundle.MaskTextures.Count > 0)
-			{
-				return index % registeredBundle.MaskTextures.Count;
-			}
-
-			return 0;
-		}
-
-		public int GetGradientIndex(int index)
-		{
-			if (index >= 0 && registeredBundle != null && registeredBundle.GradientTextures.Count > 0)
-			{
-				return index % registeredBundle.GradientTextures.Count;
-			}
-
-			return 0;
-		}
-
-		public int GetDetailIndex(int index)
-		{
-			if (index >= 0 && registeredBundle != null && registeredBundle.DetailTextures.Count > 0)
-			{
-				return index % registeredBundle.DetailTextures.Count;
-			}
-
-			return 0;
-		}
-
-		public int GetHeightIndex(int index)
-		{
-			if (index >= 0 && registeredBundle != null && registeredBundle.HeightTextures.Count > 0)
-			{
-				return index % registeredBundle.HeightTextures.Count;
-			}
-
-			return 0;
-		}
-
-		public Texture GetMaskTexture(int index)
-		{
-			if (index >= 0 && registeredBundle != null && registeredBundle.MaskTextures.Count > 0)
-			{
-				return registeredBundle.MaskTextures[index % registeredBundle.MaskTextures.Count];
-			}
-
-			return null;
-		}
-
-		public double3 GetWorldPoint(double3 worldPoint) // TODO: Implement this with doubles
+		public double3 GetWorldPoint(double3 worldPoint)
 		{
 			var localPoint = transform.InverseTransformPoint((float3)worldPoint);
 
-			if (triangles.IsCreated == true)
+			if (triangles.IsCreated)
 			{
 				localPoint = (float3)GetLocalPoint((double3)(float3)localPoint);
 			}
@@ -546,63 +453,36 @@ namespace SpaceGraphicsToolkit.Landscape
 			return (float3)transform.TransformPoint(localPoint);
 		}
 
-		public abstract double3 GetWorldPivot(double3 worldPoint);
-
 		private static double3 GetNormal(double3 vectorA, double3 vectorB, double length)
 		{
 			var smallsq = length * 0.1; smallsq *= smallsq;
 
-			if (math.lengthsq(vectorA) < smallsq)
-			{
-				return vectorB;
-			}
-
-			if (math.lengthsq(vectorB) < smallsq)
-			{
-				return vectorA;
-			}
+			if (math.lengthsq(vectorA) < smallsq) return vectorB;
+			if (math.lengthsq(vectorB) < smallsq) return vectorA;
 
 			return -math.cross(vectorA, vectorB);
 		}
 
-		public double3 GetWorldNormal(double3 worldPoint, double3 worldRight, double3 worldForward) // TODO: Implement this with doubles
+		public double3 GetWorldNormal(double3 worldPoint, double3 worldRight, double3 worldForward)
 		{
-			var sampledPointL = GetWorldPoint(worldPoint - worldRight  );
-			var sampledPointR = GetWorldPoint(worldPoint + worldRight  );
+			var sampledPointL = GetWorldPoint(worldPoint - worldRight);
+			var sampledPointR = GetWorldPoint(worldPoint + worldRight);
 			var sampledPointB = GetWorldPoint(worldPoint - worldForward);
 			var sampledPointF = GetWorldPoint(worldPoint + worldForward);
+			var sampledNormal = math.normalize(GetNormal(sampledPointR - sampledPointL, sampledPointF - sampledPointB, math.length(worldRight)));
 
-			var vectorA = sampledPointR - sampledPointL;
-			var vectorB = sampledPointF - sampledPointB;
-
-			var sampledNormal = math.normalize(GetNormal(vectorA, vectorB, math.length(worldRight)));
-
-			if (math.dot(sampledNormal, sampledPointL - (float3)transform.position) < 0.0f)
-			{
-				sampledNormal = -sampledNormal;
-			}
-
-			return sampledNormal;
+			return math.dot(sampledNormal, sampledPointL - (float3)transform.position) < 0.0 ? -sampledNormal : sampledNormal;
 		}
 
 		public double3 GetLocalNormal(double3 localPoint, double3 localRight, double3 localForward)
 		{
-			var sampledPointL = GetLocalPoint(localPoint - localRight  );
-			var sampledPointR = GetLocalPoint(localPoint + localRight  );
+			var sampledPointL = GetLocalPoint(localPoint - localRight);
+			var sampledPointR = GetLocalPoint(localPoint + localRight);
 			var sampledPointB = GetLocalPoint(localPoint - localForward);
 			var sampledPointF = GetLocalPoint(localPoint + localForward);
+			var sampledNormal = math.normalize(GetNormal(sampledPointR - sampledPointL, sampledPointF - sampledPointB, math.length(localRight)));
 
-			var vectorA = sampledPointR - sampledPointL;
-			var vectorB = sampledPointF - sampledPointB;
-
-			var sampledNormal = math.normalize(GetNormal(vectorA, vectorB, math.length(localRight)));
-
-			if (math.dot(sampledNormal, sampledPointL - (float3)transform.position) < 0.0f)
-			{
-				sampledNormal = -sampledNormal;
-			}
-
-			return sampledNormal;
+			return math.dot(sampledNormal, sampledPointL - (float3)transform.position) < 0.0 ? -sampledNormal : sampledNormal;
 		}
 
 		/// <summary>This method returns the nearest <b>SgtLandscape</b> to the specified world point.</summary>
@@ -617,295 +497,341 @@ namespace SpaceGraphicsToolkit.Landscape
 
 				if (distance < bestDistance)
 				{
-					bestDistance = distance;
-					bestLandscape  = landscape;
+					bestDistance  = distance;
+					bestLandscape = landscape;
 				}
 			}
 
 			return bestLandscape;
 		}
 
-		public abstract float GetApproximateWorldDistance(Vector3 worldPoint);
+		protected virtual float GetSnowBaseHeight()
+		{
+			return 0.0f;
+		}
 
 		protected virtual void OnEnable()
 		{
-			node = AllLandscapes.AddLast(this);
+			if (node == null)
+			{
+				node = AllLandscapes.AddLast(this);
+			}
 		}
 
 		protected virtual void OnDisable()
 		{
-			AllLandscapes.Remove(node); node = null;
-
-			if (triangles.IsCreated == true)
+			if (node != null)
 			{
-				Dispose();
+				if (node.List == AllLandscapes)
+				{
+					AllLandscapes.Remove(node);
+				}
+				node = null;
 			}
+
+			DisposeAnchor();
+
+			if (triangles.IsCreated == true) Dispose();
 
 			if (AllLandscapes.Count == 0)
 			{
 				TryDisposeMeshData();
+				SgtLandscapeTextures.DisposeAll();
 			}
+			else
+			{
+				SgtLandscapeTextures.RebuildAll();
+			}
+
+			SgtLandscapeTextures.RebuildAll();
+		}
+
+		public void RegisterTextures()
+		{
+			foreach (var feature in features)
+			{
+				if (feature != null && feature.isActiveAndEnabled)
+				{
+					feature.RegisterTextures();
+				}
+			}
+		}
+
+#if UNITY_EDITOR
+		[UnityEditor.InitializeOnLoadMethod]
+		private static void RegisterEditorReloadHooks()
+		{
+			UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= CleanupStaticResources;
+			UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += CleanupStaticResources;
+		}
+#endif
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void OnSubsystemRegistration()
+		{
+			CleanupStaticResources();
 		}
 
 		protected virtual void Prepare()
 		{
 			markForRebuild = false;
+			snowHash       = sky != null ? sky.CalculateSnowHash() : 0;
 
-			topology        = new NativeList<Triangle>(Allocator.Persistent);
-			cameraPositions = new NativeList<double3>(Allocator.Persistent);
-			triangles       = new NativeList<Triangle>(4096, Allocator.Persistent);
-			createDiffs     = new NativeList<Triangle>(4096, Allocator.Persistent);
-			deleteDiffs     = new NativeList<Triangle>(4096, Allocator.Persistent);
-			statusDiffs     = new NativeList<Triangle>(4096, Allocator.Persistent);
-			cameraPoints    = new PendingPoints(1);
-
-			if (bundle != null)
-			{
-				registeredBundle = bundle;
-
-				registeredBundle.AddRef();
-			}
-
-			globalDetailCount = 0;
-			localDetailCount = 0;
-			globalFlattenCount = 0;
-			localFlattenCount = 0;
-			globalColorCount = 0;
-			localColorCount = 0;
+			topology             = new NativeList<Triangle>(Allocator.Persistent);
+			cameraPositions      = new NativeList<double3>(Allocator.Persistent);
+			triangles            = new NativeList<Triangle>(4096, Allocator.Persistent);
+			createDiffs          = new NativeList<Triangle>(4096, Allocator.Persistent);
+			deleteDiffs          = new NativeList<Triangle>(4096, Allocator.Persistent);
+			statusDiffs          = new NativeList<Triangle>(4096, Allocator.Persistent);
+			cameraPoints         = new PendingPoints(1);
+			activeHoleDatasNA    = new NativeArray<float4>(HOLES_CAPACITY, Allocator.Persistent);
+			activeHoleMatricesNA = new NativeArray<double4x4>(HOLES_CAPACITY, Allocator.Persistent);
 
 			features.Clear();
-
 			GetComponentsInChildren(features);
+			features.RemoveAll(f => f.isActiveAndEnabled == false || f.transform.parent != transform);
 
-			features.RemoveAll(f => f.transform.parent != transform);
+			foreach (var feature in features) feature.Prepare();
+
+			SgtLandscapeTextures.RebuildAll();
+		}
+
+		private void AddDetailData(bool isLocal, Matrix4x4 matrix, int globalIndex, int globalTile, Vector2 localTiling, Vector2 localScale, float strata, Texture2D heightTex, float heightMid, float heightRange, Texture2D mask, float maskSharpness, float maskShift, bool maskInvert, Texture2D maskDetail, Vector2 maskDetailTiling, float maskDetailOffset, float replace)
+		{
+			var d = new FeatureData {
+				B = new Vector4(strata, SgtLandscapeTextures.GetHeightIndex(heightTex), -heightRange * heightMid, heightRange),
+				C = new Vector4(SgtLandscapeTextures.GetMaskIndex(mask), maskSharpness, maskShift, maskInvert ? 1 : 0),
+				D = new Vector4(SgtLandscapeTextures.GetDetailIndex(maskDetail), maskDetailTiling.x, maskDetailTiling.y, maskDetailOffset),
+				E = new Vector4(replace, 0.0f, 0.0f, 0.0f)
+			};
+
+			if (isLocal)
+			{
+				d.A      = new Vector4(localTiling.x, localTiling.y, localScale.x, localScale.y);
+				d.Matrix = matrix;
+				tempLocalDetails.Add(d);
+			}
+			else if (globalTile > 0)
+			{
+				var vector = Vector4.zero; vector[globalIndex] = 1.0f;
+				d.A        = new Vector4(heightRange * globalTilingNormalized[globalIndex] * globalTile, globalTile, 0.0f, 0.0f);
+				d.Layer    = vector;
+				tempGlobalDetails.Add(d);
+			}
+		}
+
+		private void AddTextureData(bool isLocal, Matrix4x4 matrix, Texture2D albedo, bool useMinH, float minH, float minHFalloff, bool useMaxH, float maxH, float maxHFalloff, bool useMinS, float minS, float minSFalloff, bool useMaxS, float maxS, float maxSFalloff, Texture2D mask, float maskSharpness, bool maskInvert, Texture2D maskDetail, Vector2 maskDetailTiling, float maskDetailOffset, float maskShift, Texture2D normal, float strataWeight)
+		{
+			var d = new FeatureData {
+				A = new Vector4(SgtLandscapeTextures.GetAlbedoIndex(albedo), useMinH ? minH : -1.0f, minHFalloff, useMaxH ? maxH : -1.0f),
+				B = new Vector4(maxHFalloff, useMinS ? minS : -1.0f, minSFalloff, useMaxS ? maxS : -1.0f),
+				C = new Vector4(maxSFalloff, SgtLandscapeTextures.GetMaskIndex(mask), maskSharpness, maskInvert ? 1 : 0),
+				D = new Vector4(SgtLandscapeTextures.GetDetailIndex(maskDetail), maskDetailTiling.x, maskDetailTiling.y, maskDetailOffset),
+				E = new Vector4(maskShift, SgtLandscapeTextures.GetNormalIndex(normal), strataWeight, 0.0f)
+			};
+
+			if (isLocal) { d.Matrix = matrix; tempLocalTextures.Add(d); } else { tempGlobalTextures.Add(d); }
+		}
+
+		private void AddColorData(bool isLocal, Matrix4x4 matrix, float variation, float occlusion, float strata, Texture2D gradient, float blur, float offset, float smoothStr, float emitStr, Texture2D mask, float maskSharpness, float maskShift, bool maskInvert, Texture2D maskDetail, Vector2 maskDetailTiling, float maskDetailOffset, float smoothMid, float smoothPow, float emitMid, float emitPow)
+		{
+			var d = new FeatureData {
+				A = new Vector4(variation, occlusion, strata, SgtLandscapeTextures.GetGradientIndex(gradient)),
+				B = new Vector4(blur, offset, smoothStr, emitStr),
+				C = new Vector4(SgtLandscapeTextures.GetMaskIndex(mask), maskSharpness, maskShift, maskInvert ? 1 : 0),
+				D = new Vector4(SgtLandscapeTextures.GetDetailIndex(maskDetail), maskDetailTiling.x, maskDetailTiling.y, maskDetailOffset),
+				E = new Vector4(smoothMid, smoothPow, emitMid, emitPow)
+			};
+
+			if (isLocal) { d.Matrix = matrix; tempLocalColors.Add(d); } else { tempGlobalColors.Add(d); }
+		}
+
+		public void RefreshFeatureData()
+		{
+			tempGlobalDetails.Clear();
+			tempLocalDetails.Clear();
+			tempGlobalFlattens.Clear();
+			tempLocalFlattens.Clear();
+			tempGlobalColors.Clear();
+			tempLocalColors.Clear();
+			tempGlobalTextures.Clear();
+			tempLocalTextures.Clear();
 
 			foreach (var feature in features)
 			{
-				feature.Prepare();
+				if (feature == null) continue;
 
-				if (feature is SgtLandscapeBiome)
+				if (feature is SgtLandscapeBiome b)
 				{
-					var f = (SgtLandscapeBiome)feature;
+					var isLocal = b.Space == SgtLandscapeBiome.SpaceType.Local;
+					var matrix  = isLocal ? b.CalculateMatrix() : Matrix4x4.identity;
+					var replace = b.Replace ? 1.0f : 0.0f;
+					var count   = 0;
 
-					if (f.Space == SgtLandscapeBiome.SpaceType.Local)
+					foreach (var l in b.Layers)
 					{
-						foreach (var l in f.Layers)
+						if (l.Enabled)
 						{
-							if (l.Enabled == true)
-							{
-								AddLocalDetailData(l.LocalTiling, l.LocalScale, l.HeightIndex, l.HeightRange, l.HeightMidpoint, f.Strata, f.Mask, f.MaskIndex, f.MaskInvert, f.MaskSharpness, f.MaskGlobalShift, f.MaskDetail, f.MaskDetailIndex, f.MaskDetailTiling, f.MaskDetailOffset, f.CalculateMatrix());
-							}
-						}
-
-						if (f.Color == true)
-						{
-							AddLocalColorData(f.Variation, f.Occlusion, f.Strata, f.GradientIndex, f.Blur, f.SmoothnessMidpoint, f.SmoothnessStrength, f.SmoothnessPower, f.EmissionMidpoint, f.EmissionStrength, f.EmissionPower, f.Offset, f.Mask, f.MaskIndex, f.MaskInvert, f.MaskSharpness, f.MaskGlobalShift, f.MaskDetail, f.MaskDetailIndex, f.MaskDetailTiling, f.MaskDetailOffset, f.CalculateMatrix());
+							AddDetailData(isLocal, matrix, l.GlobalIndex, l.GlobalTile, l.LocalTiling, l.LocalScale, l.Strata, l.HeightTexture, l.HeightMidpoint, l.HeightRange, b.Mask, b.MaskSharpness, b.MaskGlobalShift, b.MaskInvert, b.MaskDetail, b.MaskDetailTiling, b.MaskDetailOffset, replace);
+							replace = 0.0f;
+							count++;
 						}
 					}
-					else if (f.Space == SgtLandscapeBiome.SpaceType.Global)
-					{
-						foreach (var l in f.Layers)
-						{
-							if (l.Enabled == true)
-							{
-								AddGlobalDetailData(l.GlobalIndex, l.GlobalTile, l.HeightIndex, l.HeightRange, l.HeightMidpoint, l.Strata, f.Mask, f.MaskIndex, f.MaskInvert, f.MaskSharpness, f.MaskGlobalShift, f.MaskDetail, f.MaskDetailIndex, f.MaskDetailTiling, f.MaskDetailOffset);
-							}
-						}
 
-						if (f.Color == true)
+					if (b.Replace && count == 0)
+					{
+						AddDetailData(isLocal, matrix, 0, 1, Vector2.one, Vector2.zero, b.Strata, null, 0.0f, 0.0f, b.Mask, b.MaskSharpness, b.MaskGlobalShift, b.MaskInvert, b.MaskDetail, b.MaskDetailTiling, b.MaskDetailOffset, 1.0f);
+					}
+
+					foreach (var l in b.TextureLayers)
+					{
+						if (l.Enabled)
 						{
-							AddGlobalColorData(f.Variation, f.Occlusion, f.Strata, f.GradientIndex, f.Blur, f.SmoothnessMidpoint, f.SmoothnessStrength, f.SmoothnessPower, f.EmissionMidpoint, f.EmissionStrength, f.EmissionPower, f.Offset, f.Mask, f.MaskIndex, f.MaskInvert, f.MaskSharpness, f.MaskGlobalShift, f.MaskDetail, f.MaskDetailIndex, f.MaskDetailTiling, f.MaskDetailOffset);
+							AddTextureData(isLocal, matrix, l.AlbedoTexture, l.UseMinHeight, l.MinHeight, l.MinHeightFalloff, l.UseMaxHeight, l.MaxHeight, l.MaxHeightFalloff, l.UseMinSlope, l.MinSlope, l.MinSlopeFalloff, l.UseMaxSlope, l.MaxSlope, l.MaxSlopeFalloff, b.Mask, b.MaskSharpness, b.MaskInvert, b.MaskDetail, b.MaskDetailTiling, b.MaskDetailOffset, b.MaskGlobalShift, l.NormalTexture, l.StrataWeight);
 						}
+					}
+
+					if (b.Color)
+					{
+						AddColorData(isLocal, matrix, b.Variation, b.Occlusion, b.Strata, b.GradientTexture, b.Blur, b.Offset, b.SmoothnessStrength, b.EmissionStrength, b.Mask, b.MaskSharpness, b.MaskGlobalShift, b.MaskInvert, b.MaskDetail, b.MaskDetailTiling, b.MaskDetailOffset, b.SmoothnessMidpoint, b.SmoothnessPower, b.EmissionMidpoint, b.EmissionPower);
 					}
 				}
-				else if (feature is SgtLandscapeDetail)
+				else if (feature is SgtLandscapeDetail d)
 				{
-					var f = (SgtLandscapeDetail)feature;
+					var isLocal = d.Space == SgtLandscapeDetail.SpaceType.Local;
+					AddDetailData(isLocal, isLocal ? d.CalculateMatrix() : Matrix4x4.identity, d.GlobalIndex, d.GlobalTile, d.LocalTiling, d.LocalScale, d.Strata, d.HeightTexture, d.HeightMidpoint, d.HeightRange, d.Mask, d.MaskSharpness, d.MaskGlobalShift, d.MaskInvert, d.MaskDetail, d.MaskDetailTiling, d.MaskDetailOffset, d.Replace ? 0.0f : 1.0f);
+				}
+				else if (feature is SgtLandscapeFlatten f)
+				{
+					var fd = new FeatureData {
+						A = new Vector4(f.TargetHeight, f.TargetStrata, f.FlattenHeight, f.FlattenStrata),
+						C = new Vector4(SgtLandscapeTextures.GetMaskIndex(f.MaskTexture), 0, 0, f.MaskInvert ? 1 : 0)
+					};
 
-					if (f.Space == SgtLandscapeDetail.SpaceType.Local)
+					if (f.Space == SgtLandscapeFlatten.SpaceType.Local) { fd.Matrix = f.CalculateMatrix(); tempLocalFlattens.Add(fd); } else if (f.Space == SgtLandscapeFlatten.SpaceType.Global) { tempGlobalFlattens.Add(fd); }
+				}
+				else if (feature is SgtLandscapeTexture t)
+				{
+					if (t.Space == SgtLandscapeTexture.SpaceType.Local || t.Space == SgtLandscapeTexture.SpaceType.Global)
 					{
-						AddLocalDetailData(f.LocalTiling, f.LocalScale, f.HeightIndex, f.HeightRange, f.HeightMidpoint, f.Strata, f.Mask, f.MaskIndex, f.MaskInvert, f.MaskSharpness, f.MaskGlobalShift, f.MaskDetail, f.MaskDetailIndex, f.MaskDetailTiling, f.MaskDetailOffset, f.CalculateMatrix());
-					}
-					else if (f.Space == SgtLandscapeDetail.SpaceType.Global)
-					{
-						AddGlobalDetailData(f.GlobalIndex, f.GlobalTile, f.HeightIndex, f.HeightRange, f.HeightMidpoint, f.Strata, f.Mask, f.MaskIndex, f.MaskInvert, f.MaskSharpness, f.MaskGlobalShift, f.MaskDetail, f.MaskDetailIndex, f.MaskDetailTiling, f.MaskDetailOffset);
+						var isLocal = t.Space == SgtLandscapeTexture.SpaceType.Local;
+						AddTextureData(isLocal, isLocal ? t.CalculateMatrix() : Matrix4x4.identity, t.AlbedoTexture, t.UseMinHeight, t.MinHeight, t.MinHeightFalloff, t.UseMaxHeight, t.MaxHeight, t.MaxHeightFalloff, t.UseMinSlope, t.MinSlope, t.MinSlopeFalloff, t.UseMaxSlope, t.MaxSlope, t.MaxSlopeFalloff, t.Mask, t.MaskSharpness, t.MaskInvert, t.MaskDetail, t.MaskDetailTiling, t.MaskDetailOffset, t.MaskGlobalShift, t.NormalTexture, t.StrataWeight);
 					}
 				}
-				else if (feature is SgtLandscapeFlatten)
+				else if (feature is SgtLandscapeColor c)
 				{
-					var f = (SgtLandscapeFlatten)feature;
-
-					if (f.Space == SgtLandscapeFlatten.SpaceType.Local)
-					{
-						AddLocalFlattenData(f.TargetHeight, f.TargetStrata, f.FlattenHeight, f.FlattenStrata, f.MaskIndex, f.MaskInvert, f.CalculateMatrix());
-					}
-					else if (f.Space == SgtLandscapeFlatten.SpaceType.Global)
-					{
-						AddGlobalFlattenData(f.TargetHeight, f.TargetStrata, f.FlattenHeight, f.FlattenStrata, f.MaskIndex, f.MaskInvert);
-					}
-				}
-				else if (feature is SgtLandscapeColor)
-				{
-					var f = (SgtLandscapeColor)feature;
-
-					if (f.Space == SgtLandscapeColor.SpaceType.Local)
-					{
-						AddLocalColorData(f.Variation, f.Occlusion, f.Strata, f.GradientIndex, f.Blur, f.SmoothnessMidpoint, f.SmoothnessStrength, f.SmoothnessPower, f.EmissionMidpoint, f.EmissionStrength, f.EmissionPower, f.Offset, f.Mask, f.MaskIndex, f.MaskInvert, f.MaskSharpness, f.MaskGlobalShift, f.MaskDetail, f.MaskDetailIndex, f.MaskDetailTiling, f.MaskDetailOffset, f.CalculateMatrix());
-					}
-					else if (f.Space == SgtLandscapeColor.SpaceType.Global)
-					{
-						AddGlobalColorData(f.Variation, f.Occlusion, f.Strata, f.GradientIndex, f.Blur, f.SmoothnessMidpoint, f.SmoothnessStrength, f.SmoothnessPower, f.EmissionMidpoint, f.EmissionStrength, f.EmissionPower, f.Offset, f.Mask, f.MaskIndex, f.MaskInvert, f.MaskSharpness, f.MaskGlobalShift, f.MaskDetail, f.MaskDetailIndex, f.MaskDetailTiling, f.MaskDetailOffset);
-					}
+					var isLocal = c.Space == SgtLandscapeColor.SpaceType.Local;
+					AddColorData(isLocal, isLocal ? c.CalculateMatrix() : Matrix4x4.identity, c.Variation, c.Occlusion, c.Strata, c.GradientTexture, c.Blur, c.Offset, c.SmoothnessStrength, c.EmissionStrength, c.Mask, c.MaskSharpness, c.MaskGlobalShift, c.MaskInvert, c.MaskDetail, c.MaskDetailTiling, c.MaskDetailOffset, c.SmoothnessMidpoint, c.SmoothnessPower, c.EmissionMidpoint, c.EmissionPower);
 				}
 			}
+
+			var totalFeatures = tempGlobalDetails.Count + tempLocalDetails.Count
+			                  + tempGlobalFlattens.Count + tempLocalFlattens.Count
+			                  + tempGlobalColors.Count + tempLocalColors.Count
+			                  + tempGlobalTextures.Count + tempLocalTextures.Count;
+
+			featureBuffer.EnsureCapacity(totalFeatures);
+
+			var index = 0;
+			featureRangeDetail.x  = index; index = CopyFeatures(tempGlobalDetails,  index, true); featureRangeDetail.y  = featureRangeDetail.z  = index; index = CopyFeatures(tempLocalDetails,  index); featureRangeDetail.w  = index;
+			featureRangeFlatten.x = index; index = CopyFeatures(tempGlobalFlattens, index);       featureRangeFlatten.y = featureRangeFlatten.z = index; index = CopyFeatures(tempLocalFlattens, index); featureRangeFlatten.w = index;
+			featureRangeColor.x   = index; index = CopyFeatures(tempGlobalColors,   index);       featureRangeColor.y   = featureRangeColor.z   = index; index = CopyFeatures(tempLocalColors,   index); featureRangeColor.w   = index;
+			featureRangeTexture.x = index; index = CopyFeatures(tempGlobalTextures, index);       featureRangeTexture.y = featureRangeTexture.z = index; index = CopyFeatures(tempLocalTextures, index); featureRangeTexture.w = index;
+
+			ApplyBlitFeatureData();
 		}
 
-		private void AddLocalDetailData(Vector2 localTiling, Vector2 localScale, int heightIndex, float heightRange, float heightMidpoint, float strata, bool mask, int maskIndex, bool maskInvert, float maskSharpness, float maskGlobalShift, bool maskDetail, int maskDetailIndex, Vector2 maskDetailTiling, float maskDetailOffset, Matrix4x4 matrix)
+		private static void CleanupStaticResources()
 		{
-			localDetailDataA[localDetailCount] = new float4(localTiling, localScale);
-			localDetailDataB[localDetailCount] = new float4(strata, GetHeightIndex(heightIndex), -heightRange * heightMidpoint, heightRange);
-
-			localDetailDataC[localDetailCount] = new float4(mask == true ? GetMaskIndex(maskIndex) : -1, maskSharpness, 0, maskInvert == true ? 1 : 0);
-			localDetailDataD[localDetailCount] = new float4(maskDetail == true ? GetDetailIndex(maskDetailIndex) : -1, maskDetailTiling, maskDetailOffset);
-			localDetailMatrix[localDetailCount] = matrix;
-
-			localDetailCount += 1;
-		}
-
-		private void AddGlobalDetailData(int globalIndex, int globalTile, int heightIndex, float heightRange, float heightMidpoint, float strata, bool mask, int maskIndex, bool maskInvert, float maskSharpness, float maskGlobalShift, bool maskDetail, int maskDetailIndex, Vector2 maskDetailTiling, float maskDetailOffset)
-		{
-			if (globalTile > 0)
+			foreach (var landscape in AllLandscapes)
 			{
-				var vector = Vector4.zero;
-
-				vector[globalIndex] = 1.0f;
-
-				globalDetailDataA[globalDetailCount] = new float4(1.0f / globalTilingNormalized[globalIndex] / heightRange / globalTile, globalTile, 0.0f, 0.0f);
-				globalDetailDataB[globalDetailCount] = new float4(strata, GetHeightIndex(heightIndex), -heightRange * heightMidpoint, heightRange);
-
-				globalDetailDataC[globalDetailCount] = new float4(mask == true ? GetMaskIndex(maskIndex) : -1, maskSharpness, maskGlobalShift, maskInvert == true ? 1 : 0);
-				globalDetailDataD[globalDetailCount] = new float4(maskDetail == true ? GetDetailIndex(maskDetailIndex) : -1, maskDetailTiling, maskDetailOffset);
-				globalDetailLayer[globalDetailCount] = vector;
-
-				globalDetailCount += 1;
+				if (landscape != null)
+				{
+					landscape.CompleteAllPendingJobs();
+					if (landscape.triangles.IsCreated)
+					{
+						landscape.Dispose();
+					}
+				}
 			}
-		}
 
-		private void AddLocalFlattenData(float targetHeight, float targetStrata, float flattenHeight, float flattenStrata, int maskIndex, bool maskInvert, Matrix4x4 matrix)
-		{
-			localFlattenDataA[localFlattenCount] = new float4(targetHeight, targetStrata, flattenHeight, flattenStrata);
-			localFlattenDataC[localFlattenCount] = new float4(GetMaskIndex(maskIndex), 0, 0, maskInvert == true ? 1 : 0);
-			localFlattenMatrix[localFlattenCount] = matrix;
+			while (PendingTriangle.Pool.Count > 0)
+			{
+				PendingTriangle.Pool.Pop().Dispose();
+			}
+			Visual.Pool.Clear();
 
-			localFlattenCount += 1;
-		}
+			TryDisposeMeshData();
 
-		private void AddGlobalFlattenData(float targetHeight, float targetStrata, float flattenHeight, float flattenStrata, int maskIndex, bool maskInvert)
-		{
-			globalFlattenDataA[globalFlattenCount] = new float4(targetHeight, targetStrata, flattenHeight, flattenStrata);
-			globalFlattenDataC[globalFlattenCount] = new float4(GetMaskIndex(maskIndex), 0, 0, maskInvert == true ? 1 : 0);
+			CachedTopologyData.ClearAll();
 
-			globalFlattenCount += 1;
-		}
-
-		private void AddLocalColorData(float variation, float occlusion, float strata, int gradientIndex, float blur, float smoothnessMidpoint, float smoothnessStrength, float smoothnessPower, float emissionMidpoint, float emissionStrength, float emissionPower, float offset, bool mask, int maskIndex, bool maskInvert, float maskSharpness, float maskGlobalShift, bool maskDetail, int maskDetailIndex, Vector2 maskDetailTiling, float maskDetailOffset, Matrix4x4 matrix)
-		{
-			localColorDataA[localColorCount] = new float4(variation, occlusion, strata, GetGradientIndex(gradientIndex));
-			localColorDataB[localColorCount] = new float4(blur, offset, smoothnessStrength, emissionStrength);
-			localColorDataC[localColorCount] = new float4(mask == true ? GetMaskIndex(maskIndex) : -1, maskSharpness, 0, maskInvert == true ? 1 : 0);
-			localColorDataD[localColorCount] = new float4(maskDetail == true ? GetDetailIndex(maskDetailIndex) : -1, maskDetailTiling, maskDetailOffset);
-			localColorDataE[localColorCount] = new float4(smoothnessMidpoint, smoothnessPower, emissionMidpoint, emissionPower);
-			localColorMatrix[localColorCount] = matrix;
-
-			localColorCount += 1;
-		}
-
-		private void AddGlobalColorData(float variation, float occlusion, float strata, int gradientIndex, float blur, float smoothnessMidpoint, float smoothnessStrength, float smoothnessPower, float emissionMidpoint, float emissionStrength, float emissionPower, float offset, bool mask, int maskIndex, bool maskInvert, float maskSharpness, float maskGlobalShift, bool maskDetail, int maskDetailIndex, Vector2 maskDetailTiling, float maskDetailOffset)
-		{
-			globalColorDataA[globalColorCount] = new float4(variation, occlusion, strata, GetGradientIndex(gradientIndex));
-			globalColorDataB[globalColorCount] = new float4(blur, offset, smoothnessStrength, emissionStrength);
-			globalColorDataC[globalColorCount] = new float4(mask == true ? GetMaskIndex(maskIndex) : -1, maskSharpness, maskGlobalShift, maskInvert == true ? 1 : 0);
-			globalColorDataD[globalColorCount] = new float4(maskDetail == true ? GetDetailIndex(maskDetailIndex) : -1, maskDetailTiling, maskDetailOffset);
-			globalColorDataE[globalColorCount] = new float4(smoothnessMidpoint, smoothnessPower, emissionMidpoint, emissionPower);
-
-			globalColorCount += 1;
+			SgtLandscapeTextures.DisposeAll();
 		}
 
 		protected virtual void Dispose()
 		{
-			foreach (var pending in PendingTriangle.Pool) { pending.Dispose(); } PendingTriangle.Pool.Clear();
+			CompleteAllPendingJobs();
 
-			foreach (var batch in batches) { batch.Dispose(); } batches.Clear();
+			OnDispose?.Invoke();
 
-			foreach (var storage in storages) { storage.Dispose(); } storages.Clear();
-
-			foreach (var pending in pendingTriangles) { pending.Handle.Complete(); pending.Dispose(); } pendingTriangles.Clear();
+			foreach (var pending in PendingTriangle.Pool) pending.Dispose(); PendingTriangle.Pool.Clear();
+			foreach (var batch in batches)                batch.Dispose();   batches.Clear();
+			foreach (var storage in storages)             storage.Dispose(); storages.Clear();
+			foreach (var pending in pendingTriangles)     { pending.Handle.Complete(); pending.Dispose(); } pendingTriangles.Clear();
 
 			if (OnRemoveVisual != null)
 			{
-				foreach (var pair in visuals)
-				{
-					OnRemoveVisual.Invoke(pair.Value);
-				}
+				foreach (var pair in visuals) OnRemoveVisual.Invoke(pair.Value);
 			}
 
 			visuals.Clear();
-
 			Visual.Pool.Clear();
 
-			if (rootPending != null) rootPending.Dispose(); rootPending = null;
+			rootPending?.Dispose(); rootPending = null;
 
-			foreach (var feature in features)
-			{
-				feature.Dispose();
-			}
+			foreach (var feature in features) feature.Dispose();
 
 			pendingUpdate.Complete();
 
 			topology.Dispose();
-
 			cameraPositions.Dispose();
-
 			cameraPoints.Dispose();
-
 			triangles.Dispose();
-
 			createDiffs.Dispose();
 			deleteDiffs.Dispose();
 			statusDiffs.Dispose();
+			activeHoleDatasNA.Dispose();
+			activeHoleMatricesNA.Dispose();
 
-			if (registeredBundle != null)
+			if (buffersCreated)
 			{
-				registeredBundle.RemoveRef();
-
-				registeredBundle = null;
+				DestroyImmediate(tempBufferP);
+				DestroyImmediate(tempBufferA);
+				DestroyImmediate(tempBufferN);
+				buffersCreated = false;
 			}
+
+			if (blitMaterial != null)
+			{
+				DestroyImmediate(blitMaterial);
+				blitMaterial = null;
+			}
+
+			featureBuffer.Dispose();
+		}
+
+		public bool TryGetFirstObserverWorldPosition(ref Vector3 worldPosition)
+		{
+			return SgtVolumeCamera.TryGetFirstObserverWorldPosition(observers, ref worldPosition);
 		}
 
 		private void UpdateCameraPositions()
 		{
-			cameraPositions.Clear();
-
-			if (observers != null)
-			{
-				foreach (var observer in observers)
-				{
-					if (observer != null)
-					{
-						cameraPositions.Add((float3)transform.InverseTransformPoint(observer.position));
-					}
-				}
-			}
-
-			if (cameraPositions.Length == 0 && Camera.main != null)
-			{
-				cameraPositions.Add((float3)transform.InverseTransformPoint(Camera.main.transform.position));
-			}
+			SgtVolumeCamera.GetObserverPositions(observers, cameraPositions, transform);
 
 			if (cameraPoints.Count != cameraPositions.Length)
 			{
 				cameraPoints.Dispose();
-
 				cameraPoints = new PendingPoints(cameraPositions.Length);
 			}
 
@@ -914,71 +840,43 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		private bool UpdateDiffs(float budget)
 		{
-			var maxTicks = long.MaxValue;
-
-			if (budget > 0.0f)
-			{
-				maxTicks = (long)(System.Diagnostics.Stopwatch.Frequency * budget);
-			}
+			var maxTicks = budget > 0.0f ? (long)(System.Diagnostics.Stopwatch.Frequency * budget) : long.MaxValue;
 
 			stopwatch.Restart();
 
 			for (var i = createDiffs.Length - 1; i >= 0; i--)
 			{
 				var triangle = createDiffs[i]; createDiffs.RemoveAt(i);
+				pendingTriangles.Add(Schedule(triangle));
 
-				var pendingTriangle = Schedule(triangle);
-
-				pendingTriangles.Add(pendingTriangle);
-
-				if (stopwatch.ElapsedTicks >= maxTicks)
-				{
-					return false;
-				}
+				if (stopwatch.ElapsedTicks >= maxTicks) return false;
 			}
 
 			for (var i = pendingTriangles.Count - 1; i >= 0; i--)
 			{
 				var pendingTriangle = pendingTriangles[i];
-				
-				if (pendingTriangle.Handle.IsCompleted == true || budget < 0.0f)
+
+				if (pendingTriangle.Handle.IsCompleted || budget < 0.0f)
 				{
 					pendingTriangles.RemoveAt(i);
-
 					CompleteAndAddVisual(pendingTriangle);
 
-					if (pendingTriangle.Triangle.Split == false)
-					{
-						statusDiffs.Add(pendingTriangle.Triangle);
-					}
-
-					if (stopwatch.ElapsedTicks >= maxTicks)
-					{
-						return false;
-					}
+					if (pendingTriangle.Triangle.Split == false) statusDiffs.Add(pendingTriangle.Triangle);
+					if (stopwatch.ElapsedTicks >= maxTicks)      return false;
 				}
 			}
 
-			// Finished? Swap!
 			if (createDiffs.Length == 0 && pendingTriangles.Count == 0)
 			{
 				foreach (var triangle in deleteDiffs)
 				{
 					HideVisual(triangle.Hash);
-
 					RemoveVisual(triangle.Hash);
 				}
 
 				foreach (var triangle in statusDiffs)
 				{
-					if (triangle.Split == true)
-					{
-						HideVisual(triangle.Hash);
-					}
-					else
-					{
-						ShowVisual(triangle.Hash);
-					}
+					if (triangle.Split) HideVisual(triangle.Hash); else ShowVisual(triangle.Hash);
 				}
 
 				deleteDiffs.Clear();
@@ -994,43 +892,30 @@ namespace SpaceGraphicsToolkit.Landscape
 		[ContextMenu("Force Update LOD")]
 		public void ForceUpdateLOD()
 		{
+			CompleteAllPendingJobs();
+
 #if UNITY_EDITOR
-			if (Application.isPlaying == true)
-			{
-				UpdateLod(detail, lodSteps);
-			}
-			else
-			{
-				UpdateLod(editorDetail, int.MaxValue);
-			}
+			UpdateLod(Application.isPlaying ? detail : editorDetail, boostMultiplier, int.MaxValue);
 #else
-			UpdateLod(detail, int.MaxValue);
+			UpdateLod(detail, boostMultiplier, int.MaxValue);
 #endif
 		}
 
-		private void UpdateLod(float detail, int maxSteps, float budget = -1.0f)
+		private void UpdateLod(float detail, float detailBoost, int maxSteps, float budget = -1.0f)
 		{
-			if (IsActivated == true)
+			if (IsActivated == false) return;
+
+			if (pendingUpdate.Running == false && UpdateDiffs(budget))
 			{
-				if (pendingUpdate.Running == false)
-				{
-					if (UpdateDiffs(budget) == true)
-					{
-						UpdateCameraPositions();
+				UpdateCameraPositions();
+				UpdateHoleData();
+				pendingUpdate.Schedule(ScheduleUpdateTriangles(detail, boostMultiplier, maxSteps));
+			}
 
-						pendingUpdate.Schedule(ScheduleUpdateTriangles(detail, maxSteps));
-					}
-				}
-
-				if (pendingUpdate.Running == true)
-				{
-					if (pendingUpdate.Handle.IsCompleted == true || budget < 0.0f)
-					{
-						pendingUpdate.Complete();
-
-						UpdateDiffs(budget);
-					}
-				}
+			if (pendingUpdate.Running && (pendingUpdate.Handle.IsCompleted || budget < 0.0f))
+			{
+				pendingUpdate.Complete();
+				UpdateDiffs(budget);
 			}
 		}
 
@@ -1040,32 +925,27 @@ namespace SpaceGraphicsToolkit.Landscape
 		private void UpdateChildrenHash()
 		{
 			var oldHash = childrenHash;
-
 			childrenHash = 0;
 
 			UpdateChildrenHash(transform);
 
-			if (childrenHash != oldHash)
-			{
-				MarkForRebuild();
-			}
+			if (childrenHash != oldHash) MarkForRebuild();
 		}
 
 		private void UpdateChildrenHash(Transform t)
 		{
 			for (var i = 0; i < t.childCount; i++)
 			{
-				var child   = t.GetChild(i);
-				var feature = child.GetComponent<SgtLandscapeFeature>();
+				var child = t.GetChild(i);
 
-				if (feature != null)
+				if (child.GetComponent<SgtLandscapeFeature>() != null)
 				{
 					childrenHash = childrenHash * 31 + child.localPosition.GetHashCode();
 					childrenHash = childrenHash * 31 + child.localRotation.GetHashCode();
-					childrenHash = childrenHash * 31 + child.localScale   .GetHashCode();
+					childrenHash = childrenHash * 31 + child.localScale.GetHashCode();
 				}
 
-				if (child.GetComponent<SgtLandscapePrefabSpawner>() == null && child.name != "Colliders")
+				if (child.GetComponent<SgtLandscapePrefabSpawner>() == null && child.name.StartsWith("Colliders") == false)
 				{
 					UpdateChildrenHash(child);
 				}
@@ -1075,12 +955,54 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		protected virtual void Start()
 		{
-			if (triangles.IsCreated == true)
-			{
-				Dispose();
-			}
-
+			if (triangles.IsCreated) Dispose();
 			TryGenerateMeshData();
+		}
+
+		public void RegisterCave(SgtLandscapeCave cave)
+		{
+			caves.Add(cave);
+		}
+
+		public void UnregisterCave(SgtLandscapeCave cave)
+		{
+			caves.Remove(cave);
+		}
+
+		public void CompleteAllPendingJobs()
+		{
+			foreach (var pending in pendingTriangles) pending.Handle.Complete();
+			pendingUpdate.Complete();
+		}
+
+		private void UpdateHoleData()
+		{
+			activeHoleCount = 0;
+
+			foreach (var cave in caves)
+			{
+				if (cave.isActiveAndEnabled && cave.SpawnedInstance != null)
+				{
+					foreach (var entrance in cave.SpawnedInstance.Entrances)
+					{
+						if (entrance == null) continue;
+						if (activeHoleCount >= HOLES_CAPACITY) goto Done;
+
+						var shape  = (int)entrance.Shape;
+						var matrix = entrance.EntranceMatrix;
+
+						activeHoleDatasNA[activeHoleCount]    = new float4(shape, 0.0f, 0.0f, 0.0f);
+						activeHoleMatricesNA[activeHoleCount] = matrix;
+
+						featureBuffer.EnsureCapacity(activeHoleCount + 1);
+						featureBuffer.SetHole(activeHoleCount, shape, (float4x4)matrix);
+
+						activeHoleCount++;
+					}
+				}
+			}
+		Done:
+			featureBuffer.Apply(blitMaterial);
 		}
 
 		protected virtual void LateUpdate()
@@ -1088,65 +1010,49 @@ namespace SpaceGraphicsToolkit.Landscape
 #if UNITY_EDITOR
 			UpdateChildrenHash();
 #endif
-			if (markForRebuild == true || triangles.IsCreated == false)
-			{
-				Rebuild();
-			}
+			var newSnowHash = sky != null ? sky.CalculateSnowHash() : 0;
 
-			/*
-			if (instances.First == node)
-			{
-				var lodTotal = 0.0f;
-
-				foreach (var instance in instances)
-				{
-					var lodSum = instance.pendingTriangles.Count + 1;
-
-					lodTotal += lodSum;
-				}
-
-				foreach (var instance in instances)
-				{
-					var lodSum = instance.pendingTriangles.Count + 1;
-
-					instance.lodWeight = lodSum / lodTotal;
-				}
-			}
-			*/
-
-			var finalLodSteps = lodSteps;//Mathf.CeilToInt(lodSteps * Time.deltaTime);
+			if (newSnowHash != snowHash) MarkForRebuild();
+			if (markForRebuild || triangles.IsCreated == false) Rebuild();
 
 #if UNITY_EDITOR
-			if (Application.isPlaying == true)
-			{
-				UpdateLod(detail, finalLodSteps, lodBudget * lodWeight);
-			}
+			if (Application.isPlaying) UpdateLod(detail, boostMultiplier, lodSteps, lodBudget);
 #else
-			UpdateLod(detail, finalLodSteps, lodBudget * lodWeight);
+			UpdateLod(detail, boostMultiplier, lodSteps, lodBudget);
 #endif
-			
 			DrawTriangles();
+
+			if (useSpawnAnchor) UpdateAnchor();
 		}
+
+		protected abstract Bounds GetWorldBounds();
 
 		private void DrawTriangles()
 		{
-			var o2w   = RemoveTranslation(transform.localToWorldMatrix);
-			var w2o   = RemoveTranslation(transform.worldToLocalMatrix);
-			var rot   = Quaternion.Inverse(transform.rotation) * transform.position;
+			var o2w         = RemoveTranslation(transform.localToWorldMatrix);
+			var w2o         = RemoveTranslation(transform.worldToLocalMatrix);
+			var localOffset = transform.InverseTransformVector(transform.position);
 
-			var settings = new RenderParams(material);
+			var settings = new RenderParams(material) {
+				worldBounds       = GetWorldBounds(),
+				layer             = gameObject.layer,
+				camera            = null,
+				shadowCastingMode = castShadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off,
+				receiveShadows    = receiveShadows
+			};
 
-			settings.worldBounds       = new Bounds(transform.position, Vector3.one * 10000000.0f);
-			settings.layer             = gameObject.layer;
-			settings.camera            = null;
-			settings.shadowCastingMode = castShadows == true ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-			settings.receiveShadows    = receiveShadows;
+			var primaryCamera = SgtVolumeCamera.GetPrimaryCamera();
+
+			if (compressBounds && primaryCamera != null)
+			{
+				settings.worldBounds = SgtVolumeRenderer.ScaleToFarClipPlane(settings.worldBounds, primaryCamera);
+			}
 
 			for (var i = batches.Count - 1; i >= 0; i--)
 			{
 				var batch = batches[i];
 
-				if (batch.IsDirty == true)
+				if (batch.IsDirty)
 				{
 					if (batch.Count > 0)
 					{
@@ -1154,72 +1060,49 @@ namespace SpaceGraphicsToolkit.Landscape
 						batch.Properties.SetVectorArray(_CwPositionsA, batch.PositionsA);
 						batch.Properties.SetVectorArray(_CwPositionsB, batch.PositionsB);
 						batch.Properties.SetVectorArray(_CwPositionsC, batch.PositionsC);
-
-						//batch.MR.SetPropertyBlock(batch.Properties);
-						//batch.MF.sharedMesh = batchMeshes[batch.Count - 1];
-
 						batch.IsDirty = false;
 					}
 					else
 					{
 						batches.RemoveAt(i);
-
 						batch.Dispose();
-
 						continue;
 					}
-
-					batch.IsDirty = false;
 				}
 
 				batch.Properties.SetMatrix(_CwObjectToWorld, o2w);
 				batch.Properties.SetMatrix(_CwWorldToObject, w2o);
-				batch.Properties.SetVector(_CwOffset, rot);
+				batch.Properties.SetVector(_CwOffset, localOffset);
+
+				if (sky != null) sky.ApplyLandscapeSnowColor(batch.Properties);
+				else             SgtSky.ClearLandscapeSnowColor(batch.Properties);
 
 				UpdateBatchBeforeRender(batch);
 
 				settings.matProps = batch.Properties;
 
-				Graphics.RenderMeshPrimitives(settings, batchMeshes[0], 0, batch.Count);
+				Graphics.RenderMeshPrimitives(settings, visualBlitMesh, 0, batch.Count);
 			}
 		}
 
 		protected abstract void UpdateBatchBeforeRender(Batch batch);
 
-		private Matrix4x4 RemoveTranslation(Matrix4x4 matrix)
+		private static Matrix4x4 RemoveTranslation(Matrix4x4 matrix)
 		{
-			matrix.m03 = 0;
-			matrix.m13 = 0;
-			matrix.m23 = 0;
-
+			matrix.m03 = matrix.m13 = matrix.m23 = 0.0f;
 			return matrix;
 		}
 
-		/*
-		protected virtual void OnGUI()
-		{
-			if (batches.Count > 0)
-			{
-				var w = batches[0].Atlas.DataA.width;
-				var h = batches[0].Atlas.DataA.height;
-
-				GUI.DrawTexture(new Rect(10,10,w,h), batches[0].Atlas.DataN, ScaleMode.StretchToFill, false);
-			}
-		}
-		*/
 #if UNITY_EDITOR
-	[System.NonSerialized]
-	protected List<float3x3> gizmoTriangles = new List<float3x3>();
+		[System.NonSerialized] protected List<float3x3> gizmoTriangles = new List<float3x3>();
+		[System.NonSerialized] protected List<float3>   gizmoObservers = new List<float3>();
 
-	[System.NonSerialized]
-	protected List<float3> gizmoObservers = new List<float3>();
-
-	protected virtual void OnDrawGizmosSelected()
-	{
-		Gizmos.matrix = transform.localToWorldMatrix;
-
-		if (IsActivated == true)
+		protected virtual void OnDrawGizmosSelected()
 		{
+			Gizmos.matrix = transform.localToWorldMatrix;
+
+			if (IsActivated == false) return;
+
 			if (pendingUpdate.Running == false)
 			{
 				gizmoTriangles.Clear();
@@ -1229,41 +1112,28 @@ namespace SpaceGraphicsToolkit.Landscape
 				{
 					if (triangle.Split == false)
 					{
-						var gizmoTriangle = default(float3x3);
-
-						gizmoTriangle.c0 = (float3)triangle.PositionA;
-						gizmoTriangle.c1 = (float3)triangle.PositionB;
-						gizmoTriangle.c2 = (float3)triangle.PositionC;
-
-						gizmoTriangles.Add(gizmoTriangle);
+						gizmoTriangles.Add(new float3x3((float3)triangle.PositionA, (float3)triangle.PositionB, (float3)triangle.PositionC));
 					}
 				}
 
-				foreach (var cameraPosition in cameraPositions)
-				{
-					gizmoObservers.Add((float3)cameraPosition);
-				}
+				foreach (var cameraPosition in cameraPositions) gizmoObservers.Add((float3)cameraPosition);
 
 				UpdateGizmoTriangles();
 			}
 
-			foreach (var gizmoTriangle in gizmoTriangles)
+			foreach (var t in gizmoTriangles)
 			{
-				Gizmos.DrawLine(gizmoTriangle.c0, gizmoTriangle.c1);
-				Gizmos.DrawLine(gizmoTriangle.c1, gizmoTriangle.c2);
-				Gizmos.DrawLine(gizmoTriangle.c2, gizmoTriangle.c0);
+				Gizmos.DrawLine(t.c0, t.c1);
+				Gizmos.DrawLine(t.c1, t.c2);
+				Gizmos.DrawLine(t.c2, t.c0);
 			}
 
-			foreach (var cameraPosition in gizmoObservers)
-			{
-				Gizmos.DrawWireSphere(cameraPosition, 0.1f);
-			}
+			foreach (var p in gizmoObservers) Gizmos.DrawWireSphere(p, 0.1f);
 		}
-	}
 
-	protected virtual void UpdateGizmoTriangles()
-	{
-	}
+		protected virtual void UpdateGizmoTriangles()
+		{
+		}
 #endif
 	}
 }
@@ -1277,73 +1147,33 @@ namespace SpaceGraphicsToolkit.Landscape
 	{
 		static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths)
 		{
-			foreach (var landscape in SgtLandscape.AllLandscapes)
-			{
-				landscape.MarkForRebuild();
-			}
+			foreach (var landscape in SgtLandscape.AllLandscapes) landscape.MarkForRebuild();
 		}
 	}
 
 	public class SgtLandscape_Editor : CwEditor
 	{
+		private static bool expandBundle;
+
 		protected override void OnInspector()
 		{
 			SgtLandscape tgt; SgtLandscape[] tgts; GetTargets(out tgt, out tgts);
 
 			var markForRebuild = false;
 
-			if (Any(tgts, t => t.GetComponent<SgtLandscapeCollider>() == null))
+			if (Any(tgts, t => t.GetComponent<SgtLandscapeCollider>() == null) && Button("Add Collider"))
 			{
-				if (Button("Add Collider") == true)
-				{
-					Each(tgts, t => { if (t.GetComponent<SgtLandscapeCollider>() == null) t.gameObject.AddComponent<SgtLandscapeCollider>(); }, true);
-				}
+				Each(tgts, t => { if (t.GetComponent<SgtLandscapeCollider>() == null) t.gameObject.AddComponent<SgtLandscapeCollider>(); }, true);
 			}
 
-			BeginColor(Color.green);
-				if (Any(tgts, t => t.Bundle == null))
-				{
-					if (Button("Add Bundle") == true)
-					{
-						Each(tgts, t => { if (t.GetComponent<SgtLandscapeBundle>() == null) t.Bundle = t.gameObject.AddComponent<SgtLandscapeBundle>(); }, true);
-					}
-				}
-			EndColor();
-
-			if (Button("Add Detail") == true)
-			{
-				Each(tgts, t => { AddChildComponent<SgtLandscapeDetail>(t); }, true);
-			}
-
-			if (Button("Add Flatten") == true)
-			{
-				Each(tgts, t => { AddChildComponent<SgtLandscapeFlatten>(t); }, true);
-			}
-
-			if (Button("Add Color") == true)
-			{
-				Each(tgts, t => { AddChildComponent<SgtLandscapeColor>(t); }, true);
-			}
-
-			if (Button("Add Biome") == true)
-			{
-				Each(tgts, t => { AddChildComponent<SgtLandscapeBiome>(t); }, true);
-			}
-
-			if (Button("Add Prefab Spawner") == true)
-			{
-				Each(tgts, t => { AddChildComponent<SgtLandscapePrefabSpawner>(t); }, true);
-			}
-
-			if (Button("Add Static Spawner") == true)
-			{
-				Each(tgts, t => { AddChildComponent<SgtLandscapeStaticSpawner>(t); }, true);
-			}
-
-			if (Button("Force Update LOD") == true)
-			{
-				Each(tgts, t => t.ForceUpdateLOD(), true);
-			}
+			if (Button("Add Detail"))         Each(tgts, t => AddChildComponent<SgtLandscapeDetail>(t), true);
+			if (Button("Add Flatten"))        Each(tgts, t => AddChildComponent<SgtLandscapeFlatten>(t), true);
+			if (Button("Add Color"))          Each(tgts, t => AddChildComponent<SgtLandscapeColor>(t), true);
+			if (Button("Add Texture"))        Each(tgts, t => AddChildComponent<SgtLandscapeTexture>(t), true);
+			if (Button("Add Biome"))          Each(tgts, t => AddChildComponent<SgtLandscapeBiome>(t), true);
+			if (Button("Add Prefab Spawner")) Each(tgts, t => AddChildComponent<SgtLandscapePrefabSpawner>(t), true);
+			if (Button("Add Static Spawner")) Each(tgts, t => AddChildComponent<SgtLandscapeStaticSpawner>(t), true);
+			if (Button("Force Update LOD"))   Each(tgts, t => t.ForceUpdateLOD(), true);
 
 			Separator();
 
@@ -1354,11 +1184,13 @@ namespace SpaceGraphicsToolkit.Landscape
 			BeginError(Any(tgts, t => t.Detail <= 0.0f));
 				Draw("detail", "The overall detail of the landscape relative to the camera distance. The higher you set this, the more triangles it will have.");
 			EndError();
+			Draw("boostMultiplier", "This allows you to boost the detail of lower LOD stages, so the landscape detail doesn't go too low.");
 			BeginError(Any(tgts, t => t.MinimumTriangleSize <= 0.0f));
 				Draw("minimumTriangleSize", "The maximum LOD depth this landscape can have.");
 			EndError();
 			Draw("lodBudget", "The maximum amount of seconds we can budget for LOD.");
-			Draw("lodSteps", "The maximum LOD chunks that can be generated between each LOD change. For example, if your camera suddenly travels to the planet surface then many LOD chunks will need to be generated. If you set LOD Steps to a high value, then it will take a while for any changes to appear, whereas a low value means the landscape will constantly be updating to the final LOD state.");
+			Draw("lodSteps", "The maximum LOD chunks that can be generated between each LOD change.");
+			Draw("useSpawnAnchor", "If you spawn objects on a massive planet, their positions can degrade from floating point precision. If you enable this, then they will spawn on a separate GameObject in the scene root.");
 			Draw("observers", "The landscape LOD will be based on these transform positions.\n\nNone/null = The GameObject with the <b>MainCamera</b> tag will be used.");
 
 			Separator();
@@ -1366,20 +1198,25 @@ namespace SpaceGraphicsToolkit.Landscape
 			BeginError(Any(tgts, t => t.Material == null));
 				Draw("material", "The landscape will be rendered using this Material.\n\nNOTE: This material must use a shader based on the SGT/Landscape shader.");
 			EndError();
-			BeginError(Any(tgts, t => t.Bundle == null));
-				Draw("bundle", ref markForRebuild, "The landscape will use textures from this texture bundle.");
-			EndError();
-			if (DrawVector4("globalSizes", "To support massive planets, the global detail/biome UV sizes must be baked into the mesh. This allows you to set up to 4 different tile sizes.") == true)
+			if (DrawVector4("globalSizes", "To support massive planets, the global detail/biome UV sizes must be baked into the mesh. This allows you to set up to 4 different tile sizes."))
 			{
 				markForRebuild = true;
 			}
 			Draw("castShadows", "Should the landscape cast Unity built-in shadows?");
-			Draw("receiveShadows", "Should the landscape receive Unity built-in shadows?");
+			Draw("receiveShadows", "Should the landscape receive Unity's built-in shadows?");
+			Draw("compressBounds", "Scale the render bounds to be within range of the camera?");
 
-			if (markForRebuild == true)
+			Separator();
+
+			expandBundle = UnityEditor.EditorGUILayout.Foldout(expandBundle, "Global Texture Bundle");
+			if (expandBundle)
 			{
-				Each(tgts, t => t.MarkForRebuild());
+				BeginIndent();
+				SgtLandscapeTextures.DrawInspector(this, ref markForRebuild);
+				EndIndent();
 			}
+
+			if (markForRebuild) Each(tgts, t => t.MarkForRebuild());
 		}
 
 		public static Texture2D Randomize(Texture2D current, ref bool markForRebuild)
@@ -1391,8 +1228,7 @@ namespace SpaceGraphicsToolkit.Landscape
 
 				if (guids.Length > 0)
 				{
-					var guid = guids[UnityEngine.Random.Range(0, guids.Length)];
-					var path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+					var path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[UnityEngine.Random.Range(0, guids.Length)]);
 					var next = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(path);
 
 					if (current != next)
@@ -1406,13 +1242,10 @@ namespace SpaceGraphicsToolkit.Landscape
 			return current;
 		}
 
-		private static T AddChildComponent<T>(SgtLandscape tgt)
-			where T : Component
+		private static T AddChildComponent<T>(SgtLandscape tgt) where T : Component
 		{
-			var child = new GameObject(typeof(T).Name);
-
+			var child     = new GameObject(typeof(T).Name);
 			child.transform.SetParent(tgt.transform, false);
-
 			var component = child.AddComponent<T>();
 
 			CW.Common.CwHelper.SelectAndPing(component);
@@ -1424,7 +1257,6 @@ namespace SpaceGraphicsToolkit.Landscape
 		{
 			current        = UnityEngine.Random.Range(0.0f, 1.0f);
 			markForRebuild = true;
-
 			return current;
 		}
 	}

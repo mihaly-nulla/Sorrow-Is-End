@@ -5,6 +5,9 @@
 #elif UNITY_2023_1_OR_NEWER
 	#define CW_HAS_NEW_FIND
 #endif
+#if UNITY_6000_4_OR_NEWER
+	#define CW_HAS_NEW_NEW_FIND
+#endif
 
 using UnityEngine;
 using UnityEngine.UI;
@@ -114,7 +117,9 @@ namespace CW.Common
 		public static T FindAnyObjectByType<T>(bool includeInactive = false)
 			where T : Object
 		{
-#if CW_HAS_NEW_FIND
+#if CW_HAS_NEW_NEW_FIND
+			return Object.FindAnyObjectByType<T>(includeInactive == true ? FindObjectsInactive.Include : FindObjectsInactive.Exclude);
+#elif CW_HAS_NEW_FIND
 			return Object.FindAnyObjectByType<T>(includeInactive == true ? FindObjectsInactive.Include : FindObjectsInactive.Exclude);
 #else
 			return Object.FindObjectOfType<T>(includeInactive);
@@ -124,7 +129,9 @@ namespace CW.Common
 		public static T[] FindObjectsByType<T>()
 			where T : Object
 		{
-#if CW_HAS_NEW_FIND
+#if CW_HAS_NEW_NEW_FIND
+			return Object.FindObjectsByType<T>();
+#elif CW_HAS_NEW_FIND
 			return Object.FindObjectsByType<T>(FindObjectsSortMode.None);
 #else
 			return Object.FindObjectsOfType<T>();

@@ -104,7 +104,7 @@ NavMeshSettings:
   serializedVersion: 2
   m_ObjectHideFlags: 0
   m_BuildSettings:
-    serializedVersion: 2
+    serializedVersion: 3
     agentTypeID: 0
     agentRadius: 0.5
     agentHeight: 2
@@ -117,111 +117,12 @@ NavMeshSettings:
     cellSize: 0.16666667
     manualTileSize: 0
     tileSize: 256
-    accuratePlacement: 0
+    buildHeightMesh: 0
     maxJobWorkers: 0
     preserveTilesOutsideBounds: 0
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &616667778
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 616667779}
-  - component: {fileID: 616667782}
-  - component: {fileID: 616667781}
-  - component: {fileID: 616667780}
-  m_Layer: 0
-  m_Name: SgtSkyModel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &616667779
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 616667778}
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0, z: -0.1}
-  m_LocalScale: {x: 1081.2, y: 1081.2, z: 1081.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 970346960}
-  m_RootOrder: 0
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &616667780
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 616667778}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0bfe676504a92441ac05694906a9ec1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  parent: {fileID: 970346961}
-  cachedMeshFilter: {fileID: 616667782}
-  cachedMeshRenderer: {fileID: 616667781}
---- !u!23 &616667781
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 616667778}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &616667782
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 616667778}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &626535954
 GameObject:
   m_ObjectHideFlags: 0
@@ -301,33 +202,48 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c066d15bc639e8449a7a0222266b70f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  material: {fileID: 2100000, guid: 9be9fc2d7cdb25148b94a2097786a3ff, type: 2}
+  material: {fileID: 2100000, guid: 148391902b7010d4b9495ae346d9357e, type: 2}
   coverageTex: {fileID: 2800000, guid: 734b81445ac87b74e8f63fca8dd67d1a, type: 3}
   outerRadius: 515
   innerRadius: 510
   cullStrength: 128
+  cullInside: 0
   sortOffset: 0.01
-  shadowOpacity: 1
-  erodeTiling: 100
-  erodeRange: 0.15
-  erodeStrength: 2
-  density: 500
+  erodeTiling: 50
+  erodeRange: 1
+  erodeStrength: 20
+  erodeBoostRange: 0.1
+  erodeBoostStrength: 30
+  transitionRange: 2
+  transitionDuration: 1
+  transitionDebug: 0
+  sky: {fileID: 970346961}
+  underwaterRatio: 0
+  density: 700
   resolution: 1024
   highPrecision: 1
   color: {r: 1, g: 0.6308286, b: 0, a: 1}
   color2: {r: 1, g: 0.45290506, b: 0.042452812, a: 1}
+  scatteringColor: {r: 1, g: 0.91764706, b: 0.60784316, a: 0.4117647}
   brightness: 1
-  lightDensity: 1.5
-  lightOffset: 0.005
+  ambientTint: {r: 1, g: 1, b: 1, a: 0.15}
+  shadowOpacity: 1
+  shadowOffset: 0.6
+  shadowLod: 0
+  shadowStrength: 0.1
+  shadowPowder: 0
+  longShadowTargetHeight: 0.92
+  longShadowFadeDistance: 0.02
+  lightningChannel: 3
+  lightningTiling: 1
+  lightningDetail: 0.5
+  nearDetail: 0.07
+  farDetail: 0
+  windOffset: {x: 0, y: 0, z: 0}
+  cloudLayers: []
   coverage: 0
   coverageBundle: {fileID: 0}
   coverageLayers: []
-  albedo: 0
-  albedoGradientTex: {fileID: 0}
-  albedoVariationX: 0
-  albedoVariationY: 0
-  albedoLatitudeX: 0.1
-  albedoStrataY: 0.1
 --- !u!1 &709284605
 GameObject:
   m_ObjectHideFlags: 0
@@ -374,17 +290,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   space: 0
   surfaceScale: 1
-  mask: 0
-  maskIndex: 0
+  replace: 1
+  mask: {fileID: 0}
   maskInvert: 0
   maskSharpness: 1
   maskGlobalShift: 0
-  maskDetail: 0
-  maskDetailIndex: 0
+  maskDetail: {fileID: 0}
   maskDetailTiling: {x: 10, y: 10}
   maskDetailOffset: 0.1
   color: 1
-  gradientIndex: 0
+  gradientTexture: {fileID: 2800000, guid: 59d3a0e77727fb344a1ecb152282c6e3, type: 3}
   variation: 0.5876027
   offset: 0
   occlusion: 1
@@ -399,28 +314,35 @@ MonoBehaviour:
   layers:
   - enabled: 1
     displace: 1
-    heightIndex: 0
+    heightTexture: {fileID: 2800000, guid: cba94d2741c101b428f89cdd1c80b446, type: 3}
     heightMidpoint: 0.5
     heightRange: 10
     globalSize: 700
     localTiling: {x: 1, y: 1}
     strata: 1
+    heightIndex: 0
   - enabled: 1
     displace: 1
-    heightIndex: 0
+    heightTexture: {fileID: 2800000, guid: cba94d2741c101b428f89cdd1c80b446, type: 3}
     heightMidpoint: 0
     heightRange: 0.3
     globalSize: 121
     localTiling: {x: 1, y: 1}
     strata: 0.5
+    heightIndex: 0
   - enabled: 1
     displace: 0
-    heightIndex: 0
+    heightTexture: {fileID: 2800000, guid: cba94d2741c101b428f89cdd1c80b446, type: 3}
     heightMidpoint: 0
     heightRange: 0.03
     globalSize: 11
     localTiling: {x: 1, y: 1}
     strata: 0.25
+    heightIndex: 0
+  textureLayers: []
+  maskIndex: 0
+  maskDetailIndex: 0
+  gradientIndex: 0
 --- !u!850595691 &878699092
 LightingSettings:
   m_ObjectHideFlags: 0
@@ -428,7 +350,7 @@ LightingSettings:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Settings.lighting
-  serializedVersion: 4
+  serializedVersion: 6
   m_GIWorkflowMode: 1
   m_EnableBakedLightmaps: 1
   m_EnableRealtimeLightmaps: 1
@@ -437,7 +359,7 @@ LightingSettings:
   m_AlbedoBoost: 1
   m_IndirectOutputScale: 1
   m_UsingShadowmask: 0
-  m_BakeBackend: 0
+  m_BakeBackend: 1
   m_LightmapMaxSize: 1024
   m_BakeResolution: 40
   m_Padding: 2
@@ -462,13 +384,13 @@ LightingSettings:
   m_PVRCulling: 1
   m_PVRSampling: 1
   m_PVRDirectSampleCount: 32
-  m_PVRSampleCount: 500
-  m_PVREnvironmentSampleCount: 500
+  m_PVRSampleCount: 512
+  m_PVREnvironmentSampleCount: 512
   m_PVREnvironmentReferencePointCount: 2048
   m_LightProbeSampleCountMultiplier: 4
   m_PVRBounces: 2
   m_PVRMinBounces: 2
-  m_PVREnvironmentMIS: 0
+  m_PVREnvironmentImportanceSampling: 0
   m_PVRFilteringMode: 2
   m_PVRDenoiserTypeDirect: 0
   m_PVRDenoiserTypeIndirect: 0
@@ -483,6 +405,8 @@ LightingSettings:
   m_PVRFilteringAtrousPositionSigmaIndirect: 2
   m_PVRFilteringAtrousPositionSigmaAO: 1
   m_PVRTiledBaking: 0
+  m_NumRaysToShootPerTexel: -1
+  m_RespectSceneVisibilityWhenBakingGI: 0
 --- !u!1 &970346959
 GameObject:
   m_ObjectHideFlags: 0
@@ -511,8 +435,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 616667779}
+  m_Children: []
   m_Father: {fileID: 626535955}
   m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -531,25 +454,39 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: d0470dd0285dc2a4685aa8b900ea0cc4, type: 2}
   color: {r: 1, g: 0.3443396, b: 0.37889606, a: 1}
   brightness: 1
-  innerMeshRadius: 500
-  innerOcclusion: 100
+  contrast: 1
+  saturation: 1
+  ambientTint: {r: 1, g: 1, b: 1, a: 0.15}
+  innerMeshRadius: 499
+  solidCoreOffset: 5
   height: 30
   density: 0.5
-  clouds: {fileID: 665939435}
+  weight: 1
   cameraOffset: 0.1
+  revealStars: 1
   depthOpaque: 5
   rayleighColor: {r: 1, g: 0.17647058, b: 0.2585898, a: 1}
   rayleighMultiplier: 33.1
   rayleighHeight: 0.5
+  mieAbsorb: 4.4
   mieMultiplier: 21
   mieHeight: 0.08
   mieAsymmetry: 0.76
   mieAsymmetry2: 0.999
-  mieOcclusion: 550
+  ozoneColor: {r: 0.345, g: 1, b: 0.045, a: 1}
+  ozoneMultiplier: 1.881
+  ozoneHeight: 0.25
+  ozoneThickness: 0.15
   albedoTex: {fileID: 0}
   exposure: 20
-  lighting: 1
-  model: {fileID: 616667780}
+  emissionColor: {r: 1, g: 1, b: 1, a: 1}
+  emissionBrightness: 0
+  snowMask: {fileID: 0}
+  snowInvert: 0
+  snowShift: 0
+  snowColor: {r: 0.96, g: 0.97, b: 1, a: 1}
+  snowHeight: 500
+  snowFalloff: 100
 --- !u!1 &1156454512
 GameObject:
   m_ObjectHideFlags: 0
@@ -646,16 +583,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   space: 1
-  mask: 1
-  maskIndex: 0
+  mask: {fileID: 2800000, guid: 98993191a9019d54f8889e35c8d1fd67, type: 3}
   maskInvert: 0
   maskSharpness: 1
   maskGlobalShift: 0
-  maskDetail: 0
-  maskDetailIndex: 0
+  maskDetail: {fileID: 0}
   maskDetailTiling: {x: 10, y: 10}
   maskDetailOffset: 0.1
-  gradientIndex: 1
+  gradientTexture: {fileID: 2800000, guid: 7e4badf9d04c07040a9a8e51a8c5a8fa, type: 3}
   variation: 0.467
   offset: 0
   occlusion: 1
@@ -667,6 +602,9 @@ MonoBehaviour:
   emissionMidpoint: 0.5
   emissionStrength: 0
   emissionPower: 2
+  maskIndex: 0
+  maskDetailIndex: 0
+  gradientIndex: 1
 --- !u!1 &1979672835
 GameObject:
   m_ObjectHideFlags: 0
@@ -677,7 +615,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1979672836}
   - component: {fileID: 1979672837}
-  - component: {fileID: 1979672838}
   m_Layer: 0
   m_Name: SgtSphereLandscape
   m_TagString: Untagged
@@ -717,18 +654,21 @@ MonoBehaviour:
   editorDetail: 1
   initDetail: 0
   detail: 5
+  boostMultiplier: 1.75
   minimumTriangleSize: 1
   lodBudget: 0.0005
   lodSteps: 30
+  useSpawnAnchor: 0
   material: {fileID: 2100000, guid: eaaa943ecc193ae4a84c1eaf5befc977, type: 2}
-  bundle: {fileID: 1979672838}
+  sky: {fileID: 970346961}
   globalSizes: {x: 1, y: 100, z: 10000, w: 1000000}
   globalSizesNormalized: {x: 0.99987036, y: 101.3417, z: 3141.5928, w: 3141.5928}
   globalTiling: {x: 3142, y: 31, z: 1, w: 1}
-  globalTilingNormalized: {x: 1000.1297, y: 9.867607, z: 0.31830987, w: 0.31830987}
+  globalTilingNormalized: {x: 1.0001297, y: 0.009867607, z: 0.00031830987, w: 0.00031830987}
   observers: []
   castShadows: 1
   receiveShadows: 1
+  compressBounds: 0
   radius: 500
   cloudShadow: {fileID: 665939435}
   oceanFade: {fileID: 0}
@@ -737,34 +677,12 @@ MonoBehaviour:
   heightMidpoint: 0
   heightRange: 1
   strata: 1
---- !u!114 &1979672838
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1979672835}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 65e2a7637ea33a44eb837986580c2b84, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  heightTextures:
-  - {fileID: 2800000, guid: cba94d2741c101b428f89cdd1c80b446, type: 3}
-  - {fileID: 2800000, guid: 06fa8b47e493a504e8505616e2772971, type: 3}
-  - {fileID: 2800000, guid: 874cd0de0dbd19c4288c9eef61a3ee0a, type: 3}
-  maskTextures:
-  - {fileID: 2800000, guid: 98993191a9019d54f8889e35c8d1fd67, type: 3}
-  gradientTextures:
-  - {fileID: 2800000, guid: 59d3a0e77727fb344a1ecb152282c6e3, type: 3}
-  - {fileID: 2800000, guid: 7e4badf9d04c07040a9a8e51a8c5a8fa, type: 3}
-  detailTextures:
-  - {fileID: 2800000, guid: 8f377e1d87b6aba46b6b6fecff4bff50, type: 3}
 --- !u!1001 &4458438687810174357
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 2248995262487612825, guid: 878ce59f73abbb44ab69db81db47def7,
@@ -870,4 +788,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 878ce59f73abbb44ab69db81db47def7, type: 3}

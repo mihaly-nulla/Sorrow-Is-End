@@ -14,22 +14,13 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			public Atlas()
 			{
-				var descP = new RenderTextureDescriptor(               VERTEX_COUNT,            BATCH_CAPACITY, RenderTextureFormat.ARGBFloat, 0); descP.sRGB = false;
-				var descA = new RenderTextureDescriptor(ATLAS_COLUMNS * PIXEL_WIDTH, ATLAS_ROWS * PIXEL_HEIGHT, RenderTextureFormat.ARGB32   , 0); descA.sRGB = false;
-				var descN = new RenderTextureDescriptor(ATLAS_COLUMNS * PIXEL_WIDTH, ATLAS_ROWS * PIXEL_HEIGHT, RenderTextureFormat.ARGB32   , 0); descN.sRGB = false;
+				var descP = new RenderTextureDescriptor(VERTEX_COUNT, BATCH_CAPACITY, RenderTextureFormat.ARGBFloat, 0) { sRGB = false };
+				var descA = new RenderTextureDescriptor(ATLAS_COLUMNS * PIXEL_WIDTH, ATLAS_ROWS * PIXEL_HEIGHT, RenderTextureFormat.ARGB32, 0) { sRGB = false };
+				var descN = new RenderTextureDescriptor(ATLAS_COLUMNS * PIXEL_WIDTH, ATLAS_ROWS * PIXEL_HEIGHT, RenderTextureFormat.ARGB32, 0) { sRGB = false };
 
-				DataP = new RenderTexture(descP);
-				DataP.filterMode = FilterMode.Point;
-				DataP.wrapMode = TextureWrapMode.Clamp;
-
-				DataA = new RenderTexture(descA);
-				DataA.filterMode = FilterMode.Trilinear;
-				//DataA.filterMode = FilterMode.Point;
-				DataA.wrapMode   = TextureWrapMode.Clamp;
-
-				DataN = new RenderTexture(descN);
-				DataN.filterMode = FilterMode.Trilinear;
-				DataN.wrapMode   = TextureWrapMode.Clamp;
+				DataP = new RenderTexture(descP) { filterMode = FilterMode.Point,     wrapMode = TextureWrapMode.Clamp };
+				DataA = new RenderTexture(descA) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
+				DataN = new RenderTexture(descN) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
 			}
 
 			public void Write(int slice, Texture bufferP, Texture bufferA, Texture bufferN)
@@ -67,15 +58,11 @@ namespace SpaceGraphicsToolkit.Landscape
 		public class Storage
 		{
 			public Stack<int> FreeSlices = new Stack<int>();
-
-			public Atlas Atlas = new Atlas();
+			public Atlas      Atlas      = new Atlas();
 
 			public Storage()
 			{
-				for (var i = BATCH_CAPACITY - 1; i >= 0; i--)
-				{
-					FreeSlices.Push(i);
-				}
+				for (var i = BATCH_CAPACITY - 1; i >= 0; i--) FreeSlices.Push(i);
 			}
 
 			public void Dispose()
@@ -92,47 +79,14 @@ namespace SpaceGraphicsToolkit.Landscape
 			public Vector4[] PositionsA = new Vector4[BATCH_CAPACITY];
 			public Vector4[] PositionsB = new Vector4[BATCH_CAPACITY];
 			public Vector4[] PositionsC = new Vector4[BATCH_CAPACITY];
-
-			public bool         IsDirty;
-
-			/*
-			public Transform    TT;
-			public GameObject   GO;
-			public MeshFilter   MF;
-			public MeshRenderer MR;
-			public Mesh         Mesh;
-			*/
-
-			public Atlas Atlas = new Atlas();
+			public bool      IsDirty;
+			public Atlas     Atlas      = new Atlas();
 
 			public MaterialPropertyBlock Properties;
 
-			public int[] DataI = new int[BATCH_CAPACITY];
-
 			public Batch(SgtLandscape landscape)
 			{
-				/*
-				GO = new GameObject("Batch");
-				TT = GO.transform;
-				MF = GO.AddComponent<MeshFilter>();
-				MR = GO.AddComponent<MeshRenderer>();
-
-				Mesh = new Mesh();
-				Mesh.hideFlags   = HideFlags.DontSaveInBuild | HideFlags.DontSaveInEditor;
-				Mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-				Mesh.bounds      = new Bounds(Vector3.zero, Vector3.one * 10000000.0f);
-
-				MF.sharedMesh = Mesh;
-
-				MR.sharedMaterial = landscape.material;
-
-				GO.hideFlags = HideFlags.DontSave;
-
-				TT.SetParent(landscape.transform, false);
-				*/
-
 				Properties = new MaterialPropertyBlock();
-
 				Properties.SetTexture("DataP", Atlas.DataP);
 				Properties.SetTexture("DataA", Atlas.DataA);
 				Properties.SetTexture("DataN", Atlas.DataN);
@@ -144,40 +98,32 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			public void AddVisual(SgtLandscape planet, Visual visual)
 			{
-				if (visual.Batch != null)
-				{
-					Debug.LogError("Wrong Batch.");
-				}
+				if (visual.Batch != null) Debug.LogError("Wrong Batch.");
 
-				visual.Batch = this;
-				visual.Slice = Count;
-
-				Visuals[Count] = visual;
-				Origins[Count] = new float4((float3)visual.Origin, visual.Slice);
+				visual.Batch      = this;
+				visual.Slice      = Count;
+				Visuals[Count]    = visual;
+				Origins[Count]    = new float4((float3)visual.Origin, visual.Slice);
 				PositionsA[Count] = (Vector3)visual.PositionA;
 				PositionsB[Count] = (Vector3)visual.PositionB;
 				PositionsC[Count] = (Vector3)visual.PositionC;
 
 				Atlas.Write(Count, visual.Storage.Atlas, visual.StorageSlice);
 
-				Count += 1;
-
+				Count++;
 				IsDirty = true;
 			}
 
 			public void RemoveVisual(Visual visual)
 			{
-				if (visual.Batch != this)
-				{
-					Debug.LogError("Wrong Batch.");
-				}
+				if (visual.Batch != this) Debug.LogError("Wrong Batch.");
 
 				var lastIndex = Count - 1;
 
 				if (visual.Slice < lastIndex)
 				{
-					Origins   [visual.Slice] = Origins   [lastIndex];
-					Visuals   [visual.Slice] = Visuals   [lastIndex];
+					Origins[visual.Slice]    = Origins[lastIndex];
+					Visuals[visual.Slice]    = Visuals[lastIndex];
 					PositionsA[visual.Slice] = PositionsA[lastIndex];
 					PositionsB[visual.Slice] = PositionsB[lastIndex];
 					PositionsC[visual.Slice] = PositionsC[lastIndex];
@@ -187,18 +133,16 @@ namespace SpaceGraphicsToolkit.Landscape
 					Visuals[lastIndex].Slice = visual.Slice;
 				}
 
-				visual.Batch = null;
-				visual.Slice = -1;
+				visual.Batch       = null;
+				visual.Slice       = -1;
+				Visuals[lastIndex] = null;
 
-				Count -= 1;
-
+				Count--;
 				IsDirty = true;
 			}
 
 			public void Dispose()
 			{
-				//DestroyImmediate(GO);
-
 				Atlas.Dispose();
 			}
 		}
@@ -213,36 +157,25 @@ namespace SpaceGraphicsToolkit.Landscape
 			public float3       PositionA;
 			public float3       PositionB;
 			public float3       PositionC;
-
-			public Storage Storage;
-			public int     StorageSlice = -1;
+			public Storage      Storage;
+			public int          StorageSlice = -1;
 
 			public static Stack<Visual> Pool = new Stack<Visual>();
 		}
 
-		[System.NonSerialized]
-		public List<Batch> batches = new List<Batch>();
-
-		[System.NonSerialized]
-		public List<Storage> storages = new List<Storage>();
-
-		[System.NonSerialized]
-		public Dictionary<TriangleHash, Visual> visuals = new Dictionary<TriangleHash, Visual>();
+		[System.NonSerialized] public List<Batch>                      batches  = new List<Batch>();
+		[System.NonSerialized] public List<Storage>                    storages = new List<Storage>();
+		[System.NonSerialized] public Dictionary<TriangleHash, Visual> visuals  = new Dictionary<TriangleHash, Visual>();
 
 		public Storage GetStorage()
 		{
 			foreach (var storage in storages)
 			{
-				if (storage.FreeSlices.Count > 0)
-				{
-					return storage;
-				}
+				if (storage.FreeSlices.Count > 0) return storage;
 			}
 
 			var newStorage = new Storage();
-
 			storages.Add(newStorage);
-
 			return newStorage;
 		}
 
@@ -250,26 +183,19 @@ namespace SpaceGraphicsToolkit.Landscape
 		{
 			foreach (var batch in batches)
 			{
-				if (batch.Count < BATCH_CAPACITY)
-				{
-					return batch;
-				}
+				if (batch.Count < BATCH_CAPACITY) return batch;
 			}
 
 			var newBatch = new Batch(this);
-
 			batches.Add(newBatch);
-
 			return newBatch;
 		}
 
-		[System.NonSerialized] private bool buffersCreated;
-		[System.NonSerialized] private Texture2D tempBufferP;
-
+		[System.NonSerialized] private bool          buffersCreated;
+		[System.NonSerialized] private Texture2D     tempBufferP;
 		[System.NonSerialized] private RenderTexture tempBufferA;
 		[System.NonSerialized] private RenderTexture tempBufferN;
 
-		[System.NonSerialized]
 		private static RenderBuffer[] tempBuffers = new RenderBuffer[2];
 
 		public Visual AddVisual(PendingTriangle pending)
@@ -288,11 +214,7 @@ namespace SpaceGraphicsToolkit.Landscape
 			RenderVisual(pending, visual);
 
 			visuals.Add(pending.Triangle.Hash, visual);
-
-			if (OnAddVisual != null)
-			{
-				OnAddVisual.Invoke(visual, pending);
-			}
+			OnAddVisual?.Invoke(visual, pending);
 
 			return visual;
 		}
@@ -308,25 +230,32 @@ namespace SpaceGraphicsToolkit.Landscape
 			{
 				buffersCreated = true;
 
-				var descA = new RenderTextureDescriptor(PIXEL_WIDTH, PIXEL_HEIGHT, RenderTextureFormat.ARGB32, 0); descA.sRGB = false;
-				var descN = new RenderTextureDescriptor(PIXEL_WIDTH, PIXEL_HEIGHT, RenderTextureFormat.ARGB32, 0); descN.sRGB = false;
+				var descA = new RenderTextureDescriptor(PIXEL_WIDTH, PIXEL_HEIGHT, RenderTextureFormat.ARGB32, 0) { sRGB = false };
+				var descN = new RenderTextureDescriptor(PIXEL_WIDTH, PIXEL_HEIGHT, RenderTextureFormat.ARGB32, 0) { sRGB = false };
 
-				tempBufferP = new Texture2D(VERTEX_COUNT, 1, TextureFormat.RGBAFloat, false, true);
-
+				tempBufferP = new Texture2D(VERTEX_COUNT, 1, TextureFormat.RGBAFloat, false, true) { filterMode = FilterMode.Point };
 				tempBufferA = new RenderTexture(descA);
 				tempBufferN = new RenderTexture(descN);
 			}
 
-			tempBufferP.SetPixelData(pending.PixelP, 0); tempBufferP.Apply();// Graphics.CopyTexture(tempBufferP, 0, 0, 0, 0, VERTEX_COUNT, 1, visual.BufferP, 0, 0, 0, 0);
+			tempBufferP.SetPixelData(pending.PixelP, 0);
+			tempBufferP.Apply();
 
-			var blitMaterial = GetVisualBlitMaterial(pending);
+			var blitMat = GetVisualBlitMaterial(pending);
+
+			blitMat.SetTexture(_CwBufferP, tempBufferP);
+			blitMat.SetVector(_CwBufferSize, new Vector4(tempBufferP.width, tempBufferP.height, 1.0f / tempBufferP.width, 1.0f / tempBufferP.height));
+			blitMat.SetVector(_CwOffset, (Vector3)(float3)visual.Origin);
+			blitMat.SetInt(_CwHoleCount, activeHoleCount);
 
 			tempBuffers[0] = tempBufferA.colorBuffer;
 			tempBuffers[1] = tempBufferN.colorBuffer;
 
 			Graphics.SetRenderTarget(tempBuffers, tempBufferA.depthBuffer);
 
-			blitMaterial.SetPass(0); GL.sRGBWrite = false; Graphics.DrawMeshNow(visualBlitMesh, Matrix4x4.identity);
+			blitMat.SetPass(0);
+			GL.sRGBWrite = false;
+			Graphics.DrawMeshNow(visualBlitMesh, Matrix4x4.identity);
 
 			visual.Storage.Atlas.Write(visual.StorageSlice, tempBufferP, tempBufferA, tempBufferN);
 
@@ -334,112 +263,40 @@ namespace SpaceGraphicsToolkit.Landscape
 			GL.sRGBWrite         = oldWrite;
 		}
 
-		protected void ApplyBlitVariables(Material blitMaterial)
-		{
-			if (PIXEL_WEIGHTS == null) GenerateTex();
-
-			blitMaterial.SetTexture(_SGT_WeightTex, PIXEL_WEIGHTS);
-			blitMaterial.SetVectorArray(_CwWeights, VERTEX_BARY);
-			blitMaterial.SetVectorArray(_CwCoords, VERTEX_COORDS);
-			blitMaterial.SetVector(_CwPixelSize, new Vector2(PIXEL_WIDTH, PIXEL_HEIGHT));
-			blitMaterial.SetFloat(_CwVertexResolution, VERTEX_RESOLUTION);
-			blitMaterial.SetFloat(_CwSize, 1.0f / (VERTEX_COUNT - 1));
-			blitMaterial.SetTexture(_CwBufferP, tempBufferP);
-
-			blitMaterial.SetInt(_CwGlobalDetailCount, globalDetailCount);
-			blitMaterial.SetVectorArray(_CwGlobalDetailDataA, globalDetailDataA);
-			blitMaterial.SetVectorArray(_CwGlobalDetailDataB, globalDetailDataB);
-			blitMaterial.SetVectorArray(_CwGlobalDetailDataC, globalDetailDataC);
-			blitMaterial.SetVectorArray(_CwGlobalDetailDataD, globalDetailDataD);
-			blitMaterial.SetVectorArray(_CwGlobalDetailLayer, globalDetailLayer);
-
-			blitMaterial.SetInt(_CwLocalDetailCount, localDetailCount);
-			blitMaterial.SetVectorArray(_CwLocalDetailDataA, localDetailDataA);
-			blitMaterial.SetVectorArray(_CwLocalDetailDataB, localDetailDataB);
-			blitMaterial.SetVectorArray(_CwLocalDetailDataC, localDetailDataC);
-			blitMaterial.SetVectorArray(_CwLocalDetailDataD, localDetailDataD);
-			blitMaterial.SetMatrixArray(_CwLocalDetailMatrix, localDetailMatrix);
-
-			blitMaterial.SetInt(_CwGlobalFlattenCount, globalFlattenCount);
-			blitMaterial.SetVectorArray(_CwGlobalFlattenDataA, globalFlattenDataA);
-			blitMaterial.SetVectorArray(_CwGlobalFlattenDataC, globalFlattenDataC);
-
-			blitMaterial.SetInt(_CwLocalFlattenCount, localFlattenCount);
-			blitMaterial.SetVectorArray(_CwLocalFlattenDataA, localFlattenDataA);
-			blitMaterial.SetVectorArray(_CwLocalFlattenDataC, localFlattenDataC);
-			blitMaterial.SetMatrixArray(_CwLocalFlattenMatrix, localFlattenMatrix);
-
-			blitMaterial.SetInt(_CwGlobalColorCount, globalColorCount);
-			blitMaterial.SetVectorArray(_CwGlobalColorDataA, globalColorDataA);
-			blitMaterial.SetVectorArray(_CwGlobalColorDataB, globalColorDataB);
-			blitMaterial.SetVectorArray(_CwGlobalColorDataC, globalColorDataC);
-			blitMaterial.SetVectorArray(_CwGlobalColorDataD, globalColorDataD);
-			blitMaterial.SetVectorArray(_CwGlobalColorDataE, globalColorDataE);
-
-			blitMaterial.SetInt(_CwLocalColorCount, localColorCount);
-			blitMaterial.SetVectorArray(_CwLocalColorDataA, localColorDataA);
-			blitMaterial.SetVectorArray(_CwLocalColorDataB, localColorDataB);
-			blitMaterial.SetVectorArray(_CwLocalColorDataC, localColorDataC);
-			blitMaterial.SetVectorArray(_CwLocalColorDataD, localColorDataD);
-			blitMaterial.SetVectorArray(_CwLocalColorDataE, localColorDataE);
-			blitMaterial.SetMatrixArray(_CwLocalColorMatrix, localColorMatrix);
-		}
-
 		public void RemoveVisual(TriangleHash hash)
 		{
-			var visual = default(Visual);
-
-			if (visuals.Remove(hash, out visual) == true)
+			if (visuals.Remove(hash, out var visual))
 			{
-				HideVisual(hash);
+				if (visual.Batch != null)
+				{
+					visual.Batch.RemoveVisual(visual);
+					OnHideVisual?.Invoke(visual);
+				}
 
 				visual.Storage.FreeSlices.Push(visual.StorageSlice);
-
 				visual.Storage      = null;
 				visual.StorageSlice = -1;
 
-				if (OnRemoveVisual != null)
-				{
-					OnRemoveVisual.Invoke(visual);
-				}
-
+				OnRemoveVisual?.Invoke(visual);
 				Visual.Pool.Push(visual);
 			}
 		}
 
 		public void ShowVisual(TriangleHash hash)
 		{
-			var visual = default(Visual);
-
-			if (visuals.TryGetValue(hash, out visual) == true)
+			if (visuals.TryGetValue(hash, out var visual) && visual.Batch == null)
 			{
-				if (visual.Batch == null)
-				{
-					GetBatch().AddVisual(this, visual);
-
-					if (OnShowVisual != null)
-					{
-						OnShowVisual.Invoke(visual);
-					}
-				}
+				GetBatch().AddVisual(this, visual);
+				OnShowVisual?.Invoke(visual);
 			}
 		}
 
 		public void HideVisual(TriangleHash hash)
 		{
-			var visual = default(Visual);
-
-			if (visuals.TryGetValue(hash, out visual) == true)
+			if (visuals.TryGetValue(hash, out var visual) && visual.Batch != null)
 			{
-				if (visual.Batch != null)
-				{
-					visual.Batch.RemoveVisual(visual);
-
-					if (OnHideVisual != null)
-					{
-						OnHideVisual.Invoke(visual);
-					}
-				}
+				visual.Batch.RemoveVisual(visual);
+				OnHideVisual?.Invoke(visual);
 			}
 		}
 	}

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: b6a13a2b0c62c7a42b9486daac5701cd
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 323821
+  packageName: Gas Giant Forge
+  packageVersion: 1.5.4
+  assetPath: Assets/Plugins/CW/Gas Giant Forge/Materials/Aurora Kalaxon.mat
+  uploadId: 1091728

@@ -2,7 +2,7 @@ Shader "Hidden/SgtCloud_Coverage"
 {
 	Properties
 	{
-		_SGT_CoverageTex("Coverage Tex", 2D) = "white" {}
+		_SGT_CloudCoverageTex("Coverage Tex", 2D) = "white" {}
 	}
 	SubShader
 	{
@@ -39,8 +39,8 @@ Shader "Hidden/SgtCloud_Coverage"
 				float2 texcoord0 : TEXCOORD0;
 			};
 
-			sampler2D _SGT_CoverageTex;
-			float2    _SGT_CoverageSize;
+			sampler2D _SGT_CloudCoverageTex;
+			float2    _SGT_CloudCoverageSize;
 			float4x4  _SGT_Matrix;
 
 			sampler _SGT_OldGradientTex;
@@ -211,15 +211,15 @@ Shader "Hidden/SgtCloud_Coverage"
 						{
 							float  u = (coords.x + rectDataB.x) * rectDataB.y;
 							float  v = lerp(rectDataA.z, rectDataA.w, (coords.y - rectDataA.x) / rectDataA.y * 0.5f + 0.5f);
-							float4 c = tex2Dlod(_SGT_CoverageTex, float4(u, v, 0, 0)).x * rectDataB.z * rectDataC;
-							//float4 c = CW_SampleCubic(_SGT_CoverageTex, float2(u, v), _SGT_CoverageSize).x * rectDataC;
+							float4 c = tex2Dlod(_SGT_CloudCoverageTex, float4(u, v, 0, 0)).x * rectDataB.z * rectDataC;
+							//float4 c = CW_SampleCubic(_SGT_CloudCoverageTex, float2(u, v), _SGT_CloudCoverageSize).x * rectDataC;
 
 							col += c * (1.0f - col);
 						}
 					}
 				#else
-					//float4 col = tex2Dlod(_SGT_CoverageTex, float4(u, v, 0, 0));
-					float4 col = CW_SampleCubic(_SGT_CoverageTex, float2(coords.x, coords.y), _SGT_CoverageSize);
+					//float4 col = tex2Dlod(_SGT_CloudCoverageTex, float4(u, v, 0, 0));
+					float4 col = CW_SampleCubic(_SGT_CloudCoverageTex, float2(coords.x, coords.y), _SGT_CloudCoverageSize);
 
 					coords.y *= 0.5f;
 				#endif

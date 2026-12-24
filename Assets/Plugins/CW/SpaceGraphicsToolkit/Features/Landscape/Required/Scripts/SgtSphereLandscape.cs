@@ -50,9 +50,6 @@ namespace SpaceGraphicsToolkit.Landscape
 		public float Strata { set { strata = value; } get { return strata; } } [SerializeField] protected float strata = 1.0f;
 
 		[System.NonSerialized]
-		private Material blitMaterial;
-
-		[System.NonSerialized]
 		private HeightData heightData;
 
 		[System.NonSerialized]
@@ -83,7 +80,7 @@ namespace SpaceGraphicsToolkit.Landscape
 					Directions[i] = d;
 
 					Coords[i] = new double4(c.x, c.y, c.z, c.w);
-					DataA[i] = new double4(c.x, c.y * 2.0, t, 1.0 - t);
+					DataA[i] = new double4(c.x, c.y * 2.0, 1.0 - t, t);
 					DataB[i] = new double4(0.0, math.sign(d.y), 0.0, 0.0);
 				}
 			}
@@ -142,14 +139,14 @@ namespace SpaceGraphicsToolkit.Landscape
 				{
 					for (var i = 0; i < Heights.Length; i++)
 					{
-						Heights[i] = HeightRange.x + HeightRange.y * Sample_Cubic_WrapX(HeightData16, HeightSize, DataA[i].xy * HeightSize);
+						Heights[i] = HeightRange.x + HeightRange.y * Sample_Cubic_WrapX(HeightData16, HeightSize, DataA[i].xy);
 					}
 				}
 				else if (HeightData08.Length > 0)
 				{
 					for (var i = 0; i < Heights.Length; i++)
 					{
-						Heights[i] = HeightRange.x + HeightRange.y * Sample_Cubic_WrapX(HeightData08, HeightSize, DataA[i].xy * HeightSize);
+						Heights[i] = HeightRange.x + HeightRange.y * Sample_Cubic_WrapX(HeightData08, HeightSize, DataA[i].xy);
 					}
 				}
 				else
@@ -173,12 +170,17 @@ namespace SpaceGraphicsToolkit.Landscape
 				SgtCloud.ClearShadowSettings(batch.Properties);
 			}
 
-			if (oceanFade != null)
+			if (oceanFade != null && sky != null)
 			{
-				batch.Properties.SetFloat(_SGT_OceanDistance, oceanFade.FadeDistance);
+				batch.Properties.SetFloat(_SGT_OceanFade, oceanFade.LandscapeOpacity);
+				batch.Properties.SetVector(_SGT_OceanDensity, new Vector2(oceanFade.SurfaceDensity, oceanFade.FadeDeepDensity));
 				batch.Properties.SetColor(_SGT_OceanColor, oceanFade.SurfaceColor);
-				batch.Properties.SetFloat(_SGT_OceanMinimum, oceanFade.SurfaceMinimumOpacity);
-				batch.Properties.SetFloat(_SGT_OceanSmoothness, oceanFade.SurfaceSmoothness);
+				batch.Properties.SetFloat(_SGT_OceanSmoothness, oceanFade.CurrentSurfaceSmoothness);
+				batch.Properties.SetFloat(_SGT_OceanRadius, oceanFade.Radius);
+				batch.Properties.SetVector(_SGT_OceanLightDirection, sky.LightDirection);
+				batch.Properties.SetColor(_SGT_OceanLightColor, sky.LightColor);
+
+				sky.ApplyReflectionSettings(batch.Properties);
 			}
 		}
 
@@ -286,6 +288,15 @@ namespace SpaceGraphicsToolkit.Landscape
 			return blitMaterial;
 		}
 
+		protected override Bounds GetWorldBounds()
+		{
+			var scale    = transform.lossyScale;
+			var maxScale = Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+			var worldRadius = radius * maxScale * 1.1f;
+    
+			return new Bounds(transform.position, Vector3.one * worldRadius * 2.0f);
+		}
+
 		protected override void Schedule(PendingTriangle pending)
 		{
 			var job = new TriangleJob();
@@ -327,6 +338,8 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		private void ScheduleBase(PendingPoints pending)
 		{
+			if (heightData.Data08.IsCreated == false && heightData.Data16.IsCreated == false) return;
+
 			var baseJob = new BaseJob();
 
 			baseJob.HeightSize   = heightData.Size;
@@ -359,16 +372,29 @@ namespace SpaceGraphicsToolkit.Landscape
 			return localPoint;
 		}
 
+		public override PendingPoints SchedulePoints(NativeList<double3> localPoints)
+		{
+			var pending = new PendingPoints(localPoints.Length);
+
+			pending.Points.CopyFrom(localPoints.AsArray());
+
+			SchedulePoints(pending);
+			ScheduleBase(pending);
+			ScheduleFeatures(pending);
+
+			return pending;
+		}
+
 		protected override void Prepare()
 		{
 			var circ = 2.0 * math.PI_DBL * radius;
 			var tile = math.max(math.round(circ / (double4)(float4)globalSizes), 1);
+			
+			globalTiling           = (float4)tile;
+			globalTilingNormalized = (float4)(tile / circ);
+			globalSizesNormalized  = (float4)(circ / tile);
 
-			globalSizesNormalized = (float4)(circ / tile);
-
-			globalTiling = (float4)tile;
-
-			globalTilingNormalized = (float4)(tile / circ) * 1000.0f;
+			PrepareBlitMaterial("SgtSphereLandscape");
 
 			base.Prepare();
 
@@ -376,33 +402,20 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			topologyData.CreateSphere(heightTex, heightMidpoint, heightRange, radius, strata);
 
-			blitMaterial = CW.Common.CwHelper.CreateTempMaterial("SgtSphereLandscape", "Hidden/SgtSphereLandscape");
-
 			blitMaterial.SetTexture(_CwAlbedo, albedoTex);
 			blitMaterial.SetVector(_CwAlbedoSize, albedoTex != null ? new Vector2(albedoTex.width, albedoTex.height) : Vector2.one);
 
 			blitMaterial.SetTexture(_CwTopology, topologyData.Texture);
 			blitMaterial.SetVector(_CwTopologySize, (Vector2)topologyData.Size);
 			blitMaterial.SetVector(_CwTopologyData, (Vector3)topologyData.Data);
+			blitMaterial.SetVector(_CwTopologyRange, (Vector2)topologyData.Range);
 
 			blitMaterial.SetFloat(_CwRadius, radius);
 
 			if (oceanFade != null)
 			{
-				blitMaterial.SetFloat(_SGT_OceanDensity, oceanFade.SurfaceDensity);
+				blitMaterial.SetVector(_SGT_OceanDensity, new Vector4(oceanFade.SurfaceDensity, oceanFade.FadeDeepDensity));
 				blitMaterial.SetFloat(_SGT_OceanHeight, oceanFade.Radius - radius);
-			}
-
-			if (registeredBundle != null)
-			{
-				blitMaterial.SetTexture(_CwHeightTopologyAtlas, registeredBundle.HeightTopologyAtlas);
-				blitMaterial.SetVector(_CwHeightTopologyAtlasSize, registeredBundle.HeightTopologyAtlasSize);
-				blitMaterial.SetTexture(_CwMaskTopologyAtlas, registeredBundle.MaskTopologyAtlas);
-				blitMaterial.SetVector(_CwMaskTopologyAtlasSize, registeredBundle.MaskTopologyAtlasSize);
-				blitMaterial.SetTexture(_CwGradientAtlas, registeredBundle.GradientAtlas);
-				blitMaterial.SetVector(_CwGradientAtlasSize, registeredBundle.GradientAtlasSize);
-				blitMaterial.SetTexture(_CwDetailAtlas, registeredBundle.DetailAtlas);
-				blitMaterial.SetVector(_CwDetailAtlasSize, registeredBundle.DetailAtlasSize);
 			}
 
 			var pointN = new double3( 0.0,  0.0,  1.0);
@@ -423,8 +436,11 @@ namespace SpaceGraphicsToolkit.Landscape
 			topology.Add(new Triangle(pointD, pointW, pointN, 0, false, false));
 
 			blitMaterial.SetVector(_CwGlobalTiling, (float4)globalTiling);
+		}
 
-			ApplyBlitVariables(blitMaterial);
+		protected override float GetSnowBaseHeight()
+		{
+			return sky != null ? sky.InnerMeshRadius - radius : 0.0f;
 		}
 
 		protected override void OnEnable()
@@ -452,6 +468,16 @@ namespace SpaceGraphicsToolkit.Landscape
 			}
 		}
 
+		public override double3 GetLocalDirection(double3 localPoint)
+		{
+			return math.normalize(localPoint);
+		}
+
+		public override double3 GetWorldDirection(double3 worldPoint)
+		{
+			return math.normalize(worldPoint);
+		}
+
 		public override double3 GetWorldPivot(double3 worldPoint)
 		{
 			return (float3)transform.position;
@@ -467,7 +493,7 @@ namespace SpaceGraphicsToolkit.Landscape
 			DestroyImmediate(blitMaterial);
 		}
 
-		protected override JobHandle ScheduleUpdateTriangles(float detail, int maxSteps)
+		protected override JobHandle ScheduleUpdateTriangles(float detail, float boostMultiplier, int maxSteps)
 		{
 			SchedulePoints(cameraPoints);
 			ScheduleBase(cameraPoints);
@@ -479,6 +505,7 @@ namespace SpaceGraphicsToolkit.Landscape
 			job.Topology        = topology;
 			job.CameraPositions = cameraPositions;
 			job.CameraDetailSq  = 1.0f / (detail * detail);
+			job.BoostMultiplier = boostMultiplier;
 			job.CreateDiffs     = createDiffs;
 			job.DeleteDiffs     = deleteDiffs;
 			job.StatusDiffs     = statusDiffs;
@@ -538,6 +565,7 @@ namespace SpaceGraphicsToolkit.Landscape
 			Separator();
 
 			Draw("radius", ref markForRebuild, "The base radius of the landscape in local space.");
+			Draw("sky", ref markForRebuild, "If you want atmospheric effects to apply to this landscape, drag and drop it into here.");
 			Draw("cloudShadow", ref markForRebuild, "If you want cloud shadows to appear on the surface of the planet, specify them here.");
 			Draw("oceanFade", ref markForRebuild, "If your planet is massive, and the ocean rendering begins to break down at a distance, you can use this setting to bake the ocean into the terrain when far away.\n\nNOTE: This requires the <b>Material</b> to have the OCEAN FADE setting enabled.");
 			Draw("albedoTex", ref markForRebuild, "The albedo texture given to the landscape.\n\nNone = White.\n\nNOTE: This texture must use equirectangular (cylindrical) projection.");

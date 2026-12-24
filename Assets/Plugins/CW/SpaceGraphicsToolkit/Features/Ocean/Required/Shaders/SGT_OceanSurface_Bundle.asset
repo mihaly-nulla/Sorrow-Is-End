@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SGT_OceanSurface_Bundle
   m_EditorClassIdentifier: 
   title: Space Graphics Toolkit/OceanSurface
-  target: {fileID: 4800000, guid: 69e66e7ae071ae34580f6076eadfc5aa, type: 3}
+  target: {fileID: 4800000, guid: 0049e1897d1d9a64ca53868438c69f86, type: 3}
   variantHash: 810322730
   projectHash: 1280741569
   variants:

@@ -24,11 +24,8 @@ namespace SpaceGraphicsToolkit.Landscape
 		/// <summary>The <b>HeightRange</b> and <b>GlobalSize</b> settings will be multiplied by this amount. This is useful if you're changing your planet size and want your detail to match.</summary>
 		public float SurfaceScale { set { surfaceScale = value; } get { return surfaceScale; } } [SerializeField] private float surfaceScale = 1.0f;
 
-		/// <summary>Should this layer of detail be masked?</summary>
-		public bool Mask { set { mask = value; } get { return mask; } } [SerializeField] protected bool mask;
-
 		/// <summary>The mask texture used by this component.</summary>
-		public int MaskIndex { set { maskIndex = value; } get { return maskIndex; } } [SerializeField] protected int maskIndex;
+		public Texture2D Mask { set { mask = value; } get { return mask; } } [SerializeField] protected Texture2D mask;
 
 		/// <summary>This allows you to invert the mask.</summary>
 		public bool MaskInvert { set { maskInvert = value; } get { return maskInvert; } } [SerializeField] private bool maskInvert;
@@ -39,11 +36,8 @@ namespace SpaceGraphicsToolkit.Landscape
 		/// <summary>This allows you to offset the mask based on the topology.</summary>
 		public float MaskGlobalShift { set { maskGlobalShift = value; } get { return maskGlobalShift; } } [SerializeField] [Range(-1.0f, 1.0f)] private float maskGlobalShift;
 
-		/// <summary>This allows you to enhance the detail around the edges of the mask.</summary>
-		public bool MaskDetail { set { maskDetail = value; } get { return maskDetail; } } [SerializeField] private bool maskDetail;
-
 		/// <summary>This allows you to specify which detail texture will be used.</summary>
-		public int MaskDetailIndex { set { maskDetailIndex = value; } get { return maskDetailIndex; } } [SerializeField] private int maskDetailIndex;
+		public Texture2D MaskDetail { set { maskDetail = value; } get { return maskDetail; } } [SerializeField] private Texture2D maskDetail;
 
 		/// <summary>This allows you to adjust the mask detail texture tiling.</summary>
 		public Vector2 MaskDetailTiling { set { maskDetailTiling = value; } get { return maskDetailTiling; } } [SerializeField] private Vector2 maskDetailTiling = new Vector2(10.0f, 10.0f);
@@ -52,7 +46,7 @@ namespace SpaceGraphicsToolkit.Landscape
 		public float MaskDetailOffset { set { maskDetailOffset = value; } get { return maskDetailOffset; } } [SerializeField] [Range(0.0001f, 0.1f)] private float maskDetailOffset = 0.1f;
 
 		/// <summary>This allows you to specify which height texture the detail uses.</summary>
-		public int HeightIndex { set { heightIndex = value; } get { return heightIndex; } } [SerializeField] protected int heightIndex;
+		public Texture2D HeightTexture { set { heightTexture = value; } get { return heightTexture; } } [SerializeField] protected Texture2D heightTexture;
 
 		/// <summary>This allows you to define where in the heightmap the height is 0. For example, if you want this heightmap to go down into the existing terrain, then you must increase this to where the ground is supposed to be flat.</summary>
 		public float HeightMidpoint { set { heightMidpoint = value; } get { return heightMidpoint; } } [SerializeField] [Range(0.0f, 1.0f)] protected float heightMidpoint;
@@ -72,44 +66,23 @@ namespace SpaceGraphicsToolkit.Landscape
 		/// <summary>If you enable this, then this heightmap will modify the actual mesh geometry height values. If not, it will just be a visual effect like a normal map.</summary>
 		public bool Displace { set { displace = value; } get { return displace; } } [SerializeField] protected bool displace = true;
 
-		[System.NonSerialized]
-		private double4x4 matrix;
+		/// <summary>If you enable this, then this heightmap will replace/override any previously written height data.</summary>
+		public bool Replace { set { replace = value; } get { return replace; } } [SerializeField] protected bool replace;
 
-		[System.NonSerialized]
-		private float2 localScale;
+		[System.NonSerialized] private double4x4 matrix;
 
-		[System.NonSerialized]
-		private double globalTiling;
+		[System.NonSerialized] private float2 localScale; public float2 LocalScale { get { return localScale; } }
 
-		[System.NonSerialized]
-		private int globalIndex;
+		[System.NonSerialized] private double globalTiling;
 
-		[System.NonSerialized]
-		private int globalTile;
+		[System.NonSerialized] private int globalIndex; public int GlobalIndex { get { return globalIndex; } }
 
-		public float2 LocalScale
-		{
-			get
-			{
-				return localScale;
-			}
-		}
+		[System.NonSerialized] private int globalTile; public int GlobalTile { get { return globalTile; } }
 
-		public int GlobalIndex
-		{
-			get
-			{
-				return globalIndex;
-			}
-		}
-
-		public int GlobalTile
-		{
-			get
-			{
-				return globalTile;
-			}
-		}
+		// OLD
+		[SerializeField] private int maskIndex; public int MaskIndex { get { return maskIndex; } }
+		[SerializeField] private int maskDetailIndex; public int MaskDetailIndex { get { return maskDetailIndex; } }
+		[SerializeField] private int heightIndex; public int HeightIndex { get { return heightIndex; } }
 
 		[BurstCompile]
 		public struct GlobalJob : IJob
@@ -128,9 +101,10 @@ namespace SpaceGraphicsToolkit.Landscape
 			[ReadOnly] public NativeArray<ushort> MaskData16;
 			[ReadOnly] public int2                MaskSize;
 			[ReadOnly] public float               MaskShift;
-			[ReadOnly] public bool                MaskInvert;
+			[ReadOnly] public float               MaskInvert;
 
 			[ReadOnly] public double2 Tiling;
+			[ReadOnly] public float   Replace;
 
 			private void Contribute16(int i, double2 coord, double weight)
 			{
@@ -152,25 +126,23 @@ namespace SpaceGraphicsToolkit.Landscape
 			{
 				coord += coordOffset * MaskShift;
 
-				var mask = default(float);
+				var mask = 1.0f;
 
-				if (MaskData16.Length > 1)
+				if (MaskData16.Length > 0)
 				{
-					mask = SgtLandscape.Sample_Linear_Clamp(MaskData16, MaskSize, coord * MaskSize);
+					mask = SgtLandscape.Sample_Linear_Clamp(MaskData16, MaskSize, coord * MaskSize); mask = math.lerp(mask, 1.0f - mask, MaskInvert);
 				}
-				else
+				else if (MaskData08.Length > 0)
 				{
-					mask = SgtLandscape.Sample_Linear_Clamp(MaskData08, MaskSize, coord * MaskSize);
+					mask = SgtLandscape.Sample_Linear_Clamp(MaskData08, MaskSize, coord * MaskSize); mask = math.lerp(mask, 1.0f - mask, MaskInvert);
 				}
-
-				if (MaskInvert == true) mask = 1.0f - mask;
 
 				return mask;
 			}
 
 			public void Execute()
 			{
-				var two = DataA[0].z >= 0.0;
+				var two = DataA.Length > 0 && DataA[0].z >= 0.0;
 
 				if (HeightData16.Length > 0)
 				{
@@ -179,6 +151,8 @@ namespace SpaceGraphicsToolkit.Landscape
 						for (var i = 0; i < Heights.Length; i++)
 						{
 							var o = GetMask(DataA[i].xy, DataB[i].xy);
+
+							Heights[i] = math.lerp(Heights[i], 0.0f, Replace * o);
 
 							Contribute16(i, Coords[i].xy, DataA[i].z * o);
 							Contribute16(i, Coords[i].zw, DataA[i].w * o);
@@ -189,6 +163,8 @@ namespace SpaceGraphicsToolkit.Landscape
 						for (var i = 0; i < Heights.Length; i++)
 						{
 							var o = GetMask(DataA[i].xy, DataB[i].xy);
+
+							Heights[i] = math.lerp(Heights[i], 0.0f, Replace * o);
 
 							Contribute16(i, Coords[i].xy, o);
 						}
@@ -202,6 +178,8 @@ namespace SpaceGraphicsToolkit.Landscape
 						{
 							var o = GetMask(DataA[i].xy, DataB[i].xy);
 
+							Heights[i] = math.lerp(Heights[i], 0.0f, Replace * o);
+
 							Contribute08(i, Coords[i].xy, DataA[i].z * o);
 							Contribute08(i, Coords[i].zw, DataA[i].w * o);
 						}
@@ -211,6 +189,8 @@ namespace SpaceGraphicsToolkit.Landscape
 						for (var i = 0; i < Heights.Length; i++)
 						{
 							var o = GetMask(DataA[i].xy, DataB[i].xy);
+
+							Heights[i] = math.lerp(Heights[i], 0.0f, Replace * o);
 
 							Contribute08(i, Coords[i].xy, o);
 						}
@@ -233,25 +213,24 @@ namespace SpaceGraphicsToolkit.Landscape
 			[ReadOnly] public NativeArray<byte  > MaskData08;
 			[ReadOnly] public NativeArray<ushort> MaskData16;
 			[ReadOnly] public int2                MaskSize;
-			[ReadOnly] public bool                MaskInvert;
+			[ReadOnly] public float               MaskInvert;
 
 			[ReadOnly] public double4x4 Matrix;
 			[ReadOnly] public double2   Tiling;
+			[ReadOnly] public float     Replace;
 
 			private float GetMask(double2 coord)
 			{
-				var mask = default(float);
+				var mask = 1.0f;
 
-				if (MaskData16.Length > 1)
+				if (MaskData16.Length > 0)
 				{
-					mask = SgtLandscape.Sample_Linear_Clamp(MaskData16, MaskSize, coord * MaskSize);
+					mask = SgtLandscape.Sample_Linear_Clamp(MaskData16, MaskSize, coord * MaskSize); mask = math.lerp(mask, 1.0f - mask, MaskInvert);
 				}
-				else
+				else if (MaskData08.Length > 0)
 				{
-					mask = SgtLandscape.Sample_Linear_Clamp(MaskData08, MaskSize, coord * MaskSize);
+					mask = SgtLandscape.Sample_Linear_Clamp(MaskData08, MaskSize, coord * MaskSize); mask = math.lerp(mask, 1.0f - mask, MaskInvert);
 				}
-
-				if (MaskInvert == true) mask = 1.0f - mask;
 
 				return mask;
 			}
@@ -264,18 +243,12 @@ namespace SpaceGraphicsToolkit.Landscape
 					{
 						var point = math.mul(Matrix, new double4(Points[i], 1.0)).xyz;
 
-						if (point.x >= 0 && point.x <= 1)
+						if (point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1 && point.z >= 0 && point.z <= 1)
 						{
-							if (point.y >= 0 && point.y <= 1)
-							{
-								if (point.z >= 0 && point.z <= 1)
-								{
-									var h = HeightRange.x + HeightRange.y * SgtLandscape.Sample_Cubic(HeightData16, HeightSize, point.xy * Tiling * HeightSize);
-									var o = GetMask(point.xy);
+							var h = HeightRange.x + HeightRange.y * SgtLandscape.Sample_Cubic(HeightData16, HeightSize, point.xy * Tiling);
+							var o = GetMask(point.xy);
 
-									Heights[i] += h * o;
-								}
-							}
+							Heights[i] = math.lerp(Heights[i], 0.0, Replace * o) + h * o;
 						}
 					}
 				}
@@ -285,18 +258,12 @@ namespace SpaceGraphicsToolkit.Landscape
 					{
 						var point = math.mul(Matrix, new double4(Points[i], 1.0)).xyz;
 
-						if (point.x >= 0 && point.x <= 1)
+						if (point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1 && point.z >= 0 && point.z <= 1)
 						{
-							if (point.y >= 0 && point.y <= 1)
-							{
-								if (point.z >= 0 && point.z <= 1)
-								{
-									var h = HeightRange.x + HeightRange.y * SgtLandscape.Sample_Cubic(HeightData08, HeightSize, point.xy * Tiling * HeightSize);
-									var o = GetMask(point.xy);
+							var h = HeightRange.x + HeightRange.y * SgtLandscape.Sample_Cubic(HeightData08, HeightSize, point.xy * Tiling);
+							var o = GetMask(point.xy);
 
-									Heights[i] += h * o;
-								}
-							}
+							Heights[i] = math.lerp(Heights[i], 0.0, Replace * o) + h * o;
 						}
 					}
 				}
@@ -311,6 +278,13 @@ namespace SpaceGraphicsToolkit.Landscape
 		public static SgtLandscapeDetail Create(int layer, Transform parent, Vector3 localPosition, Quaternion localRotation, Vector3 localScale)
 		{
 			return CW.Common.CwHelper.CreateGameObject("SgtLandscapeDetail", layer, parent, localPosition, localRotation, localScale).AddComponent<SgtLandscapeDetail>();
+		}
+
+		public override void RegisterTextures()
+		{
+			SgtLandscapeTextures.RegisterHeight(heightTexture);
+			SgtLandscapeTextures.RegisterMask(mask);
+			SgtLandscapeTextures.RegisterDetail(maskDetail);
 		}
 
 		public override void Prepare()
@@ -342,10 +316,10 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		public override void ScheduleCpu(SgtLandscape.PendingPoints pending)
 		{
-			if (displace == true && cachedLandscape.Bundle != null)
+			if (displace == true)
 			{
-				var heightData = cachedLandscape.Bundle.GetHeightData(heightIndex);
-				var maskData   = cachedLandscape.Bundle.GetMaskData(mask == true ? maskIndex : -1);
+				var heightData = SgtLandscapeTextures.GetHeightData(heightTexture);
+				var maskData   = SgtLandscapeTextures.GetMaskData(mask);
 
 				if (space == SpaceType.Global)
 				{
@@ -367,9 +341,10 @@ namespace SpaceGraphicsToolkit.Landscape
 						job.MaskData16 = maskData.Data16;
 						job.MaskSize   = maskData.Size;
 						job.MaskShift  = maskGlobalShift;
-						job.MaskInvert = maskInvert;
+						job.MaskInvert = maskInvert == true ? 1.0f : 0.0f;
 
-						job.Tiling = globalTiling;
+						job.Tiling  = globalTiling;
+						job.Replace = replace == true ? 1.0f : 0.0f;
 
 						pending.Handle = job.Schedule(pending.Handle);
 					}
@@ -389,10 +364,11 @@ namespace SpaceGraphicsToolkit.Landscape
 					job.MaskData08 = maskData.Data08;
 					job.MaskData16 = maskData.Data16;
 					job.MaskSize   = maskData.Size;
-					job.MaskInvert = maskInvert;
+					job.MaskInvert = maskInvert == true ? 1.0f : 0.0f;
 
-					job.Matrix = matrix;
-					job.Tiling = (float2)localTiling;
+					job.Matrix  = matrix;
+					job.Tiling  = (float2)localTiling;
+					job.Replace = replace == true ? 1.0f : 0.0f;
 
 					pending.Handle = job.Schedule(pending.Handle);
 				}
@@ -411,18 +387,13 @@ namespace SpaceGraphicsToolkit.Landscape
 				Gizmos.DrawWireCube(Vector3.zero, new Vector3(1.0f, 1.0f, 0.0f));
 				Gizmos.DrawWireCube(Vector3.zero, new Vector3(1.0f, 1.0f, 1.0f));
 
-				if (mask == true)
+				if (mask != null)
 				{
-					var maskTex = cachedLandscape.GetMaskTexture(maskIndex);
-
-					if (maskTex != null)
+					for (var i = 0; i < 16; i++)
 					{
-						for (var i = 0; i < 16; i++)
-						{
-							var subMatrix = m * Matrix4x4.Translate(new Vector3(0.0f, 0.0f, Mathf.Lerp(-0.5f, 0.5f, i / 15.0f)));
+						var subMatrix = m * Matrix4x4.Translate(new Vector3(0.0f, 0.0f, Mathf.Lerp(-0.5f, 0.5f, i / 15.0f)));
 
-							CW.Common.CwHelper.DrawShapeOutline(maskTex, 0, subMatrix);
-						}
+						CW.Common.CwHelper.DrawShapeOutline(mask, 0, subMatrix);
 					}
 				}
 			}
@@ -448,20 +419,18 @@ namespace SpaceGraphicsToolkit.Landscape
 			BeginError(Any(tgts, t => t.SurfaceScale <= 0.0f));
 				Draw("surfaceScale", ref markForRebuild, "The <b>HeightRange</b> and <b>GlobalSize</b> settings will be multiplied by this amount. This is useful if you're changing your planet size and want your detail to match.");
 			EndError();
-			Draw("mask", ref markForRebuild, "Should this layer of detail be masked?");
+			Draw("mask", ref markForRebuild, "The mask texture used by this component.");
 
-			if (Any(tgts, t => t.Mask == true))
+			if (Any(tgts, t => t.Mask != null))
 			{
 				BeginIndent();
-					Draw("maskIndex", ref markForRebuild, "The mask texture used by this component.");
 					Draw("maskInvert", ref markForRebuild, "This allows you to invert the mask.");
 					Draw("maskSharpness", ref markForRebuild, "This allows you to set how sharp or smooth the mask transition is.");
 					Draw("maskGlobalShift", ref markForRebuild, "This allows you to offset the mask based on the topology.");
 					Draw("maskDetail", ref markForRebuild, "This allows you to enhance the detail around the edges of the mask.");
 
-					if (Any(tgts, t => t.MaskDetail == true))
+					if (Any(tgts, t => t.MaskDetail != null))
 					{
-						Draw("maskDetailIndex", ref markForRebuild, "This allows you to specify which detail texture will be used.");
 						Draw("maskDetailTiling", ref markForRebuild, "This allows you to adjust the mask detail texture tiling.");
 						Draw("maskDetailOffset", ref markForRebuild, "This allows you to maximum amount the mask can be shifted based on the <b>MaskDetail</b> texture in UV space.");
 					}
@@ -470,7 +439,7 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			Separator();
 
-			Draw("heightIndex", ref markForRebuild, "This allows you to specify which height texture the detail uses.");
+			Draw("heightTexture", ref markForRebuild, "This allows you to specify which height texture the detail uses.");
 			Draw("heightMidpoint", ref markForRebuild, "This allows you to define where in the heightmap the height is 0. For example, if you want this heightmap to go down into the existing terrain, then you must increase this to where the ground is supposed to be flat.");
 			Draw("heightRange", ref markForRebuild, "This allows you define the difference in height between the lowest and highest points.");
 			Draw("strata", ref markForRebuild, "This allows you to adjust how deep the heightmap penetrates into the terrain texture when it gets colored.");
@@ -484,15 +453,16 @@ namespace SpaceGraphicsToolkit.Landscape
 				Draw("localTiling", ref markForRebuild, "The detail will be tiled this many times around the landscape.");
 			}
 			Draw("displace", ref markForRebuild, "If you enable this, then this heightmap will modify the actual mesh geometry height values. If not, it will just be a visual effect like a normal map.");
+			Draw("replace", ref markForRebuild, "If you enable this, then this heightmap will replace/override any previously written height data.");
 
-			if (Any(tgts, t => t.Mask == true) && Button("Randomize MaskIndex") == true)
+			if (Any(tgts, t => t.Mask == true) && Button("Randomize MaskTexture") == true)
 			{
-				Each(tgts, t => t.MaskIndex = UnityEngine.Random.Range(0, int.MaxValue), true); markForRebuild = true;
+				Each(tgts, t => t.Mask = SgtLandscape_Editor.Randomize(t.Mask, ref markForRebuild), true);
 			}
 
-			if (Button("Randomize HeightIndex") == true)
+			if (Button("Randomize HeightTexture") == true)
 			{
-				Each(tgts, t => t.HeightIndex = UnityEngine.Random.Range(0, int.MaxValue), true); markForRebuild = true;
+				Each(tgts, t => t.HeightTexture = SgtLandscape_Editor.Randomize(t.HeightTexture, ref markForRebuild), true);
 			}
 
 			if (markForRebuild == true)

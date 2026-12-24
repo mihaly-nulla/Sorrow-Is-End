@@ -9,22 +9,25 @@ Material:
   m_PrefabAsset: {fileID: 0}
   m_Name: GasGiantForge RingParticles (Plain)
   m_Shader: {fileID: 4800000, guid: 687553480e1ca724c9b58ed97926fe5c, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _SGT_DETAIL
   - _SGT_DETAIL_DARKEN_INVA
   - _SGT_DETAIL_EMISSION_OFF
   - _SGT_SHADOWS
-  - _SGT_SPHEREMASK_OFF
   m_InvalidKeywords:
   - _SGT_DETAIL_AO_INVERSE
   - _SGT_DETAIL_LIGHT
   - _SGT_LIGHTING
+  - _SGT_SPHEREMASK_OFF
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses: []
+  m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -50,6 +53,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _SGT_Field:
         m_Texture: {fileID: 11700000, guid: 35a06e069090c0147ab511b9be582d55, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SGT_InstanceData:
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SGT_MainTex:
@@ -78,6 +85,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _BUILTIN_QueueControl: 0
+    - _BUILTIN_QueueOffset: 0
     - _CW_DisableFog: 0
     - _SGT_CloudWarp: 0
     - _SGT_Clouds: 0
@@ -96,6 +105,7 @@ Material:
     - _SGT_Lighting: 1
     - _SGT_MaxSteps: 64
     - _SGT_Metallic: 0
+    - _SGT_ParticleCount: 0
     - _SGT_RingColorInfluence: 1
     - _SGT_RingShadowCount: 0
     - _SGT_Roll: 0
@@ -109,11 +119,15 @@ Material:
     - _SGT_UnderwaterBrightness: 0
     - _SGT_UnderwaterShadowRange: 0
     m_Colors:
+    - _SGT_AnimationData: {r: 0, g: 0, b: 0, a: 0}
     - _SGT_Cells: {r: 0, g: 0, b: 0, a: 0}
     - _SGT_CloudOpacity: {r: 0, g: 0, b: 0, a: 0}
+    - _SGT_Data: {r: 0, g: 0, b: 0, a: 0}
     - _SGT_DataA: {r: 0, g: 0, b: 0, a: 0}
     - _SGT_DataB: {r: 0, g: 0, b: 0, a: 0}
     - _SGT_DetailEmissionColor: {r: 0, g: 1, b: 0, a: 1}
+    - _SGT_InstanceSize: {r: 0, g: 0, b: 0, a: 0}
+    - _SGT_RingData: {r: 0, g: 0, b: 0, a: 0}
     - _SGT_RingSize: {r: 0, g: 0, b: 0, a: 0}
     - _SGT_SphereMaskPosition: {r: 0, g: 0, b: 0, a: 1}
     - _SGT_WrapSize: {r: 0, g: 0, b: 0, a: 0}

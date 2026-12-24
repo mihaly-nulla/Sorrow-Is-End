@@ -34,13 +34,15 @@ namespace SpaceGraphicsToolkit.Landscape
 		public float FlattenStrata { set { flattenStrata = value; } get { return flattenStrata; } } [SerializeField] [Range(0.0f, 1.0f)] private float flattenStrata = 1.0f;
 
 		/// <summary>The mask texture used by this component.</summary>
-		public int MaskIndex { set { maskIndex = value; } get { return maskIndex; } } [SerializeField] protected int maskIndex;
+		public Texture2D MaskTexture { set { maskTexture = value; } get { return maskTexture; } } [SerializeField] protected Texture2D maskTexture;
 
 		/// <summary>This allows you to invert the mask.</summary>
 		public bool MaskInvert { set { maskInvert = value; } get { return maskInvert; } } [SerializeField] private bool maskInvert;
 
-		[System.NonSerialized]
-		private double4x4 matrix;
+		[System.NonSerialized] private double4x4 matrix;
+
+		// OLD
+		[SerializeField] private int maskIndex; public int MaskIndex { get { return maskIndex; } }
 
 		protected static readonly int _CwTargetStrata  = Shader.PropertyToID("_CwTargetStrata");
 		protected static readonly int _CwTargetHeight  = Shader.PropertyToID("_CwTargetHeight");
@@ -125,7 +127,7 @@ namespace SpaceGraphicsToolkit.Landscape
 						}
 					}
 				}
-				else
+				else if (MaskData08.Length > 0)
 				{
 					for (var i = 0; i < Points.Length; i++)
 					{
@@ -138,6 +140,18 @@ namespace SpaceGraphicsToolkit.Landscape
 							if (MaskInvert == true) mask = 1.0f - mask;
 
 							Heights[i] = math.lerp(Heights[i], TargetHeight, FlattenHeight * mask);
+						}
+					}
+				}
+				else
+				{
+					for (var i = 0; i < Points.Length; i++)
+					{
+						var point = math.mul(Matrix, new double4(Points[i], 1.0)).xyz;
+
+						if (point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1 && point.z >= 0 && point.z <= 1)
+						{
+							Heights[i] = math.lerp(Heights[i], TargetHeight, FlattenHeight);
 						}
 					}
 				}
@@ -154,6 +168,11 @@ namespace SpaceGraphicsToolkit.Landscape
 			return CW.Common.CwHelper.CreateGameObject("SgtLandscapeFlatten", layer, parent, localPosition, localRotation, localScale).AddComponent<SgtLandscapeFlatten>();
 		}
 
+		public override void RegisterTextures()
+		{
+			SgtLandscapeTextures.RegisterMask(maskTexture);
+		}
+
 		public override void Prepare()
 		{
 			matrix = CalculateMatrix(transform.localPosition, transform.localRotation, transform.localScale);
@@ -165,7 +184,7 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		public override void ScheduleCpu(SgtLandscape.PendingPoints pending)
 		{
-			var maskData = cachedLandscape.Bundle.GetMaskData(maskIndex);
+			var maskData = SgtLandscapeTextures.GetMaskData(maskTexture);
 
 			if (space == SpaceType.Global)
 			{
@@ -217,15 +236,13 @@ namespace SpaceGraphicsToolkit.Landscape
 				Gizmos.DrawWireCube(Vector3.zero, new Vector3(1.0f, 1.0f, 0.0f));
 				Gizmos.DrawWireCube(Vector3.zero, new Vector3(1.0f, 1.0f, 1.0f));
 
-				var maskTex = cachedLandscape.GetMaskTexture(maskIndex);
-
-				if (maskTex != null)
+				if (maskTexture != null)
 				{
 					for (var i = 0; i < 16; i++)
 					{
 						var subMatrix = m * Matrix4x4.Translate(new Vector3(0.0f, 0.0f, Mathf.Lerp(-0.5f, 0.5f, i / 15.0f)));
 
-						CW.Common.CwHelper.DrawShapeOutline(maskTex, 0, subMatrix);
+						CW.Common.CwHelper.DrawShapeOutline(maskTexture, 0, subMatrix);
 					}
 				}
 			}
@@ -252,7 +269,7 @@ namespace SpaceGraphicsToolkit.Landscape
 				UnityEditor.EditorGUILayout.Toggle("Mask", true);
 			EndDisabled();
 			BeginIndent();
-				Draw("maskIndex", ref markForRebuild, "The mask texture used by this component.");
+				Draw("maskTexture", ref markForRebuild, "The mask texture used by this component.");
 			EndIndent();
 			Draw("maskInvert", ref markForRebuild, "This allows you to invert the mask.");
 
@@ -265,9 +282,9 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			Separator();
 
-			if (Button("Randomize MaskIndex") == true)
+			if (Button("Randomize MaskTexture") == true)
 			{
-				Each(tgts, t => t.MaskIndex = UnityEngine.Random.Range(0, int.MaxValue), true); markForRebuild = true;
+				Each(tgts, t => t.MaskTexture = SgtLandscape_Editor.Randomize(t.MaskTexture, ref markForRebuild), true);
 			}
 
 			if (markForRebuild == true)

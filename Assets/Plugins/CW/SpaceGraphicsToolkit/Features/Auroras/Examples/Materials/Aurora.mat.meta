@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 847251777d840e74081a1110098f0fd8
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 323821
+  packageName: Gas Giant Forge
+  packageVersion: 1.5.4
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Auroras/Examples/Materials/Aurora.mat
+  uploadId: 1091728

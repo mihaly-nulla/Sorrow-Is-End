@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: ced807f9f6b19e344b6d78452b96dd94
+ShaderIncludeImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 127671
+  packageName: Planet Forge
+  packageVersion: 1.8.5
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Ocean/Required/Shaders/SGT_OceanDebris.cginc
+  uploadId: 1091526

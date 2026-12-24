@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b0314a57db80fb489195ab64fe05efe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ExampleHeightmap: {fileID: 2800000, guid: d0a5601c8f8f4b04690431842ad3ba2d, type: 3}
   ExampleCloudDetail: {fileID: 2800000, guid: 3ef121d68cacb2c46be7309b294d73c3, type: 3}
   MarineSnowTexture: {fileID: 2800000, guid: e30128ebb20cd4140bae1bf7400d5ddb, type: 3}
   MarineSnowCells: {x: 8, y: 8}

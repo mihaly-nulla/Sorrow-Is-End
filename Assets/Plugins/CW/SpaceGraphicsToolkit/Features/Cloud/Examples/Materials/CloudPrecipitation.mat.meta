@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c4f4a9ad49d48f14b83008b0c04cbfec
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 127671
+  packageName: Planet Forge
+  packageVersion: 1.8.5
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Cloud/Examples/Materials/CloudPrecipitation.mat
+  uploadId: 1091526

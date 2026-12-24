@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 40cddb04af7c8ba4d90ef507e0fc3b36
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 323821
+  packageName: Gas Giant Forge
+  packageVersion: 1.5.4
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Auroras/Examples/Materials/Aurora + Depth Clip.mat
+  uploadId: 1091728

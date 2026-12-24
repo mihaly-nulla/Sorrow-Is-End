@@ -104,7 +104,7 @@ NavMeshSettings:
   serializedVersion: 2
   m_ObjectHideFlags: 0
   m_BuildSettings:
-    serializedVersion: 2
+    serializedVersion: 3
     agentTypeID: 0
     agentRadius: 0.5
     agentHeight: 2
@@ -117,7 +117,7 @@ NavMeshSettings:
     cellSize: 0.16666667
     manualTileSize: 0
     tileSize: 256
-    accuratePlacement: 0
+    buildHeightMesh: 0
     maxJobWorkers: 0
     preserveTilesOutsideBounds: 0
     debug:
@@ -130,7 +130,7 @@ LightingSettings:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Settings.lighting
-  serializedVersion: 4
+  serializedVersion: 6
   m_GIWorkflowMode: 1
   m_EnableBakedLightmaps: 1
   m_EnableRealtimeLightmaps: 1
@@ -139,7 +139,7 @@ LightingSettings:
   m_AlbedoBoost: 1
   m_IndirectOutputScale: 1
   m_UsingShadowmask: 0
-  m_BakeBackend: 0
+  m_BakeBackend: 1
   m_LightmapMaxSize: 1024
   m_BakeResolution: 40
   m_Padding: 2
@@ -164,13 +164,13 @@ LightingSettings:
   m_PVRCulling: 1
   m_PVRSampling: 1
   m_PVRDirectSampleCount: 32
-  m_PVRSampleCount: 500
-  m_PVREnvironmentSampleCount: 500
+  m_PVRSampleCount: 512
+  m_PVREnvironmentSampleCount: 512
   m_PVREnvironmentReferencePointCount: 2048
   m_LightProbeSampleCountMultiplier: 4
   m_PVRBounces: 2
   m_PVRMinBounces: 2
-  m_PVREnvironmentMIS: 0
+  m_PVREnvironmentImportanceSampling: 0
   m_PVRFilteringMode: 2
   m_PVRDenoiserTypeDirect: 0
   m_PVRDenoiserTypeIndirect: 0
@@ -185,6 +185,8 @@ LightingSettings:
   m_PVRFilteringAtrousPositionSigmaIndirect: 2
   m_PVRFilteringAtrousPositionSigmaAO: 1
   m_PVRTiledBaking: 0
+  m_NumRaysToShootPerTexel: -1
+  m_RespectSceneVisibilityWhenBakingGI: 0
 --- !u!1 &1979672835
 GameObject:
   m_ObjectHideFlags: 0
@@ -230,19 +232,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   editorDetail: 1
+  initDetail: 0
   detail: 5
-  surfaceScale: 1
+  boostMultiplier: 1.75
   minimumTriangleSize: 0.1
   lodBudget: 0.001
+  lodSteps: 30
+  useSpawnAnchor: 0
   material: {fileID: 2100000, guid: d5aa596eb38af8046b6348d89ff713cf, type: 2}
-  bundle: {fileID: 1504359710658688620, guid: dbbb67e30544ed54b9b7d56b001fecf3, type: 3}
   globalSizes: {x: 1, y: 11, z: 121, w: 1331}
+  globalSizesNormalized: {x: 0, y: 0, z: 0, w: 0}
   globalTiling: {x: 314, y: 29, z: 3, w: 1}
   globalTilingNormalized: {x: 999.49304, y: 92.30987, z: 9.549296, w: 3.183099}
   observers: []
   castShadows: 1
   receiveShadows: 1
+  compressBounds: 0
   radius: 50
+  sky: {fileID: 0}
+  cloudShadow: {fileID: 0}
+  oceanFade: {fileID: 0}
   albedoTex: {fileID: 0}
   heightTex: {fileID: 2800000, guid: b88fe691f68199a49b2ec46251ced7e7, type: 3}
   heightMidpoint: 0.401
@@ -253,6 +262,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 2184185806694012021, guid: 7cce6e50d52036e43b5cd78b1fec523b,
@@ -364,4 +374,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7cce6e50d52036e43b5cd78b1fec523b, type: 3}

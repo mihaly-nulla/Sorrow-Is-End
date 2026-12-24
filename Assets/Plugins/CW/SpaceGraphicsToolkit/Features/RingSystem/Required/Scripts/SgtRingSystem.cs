@@ -312,15 +312,15 @@ namespace SpaceGraphicsToolkit.RingSystem
 
 		protected virtual void OnEnable()
 		{
-			CheckChild(ref foregroundGameObject, ref foregroundMeshFilter, ref foregroundMeshRenderer);
-			CheckChild(ref backgroundGameObject, ref backgroundMeshFilter, ref backgroundMeshRenderer);
-
 			if (properties == null)
 			{
 				properties = new MaterialPropertyBlock();
 			}
 
 			SgtLightOccluder.Register(this);
+
+			Camera.onPreCull += HandleCameraPreRender;
+			UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += HandleCameraPreRender;
 
 			Update();
 			UpdateAlphaData();
@@ -330,6 +330,9 @@ namespace SpaceGraphicsToolkit.RingSystem
 		protected virtual void OnDisable()
 		{
 			SgtLightOccluder.Unregister(this);
+
+			Camera.onPreCull -= HandleCameraPreRender;
+			UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= HandleCameraPreRender;
 
 			if (generatedAlphaData.IsCreated == true)
 			{
@@ -364,9 +367,114 @@ namespace SpaceGraphicsToolkit.RingSystem
 			}
 		}
 
-		protected virtual void LateUpdate()
+		private void HandleCameraPreRender(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera)
 		{
-			UpdateMeshes(Camera.main.transform.position);
+			HandleCameraPreRender(camera);
+		}
+
+		private void HandleCameraPreRender(Camera camera)
+		{
+			if (sourceMaterial == null || camera == null)
+			{
+				return;
+			}
+
+			var layerMask = 1 << gameObject.layer;
+
+			if ((camera.cullingMask & layerMask) == 0)
+			{
+				return;
+			}
+
+			var view      = transform.InverseTransformPoint(camera.transform.position); view.y = 0.0f;
+			var bearing   = Mathf.Atan2(view.x, view.z) * Mathf.Rad2Deg;
+			var distance  = view.magnitude;
+			var radiusMin = (double)radiusInner;
+			var radiusMax = (double)radiusOuter / Mathf.Cos(Mathf.PI / SEGMENT_COUNT);
+
+			if (distance < radiusMin)
+			{
+				UpdateMesh(ref backgroundMesh, (float)radiusMin, (float)radiusMax, 0.0f, Mathf.PI * 2.0f, SEGMENT_COUNT, view, (float)radiusMax * 2.0f, 11.0f);
+
+				properties.SetVector(_SGT_Color, color);
+				properties.SetFloat(_SGT_Brightness, brightness);
+				properties.SetMatrix(_SGT_Object2World, transform.localToWorldMatrix);
+				properties.SetMatrix(_SGT_World2Object, transform.worldToLocalMatrix);
+
+				ApplyRingSettings(properties, true, true);
+
+				if (lighting == true)
+				{
+					properties.SetVector(_SGT_ScatteringTerms, scatteringTerms);
+					properties.SetVector(_SGT_ScatteringPower, scatteringPower);
+				}
+
+				properties.SetFloat(_SGT_Detail, Mathf.Lerp(1.0f, 0.001f, 1.0f - Mathf.Pow(1.0f - detail, 2.0f)));
+
+				var maxScale    = Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Max(Mathf.Abs(transform.lossyScale.y), Mathf.Abs(transform.lossyScale.z)));
+				var worldRadius = radiusOuter * maxScale;
+				var worldHeight = (meshThickness > 0.0f ? meshThickness : thickness) * maxScale;
+				var fullBounds  = new Bounds(transform.position, new Vector3(worldRadius * 2.0f, worldHeight, worldRadius * 2.0f));
+				var offset      = Mathf.Max(11.0f, camera.farClipPlane * 0.002f);
+
+				var rparams = new RenderParams(sourceMaterial);
+
+				rparams.camera            = camera;
+				rparams.layer             = gameObject.layer;
+				rparams.matProps          = properties;
+				rparams.receiveShadows    = false;
+				rparams.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+				properties.SetFloat(_SGT_Side, 1.0f);
+				rparams.worldBounds = SgtVolumeRenderer.ScaleToFarClipPlane(fullBounds, camera, offset);
+				Graphics.RenderMesh(rparams, backgroundMesh, 0, transform.localToWorldMatrix);
+
+				return;
+			}
+
+			var visibleRadians = Mathf.Acos(Mathf.Clamp((float)(radiusInner / distance), -1.0f, 1.0f));
+			var visibleDegrees = Mathf.Rad2Deg * Mathf.Max(visibleRadians, 0.1f);
+			var inverseDegrees = 360.0f - visibleDegrees;
+
+			UpdateMesh(ref foregroundMesh, (float)radiusMin, (float)radiusMax, (bearing - visibleDegrees) * Mathf.Deg2Rad, (bearing + visibleDegrees) * Mathf.Deg2Rad, Mathf.CeilToInt(visibleDegrees / 180.0f * SEGMENT_COUNT), view, -1.0f, -11.0f);
+			UpdateMesh(ref backgroundMesh, (float)radiusMin, (float)radiusMax, (bearing + visibleDegrees) * Mathf.Deg2Rad, (bearing + inverseDegrees) * Mathf.Deg2Rad, Mathf.CeilToInt(inverseDegrees / 360.0f * SEGMENT_COUNT), view, (float)radiusMax * 2.0f, 11.0f);
+
+			properties.SetVector(_SGT_Color, color);
+			properties.SetFloat(_SGT_Brightness, brightness);
+			properties.SetMatrix(_SGT_Object2World, transform.localToWorldMatrix);
+			properties.SetMatrix(_SGT_World2Object, transform.worldToLocalMatrix);
+
+			ApplyRingSettings(properties, true, true);
+
+			if (lighting == true)
+			{
+				properties.SetVector(_SGT_ScatteringTerms, scatteringTerms);
+				properties.SetVector(_SGT_ScatteringPower, scatteringPower);
+			}
+
+			properties.SetFloat(_SGT_Detail, Mathf.Lerp(1.0f, 0.001f, 1.0f - Mathf.Pow(1.0f - detail, 2.0f)));
+
+			var scaleMax    = Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Max(Mathf.Abs(transform.lossyScale.y), Mathf.Abs(transform.lossyScale.z)));
+			var rWorld      = radiusOuter * scaleMax;
+			var hWorld      = (meshThickness > 0.0f ? meshThickness : thickness) * scaleMax;
+			var ringBounds  = new Bounds(transform.position, new Vector3(rWorld * 2.0f, hWorld, rWorld * 2.0f));
+			var depthOffset = distance < radiusMax * 2.0f ? Mathf.Max(11.0f, camera.farClipPlane * 0.002f) : 11.0f;
+
+			var renderParams = new RenderParams(sourceMaterial);
+
+			renderParams.camera            = camera;
+			renderParams.layer             = gameObject.layer;
+			renderParams.matProps          = properties;
+			renderParams.receiveShadows    = false;
+			renderParams.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+			properties.SetFloat(_SGT_Side, 0.0f);
+			renderParams.worldBounds = SgtVolumeRenderer.ScaleToFarClipPlane(ringBounds, camera, -depthOffset);
+			Graphics.RenderMesh(renderParams, foregroundMesh, 0, transform.localToWorldMatrix);
+
+			properties.SetFloat(_SGT_Side, 1.0f);
+			renderParams.worldBounds = SgtVolumeRenderer.ScaleToFarClipPlane(ringBounds, camera, depthOffset);
+			Graphics.RenderMesh(renderParams, backgroundMesh, 0, transform.localToWorldMatrix);
 		}
 
 		private void UpdateAlphaData()
@@ -595,38 +703,6 @@ namespace SpaceGraphicsToolkit.RingSystem
 			return texture.GetPixel(x, y);
 		}
 
-		private void CheckChild(ref GameObject childGameObject, ref MeshFilter childMeshFilter, ref MeshRenderer childMeshRenderer)
-		{
-			if (childGameObject == null)
-			{
-				childGameObject = new GameObject("SgtRingSystem TempChild");
-
-				childGameObject.layer = gameObject.layer;
-
-				childGameObject.hideFlags = HideFlags.DontSave;
-
-				childGameObject.transform.SetParent(transform, false);
-			}
-
-			if (childMeshFilter == null)
-			{
-				if (childGameObject.TryGetComponent(out childMeshFilter) == false)
-				{
-					childMeshFilter = childGameObject.AddComponent<MeshFilter>();
-				}
-			}
-
-			if (childMeshRenderer == null)
-			{
-				if (childGameObject.TryGetComponent(out childMeshRenderer) == false)
-				{
-					childMeshRenderer = childGameObject.AddComponent<MeshRenderer>();
-
-					childMeshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-				}
-			}
-		}
-
 		protected virtual void OnDestroy()
 		{
 			if (foregroundMesh != null)
@@ -656,59 +732,7 @@ namespace SpaceGraphicsToolkit.RingSystem
 			}
 		}
 
-		private void UpdateMeshes(Vector3 eye)
-		{
-			var view      = transform.InverseTransformPoint(eye); view.y = 0.0f;
-			var bearing   = (float)Mathf.Atan2(view.x, view.z) * Mathf.Rad2Deg;
-			var distance  = Vector3.Magnitude(view);
-			var radiusMin = (double)radiusInner;
-			var radiusMax = (double)radiusOuter;
-
-			radiusMax /= Mathf.Cos(Mathf.PI / SEGMENT_COUNT);
-
-			var visibleRadians = distance > 0.0 ? Mathf.Acos(radiusInner / distance) : Mathf.PI;
-			var visibleDegrees = Mathf.Rad2Deg * Mathf.Max(visibleRadians, 0.1f);
-			var inverseDegrees = 360.0f - visibleDegrees;
-			var viewDist       = view.magnitude;
-			var sortDistance   = -1.0f;
-
-			if (viewDist < radiusMin)
-			{
-				sortDistance = (float)(radiusMin + radiusMax);
-			}
-
-			UpdateMesh(ref foregroundMesh, (float)radiusMin, (float)radiusMax, (bearing - visibleDegrees) * Mathf.Deg2Rad, (bearing + visibleDegrees) * Mathf.Deg2Rad, Mathf.CeilToInt(visibleDegrees / 180.0f * SEGMENT_COUNT), view, sortDistance);
-			UpdateMesh(ref backgroundMesh, (float)radiusMin, (float)radiusMax, (bearing + visibleDegrees) * Mathf.Deg2Rad, (bearing + inverseDegrees) * Mathf.Deg2Rad, Mathf.CeilToInt(inverseDegrees / 360.0f * SEGMENT_COUNT), view, (float)radiusMax * 2);
-
-			foregroundMeshFilter.sharedMesh = foregroundMesh;
-			backgroundMeshFilter.sharedMesh = backgroundMesh;
-
-			foregroundMeshRenderer.sharedMaterial = sourceMaterial;
-			backgroundMeshRenderer.sharedMaterial = sourceMaterial;
-
-			properties.SetVector(_SGT_Color, color);
-			properties.SetFloat(_SGT_Brightness, brightness);
-			properties.SetMatrix(_SGT_Object2World, transform.localToWorldMatrix);
-			properties.SetMatrix(_SGT_World2Object, transform.worldToLocalMatrix);
-
-			ApplyRingSettings(properties, true, true);
-
-			if (lighting == true)
-			{
-				properties.SetVector(_SGT_ScatteringTerms, scatteringTerms);
-				properties.SetVector(_SGT_ScatteringPower, scatteringPower);
-			}
-
-			properties.SetFloat(_SGT_Detail, Mathf.Lerp(1.0f, 0.001f, 1.0f - Mathf.Pow(1.0f - detail, 2.0f)));
-
-			properties.SetFloat(_SGT_Side, 0.0f);
-			foregroundMeshRenderer.SetPropertyBlock(properties);
-
-			properties.SetFloat(_SGT_Side, 1.0f);
-			backgroundMeshRenderer.SetPropertyBlock(properties);
-		}
-
-		private void UpdateMesh(ref Mesh mesh, float radiusMin, float radiusMax, float angleMin, float angleMax, int segments, Vector3 view, float distance)
+		private void UpdateMesh(ref Mesh mesh, float radiusMin, float radiusMax, float angleMin, float angleMax, int segments, Vector3 view, float distance, float depthOffset)
 		{
 			if (mesh == null)
 			{
@@ -757,7 +781,6 @@ namespace SpaceGraphicsToolkit.RingSystem
 			}
 
 			// Build quads (2 triangles each) between segments
-
 			for (var i = 0; i < segments; i++)
 			{
 				var baseIndex = i * 4;
@@ -779,26 +802,19 @@ namespace SpaceGraphicsToolkit.RingSystem
 			mesh.SetTriangles(indices, 0);
 			mesh.RecalculateBounds();
 
-			//if (split == true)
+			var midAngle = (angleMin + angleMax) * 0.5f;
+			var midSin   = Mathf.Sin(midAngle);
+			var midCos   = Mathf.Cos(midAngle);
+			var b        = mesh.bounds;
+
+			if (distance > 0.0f)
 			{
-				var angle = (angleMin + angleMax) * 0.5f;
-				var sin   = Mathf.Sin(angle);
-				var cos   = Mathf.Cos(angle);
-				var rad   = radiusMax * 2.0f;
-				var dist  = view.magnitude;
-
-				var b = mesh.bounds;
-
-				if (distance > 0.0f)
-				{
-					b.center = new Vector3(sin * distance, 0.0f, cos * distance);
-				}
-				//b.center = new Vector3(sin * rad, 0.0f, cos * rad);
-
-				b.Expand(Vector3.one * radiusOuter * 4);
-
-				mesh.bounds = b;
+				b.center = new Vector3(midSin * distance, 0.0f, midCos * distance);
 			}
+
+			b.Expand(Vector3.one * radiusOuter * 4);
+
+			mesh.bounds = SgtVolumeRenderer.ScaleToFarClipPlane(b, Camera.main, depthOffset);
 		}
 	}
 }

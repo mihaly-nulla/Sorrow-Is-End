@@ -104,7 +104,7 @@ NavMeshSettings:
   serializedVersion: 2
   m_ObjectHideFlags: 0
   m_BuildSettings:
-    serializedVersion: 2
+    serializedVersion: 3
     agentTypeID: 0
     agentRadius: 0.5
     agentHeight: 2
@@ -117,7 +117,7 @@ NavMeshSettings:
     cellSize: 0.16666667
     manualTileSize: 0
     tileSize: 256
-    accuratePlacement: 0
+    buildHeightMesh: 0
     maxJobWorkers: 0
     preserveTilesOutsideBounds: 0
     debug:
@@ -311,7 +311,7 @@ LightingSettings:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Settings.lighting
-  serializedVersion: 4
+  serializedVersion: 6
   m_GIWorkflowMode: 1
   m_EnableBakedLightmaps: 1
   m_EnableRealtimeLightmaps: 1
@@ -320,7 +320,7 @@ LightingSettings:
   m_AlbedoBoost: 1
   m_IndirectOutputScale: 1
   m_UsingShadowmask: 0
-  m_BakeBackend: 0
+  m_BakeBackend: 1
   m_LightmapMaxSize: 1024
   m_BakeResolution: 40
   m_Padding: 2
@@ -345,13 +345,13 @@ LightingSettings:
   m_PVRCulling: 1
   m_PVRSampling: 1
   m_PVRDirectSampleCount: 32
-  m_PVRSampleCount: 500
-  m_PVREnvironmentSampleCount: 500
+  m_PVRSampleCount: 512
+  m_PVREnvironmentSampleCount: 512
   m_PVREnvironmentReferencePointCount: 2048
   m_LightProbeSampleCountMultiplier: 4
   m_PVRBounces: 2
   m_PVRMinBounces: 2
-  m_PVREnvironmentMIS: 0
+  m_PVREnvironmentImportanceSampling: 0
   m_PVRFilteringMode: 2
   m_PVRDenoiserTypeDirect: 0
   m_PVRDenoiserTypeIndirect: 0
@@ -366,6 +366,8 @@ LightingSettings:
   m_PVRFilteringAtrousPositionSigmaIndirect: 2
   m_PVRFilteringAtrousPositionSigmaAO: 1
   m_PVRTiledBaking: 0
+  m_NumRaysToShootPerTexel: -1
+  m_RespectSceneVisibilityWhenBakingGI: 0
 --- !u!1 &970346959
 GameObject:
   m_ObjectHideFlags: 0
@@ -415,11 +417,13 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: fb9b44e5b80fe264fa9bff1773a2e867, type: 2}
   color: {r: 1, g: 1, b: 1, a: 1}
   brightness: 1
+  ambientTint: {r: 1, g: 1, b: 1, a: 0.15}
   innerMeshRadius: 500
-  innerOcclusion: 100
   height: 10
   density: 20
+  weight: 1
   cameraOffset: 0
+  revealStars: 1
   depthOpaque: 5
   rayleighColor: {r: 0.17522, g: 0.4078, b: 1, a: 1}
   rayleighMultiplier: 33.1
@@ -435,8 +439,6 @@ MonoBehaviour:
   ozoneThickness: 0.15
   albedoTex: {fileID: 2800000, guid: 0bf15110bb2b492499213c5ed8d141f7, type: 3}
   exposure: 50
-  lighting: 1
-  model: {fileID: 616667780}
 --- !u!114 &970346962
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -471,6 +473,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 2248995262487612825, guid: e3c0a640e9283cd49b3f98e3060ebfa7,
@@ -576,4 +579,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e3c0a640e9283cd49b3f98e3060ebfa7, type: 3}

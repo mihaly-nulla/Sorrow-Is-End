@@ -1,0 +1,154 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Aurora + Depth Clip
+  m_Shader: {fileID: 4800000, guid: cccff98d9badc174b943b8f9e0f04ee1, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _SGT_DEPTH_CLIP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap:
+    MotionVector: User
+  disabledShaderPasses:
+  - TransparentDepthPrepass
+  - TransparentDepthPostpass
+  - TransparentBackface
+  - MOTIONVECTORS
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _ColorTex:
+        m_Texture: {fileID: 2800000, guid: a946bc002df57b2479a98f57f59da710, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _HistoryMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OctahedralMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Tex:
+        m_Texture: {fileID: 2800000, guid: 70511e96062e32c4d81841cc456e7a2f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AddPrecomputedVelocity: 0
+    - _AlphaCutoffEnable: 0
+    - _AlphaDstBlend: 10
+    - _AlphaSrcBlend: 1
+    - _BUILTIN_QueueControl: 0
+    - _BUILTIN_QueueOffset: 0
+    - _BlendMode: 0
+    - _Brightness: 3
+    - _ConservativeDepthOffsetEnable: 0
+    - _CullMode: 2
+    - _CullModeForward: 2
+    - _Density: 10
+    - _DensityScale: 1
+    - _DepthOffsetEnable: 0
+    - _DoubleSidedEnable: 0
+    - _DoubleSidedGIMode: 0
+    - _DoubleSidedNormalMode: 2
+    - _DstBlend: 10
+    - _DstBlend2: 10
+    - _EnableBlendModePreserveSpecularLighting: 0
+    - _EnableFogOnTransparent: 0
+    - _ExcludeFromTUAndAA: 0
+    - _Falloff: 0.5
+    - _FrontBias: 0.5
+    - _FrustumThreshold: 0.197
+    - _Jitter: 1
+    - _MaxDistance: 2
+    - _MinSteps: 4
+    - _NoiseAmount: 1.502
+    - _NoiseFloor: -0.094
+    - _NoiseScale: 10.3
+    - _NoiseSpeed: 0
+    - _NoiseStrength: 0.2
+    - _NumSteps: 256
+    - _Octaves: 3
+    - _OpaqueCullMode: 2
+    - _PerPixelSorting: 0
+    - _Radius: 1
+    - _RenderQueueType: 4
+    - _SGT_ColorLod: 1
+    - _SGT_DepthClip: 1
+    - _SGT_DepthFade: 500
+    - _SGT_ErodeOctaves: 4
+    - _SGT_Parallax: 1
+    - _SGT_ShapeContrast: 1.8
+    - _SGT_ShapeInvert: 1
+    - _SGT_ShapeTiling: 2.86
+    - _SGT_ShapeWarp: 0.27
+    - _SphereRadius: 500
+    - _SrcBlend: 1
+    - _StencilRef: 0
+    - _StencilRefDepth: 1
+    - _StencilRefDistortionVec: 4
+    - _StencilRefMV: 33
+    - _StencilWriteMask: 6
+    - _StencilWriteMaskDepth: 9
+    - _StencilWriteMaskDistortionVec: 4
+    - _StencilWriteMaskMV: 43
+    - _StepCount: 32
+    - _StepSize: 0.01
+    - _Steps: 64
+    - _SurfaceType: 1
+    - _TAABlend: 0.1
+    - _TessEdge: 15.8
+    - _TessFalloff: 1.87
+    - _TessInside: 8.3
+    - _TessMaxDist: 10
+    - _TessMinDist: 1
+    - _TexHeight: 0.5
+    - _TransparentBackfaceEnable: 0
+    - _TransparentCullMode: 2
+    - _TransparentDepthPostpassEnable: 0
+    - _TransparentDepthPrepassEnable: 0
+    - _TransparentSortPriority: 0
+    - _TransparentWritingMotionVec: 0
+    - _TransparentZWrite: 0
+    - _UseShadowThreshold: 0
+    - _ViewStepPower: 2
+    - _ZTestDepthEqualForOpaque: 8
+    - _ZTestTransparent: 8
+    - _ZWrite: 0
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _ColorA: {r: 0.19999996, g: 0.6, b: 1, a: 1}
+    - _ColorB: {r: 1, g: 0.29999998, b: 0.19999996, a: 1}
+    - _DoubleSidedConstants: {r: 1, g: 1, b: -1, a: 0}
+    - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SGT_ColorCoord: {r: 0.81898, g: 0.7933, b: 0, a: 0}
+    - _SGT_ColorDensityDelta: {r: -0.19497, g: -0.82731, b: 0, a: 0}
+    - _SGT_ColorDistanceDelta: {r: -0.424, g: -0.3419, b: 0, a: 0}
+    - _SGT_ErodeOffset: {r: -874.42, g: 286.53, b: 0, a: 0}
+    - _SphereCenter: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []

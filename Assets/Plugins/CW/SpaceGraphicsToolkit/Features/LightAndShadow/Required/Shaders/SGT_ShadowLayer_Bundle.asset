@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   title: Hidden/SgtShadowLayer
   target: {fileID: 4800000, guid: 48a5bbe055d725a4ebce6b5ef52b4f05, type: 3}
-  variantHash: -1019141095
-  projectHash: 1280741569
+  variantHash: -390386558
+  projectHash: -284236704
   variants:
   - Pipe: 0
-    Code: "//<HASH>1484943175</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>-390386558</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: Standard\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -1373,11 +1373,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -3113,11 +3126,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -3441,10 +3467,10 @@ MonoBehaviour:
       metaIN.VizUV = IN.vizUV;\n              metaIN.LightCoord = IN.lightCoord;\n           
       #endif\n            return UnityMetaFragment(metaIN);\n         }\n        
       ENDCG\n\n      }\n\n      \n\n\n\n\n\n\n\n   }\n   \n   \n   \n}\n"
-    Hash: 1484943175
+    Hash: -390386558
     Dirty: 0
   - Pipe: 1
-    Code: "//<HASH>-706638607</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>873558968</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2019\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -3666,11 +3692,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -4228,11 +4267,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -4758,11 +4810,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -5090,10 +5155,10 @@ MonoBehaviour:
       \n               half4 color = half4(l.Albedo, l.Alpha);\n\n              
       return color;\n\n            }\n\n         ENDHLSL\n\n      }\n\n\n      \n\n\n\n\n\n\n\n  
       }\n   \n   \n   \n}\n"
-    Hash: -706638607
+    Hash: 873558968
     Dirty: 0
   - Pipe: 2
-    Code: "//<HASH>-958408315</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>1285530375</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2020\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -5323,11 +5388,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -5901,11 +5979,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -6441,11 +6532,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -6778,10 +6882,10 @@ MonoBehaviour:
       return float4(PackNormalOctRectEncode(TransformWorldToViewDir(d.worldSpaceNormal,
       true)), 0.0, 0.0);\n\n         }\n\n         ENDHLSL\n\n      }\n\n\n     
       \n\n\n\n\n\n\n      \n\n   }\n   \n   \n   \n}\n"
-    Hash: -958408315
+    Hash: 1285530375
     Dirty: 0
   - Pipe: 3
-    Code: "//<HASH>1490403459</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>-2053161534</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2021\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -7023,11 +7127,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -7628,11 +7745,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -8176,11 +8306,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -8529,10 +8672,10 @@ MonoBehaviour:
       return half4(NormalizeNormalPerPixel(wsn), 0.0);\n          #endif\n\n        
       \n         }\n\n         ENDHLSL\n\n      }\n\n\n      \n\n\n\n\n\n\n     
       \n\n   }\n   \n   \n   \n}\n"
-    Hash: 1490403459
+    Hash: -2053161534
     Dirty: 0
   - Pipe: 4
-    Code: "//<HASH>-1391113230</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>866946376</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2022\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -8776,11 +8919,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -9387,11 +9543,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -9938,11 +10107,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -10296,10 +10478,10 @@ MonoBehaviour:
       = GetMeshRenderingLayer();\n            outRenderingLayers = float4(EncodeMeshRenderingLayer(renderingLayers),
       0, 0, 0);\n          #endif\n\n         \n         }\n\n         ENDHLSL\n\n     
       }\n\n\n      \n\n\n\n\n\n\n      \n\n   }\n   \n   \n   \n}\n"
-    Hash: -1391113230
+    Hash: 866946376
     Dirty: 0
   - Pipe: 5
-    Code: "//<HASH>-1019141095</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>2111471653</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: URP2023\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -10557,11 +10739,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -11246,11 +11441,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -11868,11 +12076,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -12502,11 +12723,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -12926,10 +13160,10 @@ MonoBehaviour:
       input.previousPositionCS), 0, 0);\n    \n            return motionVector;\n         
       }\n\n        ENDHLSL\n        }\n      \n\n\n\n\n\n\n      \n\n   }\n   \n  
       \n   \n}\n"
-    Hash: -1019141095
+    Hash: 2111471653
     Dirty: 0
   - Pipe: 6
-    Code: "//<HASH>-289888958</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>568959405</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2019\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -13206,11 +13440,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -13998,11 +14245,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -14768,11 +15028,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -15312,10 +15585,10 @@ MonoBehaviour:
       to output the outline correctly\n             outColor = float4(_ObjectId,
       _PassValue, 1.0, 1.0);\n         #endif\n         }\n\n         ENDHLSL\n    
       }\n\n        \n      \n      \n\n\n\n\n\n\n\n\n\n   }\n   \n   \n   \n}\n"
-    Hash: -289888958
+    Hash: 568959405
     Dirty: 0
   - Pipe: 7
-    Code: "//<HASH>1885352411</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>-91626765</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2020\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -15634,11 +15907,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -16515,11 +16801,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -17376,11 +17675,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -18212,11 +18524,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -19042,11 +19367,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -19894,11 +20232,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -20756,11 +21107,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -21307,10 +21671,10 @@ MonoBehaviour:
       {\n                 IncrementQuadOverdrawCounter(posInput.positionSS.xy, input.primitiveID);\n            
       }\n         #endif\n         }\n\n            ENDHLSL\n        }\n\n      \n\n\n\n\n\n\n\n\n     
       \n   }\n\n   \n   \n   \n}\n"
-    Hash: 1885352411
+    Hash: -91626765
     Dirty: 0
   - Pipe: 8
-    Code: "//<HASH>1845182013</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>2130191168</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2021\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -21635,11 +21999,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -22496,11 +22873,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -23337,11 +23727,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -24153,11 +24556,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -24963,11 +25379,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -25796,11 +26225,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -26639,11 +27081,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -27165,10 +27620,10 @@ MonoBehaviour:
       {\n                 IncrementQuadOverdrawCounter(posInput.positionSS.xy, input.primitiveID);\n            
       }\n         #endif\n         }\n\n            ENDHLSL\n        }\n\n      \n\n\n\n\n\n\n\n\n     
       \n   }\n\n   \n   \n   \n}\n"
-    Hash: 1845182013
+    Hash: 2130191168
     Dirty: 0
   - Pipe: 9
-    Code: "//<HASH>-1482294625</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>1022327298</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2022\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -27500,11 +27955,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -28412,11 +28880,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -29305,11 +29786,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -30172,11 +30666,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -31034,11 +31541,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -31918,11 +32438,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -32812,11 +33345,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -33382,10 +33928,10 @@ MonoBehaviour:
       {\n                 IncrementQuadOverdrawCounter(posInput.positionSS.xy, input.primitiveID);\n            
       }\n         #endif\n         }\n\n            ENDHLSL\n        }\n\n      \n\n\n\n\n\n\n\n\n     
       \n   }\n\n   \n   \n   \n}\n"
-    Hash: -1482294625
+    Hash: 1022327298
     Dirty: 0
   - Pipe: 10
-    Code: "//<HASH>321596384</HASH>\n////////////////////////////////////////\n//
+    Code: "//<HASH>-55324553</HASH>\n////////////////////////////////////////\n//
       Generated with Better Shaders\n//\n// Auto-generated shader code, don't hand
       edit!\n//\n//   Unity Version: 2021.3.0f1\n//   Render Pipeline: HDRP2023\n//  
       Platform: WindowsEditor\n////////////////////////////////////////\n\n\nShader
@@ -33727,11 +34273,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -34649,11 +35208,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -35560,11 +36132,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -36432,11 +37017,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -37299,11 +37897,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -38197,11 +38808,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -39098,11 +39722,24 @@ MonoBehaviour:
       UNITY_MATRIX_I_V)) [2].xyz);\n\n               float dt = dot(worldSpaceViewDir,
       camView);\n               float3 div = worldSpaceViewDir/dt;\n              
       float3 wpos = (eye * div) + GetCameraWorldPosition();\n               return
-      wpos;\n            }\n\n            #if _HDRP\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n           
-      }\n            #else\n            float3 ObjectToWorldSpacePosition(float3
-      pos)\n            {\n               return TransformObjectToWorld(pos);\n           
-      }\n            #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
+      wpos;\n            }\n\t\t\t\n\t\t\tfloat3 GetSceneWorldPosition(float2 screenUV,
+      float sceneDepth)\n\t\t\t{\n\t\t\t\t#if _STANDARD\n\t\t\t\t\tfloat4 clipPos 
+      = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);\n\t\t\t\t\tfloat4 viewPos  =
+      mul(unity_CameraInvProjection, clipPos);\n\t\t\t\t\tfloat3 worldDir = mul((float3x3)UNITY_MATRIX_I_V,
+      viewPos);\n\t\t\t\t\t\n\t\t\t\t\treturn _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);\n\t\t\t\t#else\n\t\t\t\t\tfloat4
+      clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);\n\t\t\t\t\t\n\t\t\t\t\t#if
+      UNITY_UV_STARTS_AT_TOP\n\t\t\t\t\t\tclipPos.y = -clipPos.y;\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\tfloat4
+      worldPos = mul(UNITY_MATRIX_I_VP, clipPos);\n\t\t\t\t\t\n\t\t\t\t\tworldPos.xyz
+      /= worldPos.w;\n\t\t\t\t\t\n\t\t\t\t\t#if _HDRP\n\t\t\t\t\t\tworldPos.xyz =
+      GetAbsolutePositionWS(worldPos.xyz);\n\t\t\t\t\t#endif\n\t\t\t\t\t\n\t\t\t\t\treturn
+      worldPos.xyz;\n\t\t\t\t#endif\n\t\t\t}\n\t\t\t\n\t\t\tfloat GetSceneWorldDistance(float2
+      screenUV, float sceneDepth)\n\t\t\t{\n\t\t\t\treturn distance(_WorldSpaceCameraPos,
+      GetSceneWorldPosition(screenUV, sceneDepth));\n\t\t\t}\n\n            #if _HDRP\n           
+      float3 ObjectToWorldSpacePosition(float3 pos)\n            {\n              
+      return GetAbsolutePositionWS(TransformObjectToWorld(pos));\n            }\n           
+      #else\n            float3 ObjectToWorldSpacePosition(float3 pos)\n           
+      {\n               return TransformObjectToWorld(pos);\n            }\n           
+      #endif\n\n            #if _STANDARD\n               UNITY_DECLARE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture);\n              
       float3 GetSceneNormal(float2 uv, float3 worldSpaceViewDir)\n              
       {\n                  float4 depthNorms = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthNormalsTexture,
       uv);\n                  float3 norms = DecodeViewNormalStereo(depthNorms);\n                 
@@ -39668,5 +40305,5 @@ MonoBehaviour:
       {\n                 IncrementQuadOverdrawCounter(posInput.positionSS.xy, input.primitiveID);\n            
       }\n         #endif\n         }\n\n            ENDHLSL\n        }\n\n      \n\n\n\n\n\n\n\n\n     
       \n   }\n\n   \n   \n   \n}\n"
-    Hash: 321596384
+    Hash: -55324553
     Dirty: 0

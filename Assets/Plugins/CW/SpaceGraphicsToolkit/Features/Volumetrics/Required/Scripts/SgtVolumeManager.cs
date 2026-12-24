@@ -1,7 +1,6 @@
 using UnityEngine;
 using CW.Common;
 using System.Collections.Generic;
-using SpaceGraphicsToolkit.LightAndShadow;
 
 namespace SpaceGraphicsToolkit.Volumetrics
 {
@@ -10,138 +9,105 @@ namespace SpaceGraphicsToolkit.Volumetrics
 	[AddComponentMenu("Space Graphics Toolkit/SGT Volume Manager")]
 	public class SgtVolumeManager : MonoBehaviour
 	{
-		public enum SmoothType
-		{
-			None,
-			Box5x5,
-			Bicubic
-		}
-
 		public static LinkedList<SgtVolumeManager> Instances = new LinkedList<SgtVolumeManager>();
 
 		/// <summary>This allows you to specify how the width/height of the volumetric effects are divided. For example, a value of 1 means no downscaling, and 5 means 1/5 width and height or 1/25 of the total pixels.</summary>
 		public int Downscale { set { downscale = value; } get { return downscale; } } [SerializeField] [Range(1, 10)] private int downscale = 2;
 
-		/// <summary>Smooth volumetric effects over time?</summary>
-		//public float TAA { set { taa = value; } get { return taa; } } [SerializeField] [Range(0.0f, 1.0f)] private float taa;
-
-		/// <summary>This allows you to apply a smoothing pass to the clouds.
-		/// Box5x5 = Aggressive smoothing that can look good up close, but not recommended for distant effects.
-		/// Bicubic = Retains most detail and provides some smoothing.</summary>
-		public SmoothType Smooth { set { smooth = value; } get { return smooth; } } [SerializeField] private SmoothType smooth;
-
 		/// <summary>Use a higher precision color buffer for smoother volumetrics?</summary>
 		public bool HighPrecision { set { highPrecision = value; } get { return highPrecision; } } [SerializeField] private bool highPrecision = true;
 
-		public static Camera CurrentCamera;
+		/// <summary>Global wind velocity for cloud motion vectors to prevent TAA ghosting.</summary>
+		public Vector3 WindVelocity { set { windVelocity = value; } get { return windVelocity; } } [SerializeField] private Vector3 windVelocity;
 
-		[System.NonSerialized]
-		private RenderTexture wholeColor;
+		/// <summary>Smooth volumetric effects over time?</summary>
+		public float Taa { set { taa = value; } get { return taa; } } [SerializeField] [Range(0.0f, 1.0f)] private float taa;
 
-		[System.NonSerialized]
-		private RenderTexture wholeDepth;
+		/// <summary>Renders volumetrics at a lower resolution and temporally reconstructs them over multiple frames to drastically improve performance.</summary>
+		public int Checkerboard { set { checkerboard = value; } get { return checkerboard; } } [SerializeField] [Range(1, 8)] private int checkerboard = 1;
 
-		[System.NonSerialized]
-		private RenderTexture waterDepth;
+		/// <summary>This allows volumetric effects to render even if they're blocked by a nearby foreground object. This allows screen space reflections to work better in some scenarios.</summary>
+		public float NearClip { set { nearClip = value; } get { return nearClip; } } [SerializeField] private float nearClip;
 
-		[System.NonSerialized]
-		private RenderTexture waterAlpha;
+		[System.NonSerialized] private static Material  depthMaterial;
+		[System.NonSerialized] private static int       passSceneDepth;
+		[System.NonSerialized] private static Texture2D blueNoiseTex;
+		[System.NonSerialized] private static Texture2D clearTexture;
+		[System.NonSerialized] private static Texture3D noiseTexture;
+		[System.NonSerialized] private static bool      noiseTextureCreated;
 
-		[System.NonSerialized]
-		private RenderTexture sceneDepth;
+		[System.NonSerialized] private int checkerboardIndex;
+		[System.NonSerialized] private int frameIndex;
 
-		[System.NonSerialized]
-		private float smoothRange;
+		[System.NonSerialized] private Vector3 snapDelta;
+		[System.NonSerialized] private bool    snapDeltaUsed;
 
-		[System.NonSerialized]
-		private static Material depthMaterial;
+		[System.NonSerialized] private LinkedListNode<SgtVolumeManager> node;
 
-		[System.NonSerialized]
-		private static Material filterMaterial;
+		private static List<SgtVolumeEffect> tempVolumeEffects = new List<SgtVolumeEffect>();
 
-		[System.NonSerialized]
-		private static int passSceneDepth;
+		private static int _SGT_Volumetrics_ColorTex       = Shader.PropertyToID("_SGT_Volumetrics_ColorTex");
+		private static int _SGT_Volumetrics_ColorSize      = Shader.PropertyToID("_SGT_Volumetrics_ColorSize");
+		private static int _SGT_Volumetrics_DepthTex       = Shader.PropertyToID("_SGT_Volumetrics_DepthTex");
+		private static int _SGT_Volumetrics_DepthSize      = Shader.PropertyToID("_SGT_Volumetrics_DepthSize");
+		private static int _SGT_Volumetrics_OceanTex       = Shader.PropertyToID("_SGT_Volumetrics_OceanTex");
+		private static int _SGT_Volumetrics_OceanNormalTex = Shader.PropertyToID("_SGT_Volumetrics_OceanNormalTex");
+		private static int _SGT_Volumetrics_OceanSize      = Shader.PropertyToID("_SGT_Volumetrics_OceanSize");
+		private static int _SGT_Volumetrics_CavityTex      = Shader.PropertyToID("_SGT_Volumetrics_CavityTex");
+		private static int _SGT_Volumetrics_Downscale      = Shader.PropertyToID("_SGT_Volumetrics_Downscale");
+		private static int _SGT_Volumetrics_NearClip       = Shader.PropertyToID("_SGT_Volumetrics_NearClip");
+		private static int _SGT_SceneDepthTexture          = Shader.PropertyToID("_SGT_SceneDepthTexture");
+		private static int _SGT_BlueNoiseTex               = Shader.PropertyToID("_SGT_BlueNoiseTex");
+		private static int _SGT_Frame                      = Shader.PropertyToID("_SGT_Frame");
+		private static int _SGT_TAA                        = Shader.PropertyToID("_SGT_TAA");
+		private static int _SGT_PrevViewProj               = Shader.PropertyToID("_SGT_PrevViewProj");
+		private static int _SGT_InvViewProj                = Shader.PropertyToID("_SGT_InvViewProj");
+		private static int _SGT_WindVelocity               = Shader.PropertyToID("_SGT_WindVelocity");
+		private static int _SGT_Jitter                     = Shader.PropertyToID("_SGT_Jitter");
+		private static int _SGT_Checkerboard               = Shader.PropertyToID("_SGT_Checkerboard");
+		private static int _SGT_CameraVelocity             = Shader.PropertyToID("_SGT_CameraVelocity");
 
-		/*
-		[System.NonSerialized]
-		private RenderTexture tempColor;
-
-		[System.NonSerialized]
-		private RenderTexture tempDepth;
-
-		[System.NonSerialized]
-		private RenderTexture oldColor;
-
-		[System.NonSerialized]
-		private RenderTexture oldDepth;
-
-		[System.NonSerialized]
-		private static int passTAA;
-
-		[System.NonSerialized]
-		private static int passTAA2;
-		*/
-
-		[System.NonSerialized]
-		private static Texture2D blueNoiseTex;
-
-		[System.NonSerialized]
-		private Matrix4x4 prevVP = Matrix4x4.identity;
-
-		[System.NonSerialized]
-		private LinkedListNode<SgtVolumeManager> node;
-
-		private static int _SGT_Volumetrics_ColorTex  = Shader.PropertyToID("_SGT_Volumetrics_ColorTex");
-		private static int _SGT_Volumetrics_ColorSize = Shader.PropertyToID("_SGT_Volumetrics_ColorSize");
-		private static int _SGT_Volumetrics_DepthTex  = Shader.PropertyToID("_SGT_Volumetrics_DepthTex");
-		private static int _SGT_Volumetrics_DepthSize = Shader.PropertyToID("_SGT_Volumetrics_DepthSize");
-		private static int _SGT_Volumetrics_VP        = Shader.PropertyToID("_SGT_Volumetrics_VP");
-		private static int _SGT_Volumetrics_IVP       = Shader.PropertyToID("_SGT_Volumetrics_IVP");
-		private static int _SGT_Volumetrics_IP        = Shader.PropertyToID("_SGT_Volumetrics_IP");
-		private static int _SGT_SceneDepthTexture     = Shader.PropertyToID("_SGT_SceneDepthTexture");
-		private static int _SGT_WaterDepthTexture     = Shader.PropertyToID("_SGT_WaterDepthTexture");
-		private static int _SGT_WaterAlphaTexture     = Shader.PropertyToID("_SGT_WaterAlphaTexture");
-		private static int _SGT_Downscale             = Shader.PropertyToID("_SGT_Downscale");
-		private static int _SGT_BlueNoiseTex          = Shader.PropertyToID("_SGT_BlueNoiseTex");
-		private static int _SGT_Frame                 = Shader.PropertyToID("_SGT_Frame");
-
-		public RenderTexture WholeColor
+		public static Texture3D NoiseTexture
 		{
 			get
 			{
-				return wholeColor;
+				if (noiseTextureCreated == false)
+				{
+					Unity.Mathematics.Random rng = new Unity.Mathematics.Random(1337);
+
+					noiseTexture        = new Texture3D(32, 32, 32, TextureFormat.R8, false);
+					noiseTextureCreated = true;
+
+					noiseTexture.hideFlags  = HideFlags.DontSave;
+					noiseTexture.wrapMode   = TextureWrapMode.Repeat;
+					noiseTexture.filterMode = FilterMode.Bilinear;
+
+					var data = noiseTexture.GetPixelData<byte>(0);
+
+					for (int i = 0; i < data.Length; i++)
+					{
+						data[i] = (byte)(rng.NextFloat() * 255f);
+					}
+
+					noiseTexture.Apply(false);
+				}
+
+				return noiseTexture;
 			}
 		}
 
-		public RenderTexture WholeDepth
+		public static Texture2D ClearTexture
 		{
 			get
 			{
-				return wholeDepth;
-			}
-		}
+				if (clearTexture == null)
+				{
+					clearTexture = new Texture2D(1, 1, TextureFormat.ARGB32, false);
+					clearTexture.SetPixel(0, 0, Color.clear);
+					clearTexture.Apply();
+				}
 
-		public RenderTexture SceneDepth
-		{
-			get
-			{
-				return sceneDepth;
-			}
-		}
-
-		public RenderTexture WaterDepth
-		{
-			get
-			{
-				return waterDepth;
-			}
-		}
-
-		public RenderTexture WaterAlpha
-		{
-			get
-			{
-				return waterAlpha;
+				return clearTexture;
 			}
 		}
 
@@ -158,22 +124,6 @@ namespace SpaceGraphicsToolkit.Volumetrics
 			get
 			{
 				return passSceneDepth;
-			}
-		}
-
-		public float SmoothRange
-		{
-			get
-			{
-				return smoothRange;
-			}
-		}
-
-		public void MarkForRebuild()
-		{
-			if (wholeColor != null)
-			{
-				Release();
 			}
 		}
 
@@ -227,218 +177,294 @@ namespace SpaceGraphicsToolkit.Volumetrics
 			}
 		}
 
-		private void Release()
+		public void OnSnap(Vector3 delta)
 		{
-			RenderTexture.ReleaseTemporary(wholeColor); wholeColor = null;
-			RenderTexture.ReleaseTemporary(wholeDepth); wholeDepth = null;
-			RenderTexture.ReleaseTemporary(sceneDepth); sceneDepth = null;
-			RenderTexture.ReleaseTemporary(waterDepth); waterDepth = null;
-			RenderTexture.ReleaseTemporary(waterAlpha); waterAlpha = null;
-			/*
-			RenderTexture.ReleaseTemporary(oldColor); oldColor = null;
-			RenderTexture.ReleaseTemporary(oldDepth); oldDepth = null;
-			RenderTexture.ReleaseTemporary(tempColor); tempColor = null;
-			RenderTexture.ReleaseTemporary(tempDepth); tempDepth = null;
-			*/
+			snapDelta = delta;
 		}
 
 		protected virtual void OnEnable()
 		{
 			node = Instances.AddLast(this);
+
+			UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += HandleCameraStart;
+			Camera.onPreCull += HandleCameraStartBiRP;
 		}
 
 		protected virtual void OnDisable()
 		{
 			Instances.Remove(node); node = null;
 
-			Release();
+			UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= HandleCameraStart;
+			Camera.onPreCull -= HandleCameraStartBiRP;
+		}
+
+		protected virtual void Update()
+		{
+			if (snapDeltaUsed == true)
+			{
+				snapDelta     = Vector3.zero;
+				snapDeltaUsed = false;
+			}
 		}
 
 		protected virtual void LateUpdate()
 		{
-			if (Camera.main != null)
+			checkerboard = Mathf.Clamp(checkerboard, 1, 8);
+
+			if (checkerboard > 1)
 			{
-				var cameraV = Camera.main.worldToCameraMatrix;
-				var cameraP = Camera.main.projectionMatrix;
+				checkerboardIndex += 1;
 
-				var currVP    = cameraP * cameraV;
-				var currInvVP = currVP.inverse;
-
-				Shader.SetGlobalTexture(_SGT_BlueNoiseTex, BlueNoiseTex);
-				Shader.SetGlobalFloat(_SGT_Frame, Time.frameCount);
-
-				Shader.SetGlobalMatrix("_SGT_ViewProj", currVP);
-				if (filterMaterial != null)
+				if (checkerboardIndex >= checkerboard * checkerboard)
 				{
-					filterMaterial.SetMatrix("_SGT_InvViewProj", currInvVP);
-					filterMaterial.SetMatrix("_SGT_PrevViewProj", prevVP);
-					//filterMaterial.SetFloat("_SGT_TAA", Mathf.Lerp(1.0f, 0.01f, taa));
-				}
+					checkerboardIndex %= checkerboard * checkerboard;
 
-				prevVP = currVP;
+					frameIndex += 1;
+				}
+			}
+			else
+			{
+				frameIndex += 1;
+			}
+
+			Shader.SetGlobalTexture(_SGT_BlueNoiseTex, BlueNoiseTex);
+			Shader.SetGlobalFloat(_SGT_Frame, frameIndex);
+		}
+
+		private void HandleCameraStartBiRP(Camera camera)
+		{
+			HandleCameraStart(default, camera);
+		}
+
+		private void HandleCameraStart(UnityEngine.Rendering.ScriptableRenderContext ctx, Camera camera)
+		{
+			if (camera.cameraType == CameraType.SceneView)
+			{
+				Shader.SetGlobalTexture(_SGT_Volumetrics_ColorTex, ClearTexture);
+				Shader.SetGlobalTexture(_SGT_Volumetrics_OceanTex, ClearTexture);
+				Shader.SetGlobalTexture(_SGT_Volumetrics_OceanNormalTex, ClearTexture);
+				Shader.SetGlobalTexture(_SGT_Volumetrics_CavityTex, ClearTexture);
 			}
 		}
 
-		private static List<SgtVolumeEffect> tempVolumeEffects = new List<SgtVolumeEffect>();
-
-		public bool PrepareEffects()
+		public bool PrepareEffects(SgtVolumeCamera volumeCamera)
 		{
-			if (CurrentCamera == null)
-			{
-				return false;
-			}
-
 			if (depthMaterial == null)
 			{
 				depthMaterial  = CwHelper.CreateTempMaterial("Depth Mat", "Hidden/SgtVolumeDepth");
 				passSceneDepth = depthMaterial.FindPass("SceneDepth");
-				
-				filterMaterial = CwHelper.CreateTempMaterial("Filter Mat", "Hidden/SgtVolumeFilter");
-				//passTAA        = filterMaterial.FindPass("TAA");
-				//passTAA2       = filterMaterial.FindPass("TAA2");
 			}
 
-			var smallW = CurrentCamera.pixelWidth  / downscale;
-			var smallH = CurrentCamera.pixelHeight / downscale;
-			var wholeW = CurrentCamera.pixelWidth  / 1;
-			var wholeH = CurrentCamera.pixelHeight / 1;
+			var cb = Mathf.Clamp(checkerboard, 1, 8);
 
-			if (downscale > 1)
+			if (cb > 1)
 			{
-			//	if (smallW % 2 == 0) smallW -= 1;
-			//	if (smallH % 2 == 0) smallH -= 1;
+				var cx = checkerboardIndex % cb;
+				var cy = checkerboardIndex / cb;
+
+				var jitterX = ((cx + 0.5f - 0.5f * cb) * 2.0f) / volumeCamera.WholeColor.width;
+				var jitterY = ((cy + 0.5f - 0.5f * cb) * 2.0f) / volumeCamera.WholeColor.height;
+
+				Shader.SetGlobalVector(_SGT_Jitter, new Vector4(-jitterX, jitterY, cb, 0));
+				Shader.SetGlobalVector(_SGT_Checkerboard, new Vector4(cx, cy, cb, 0));
 			}
-
-			var format = highPrecision == true ? RenderTextureFormat.ARGBFloat : RenderTextureFormat.ARGB32;
-
-			if (wholeColor != null && (wholeColor.width != smallW || wholeColor.height != smallH || wholeColor.format != format))
+			else
 			{
-				Release();
+				Shader.SetGlobalVector(_SGT_Jitter, Vector4.zero);
+				Shader.SetGlobalVector(_SGT_Checkerboard, new Vector4(0, 0, 1, 0));
 			}
 
-			if (wholeColor == null)
-			{
-				var wholeColorDesc = new RenderTextureDescriptor(smallW, smallH, format, 0, 0) { sRGB = false };
-				var wholeDepthDesc = new RenderTextureDescriptor(smallW, smallH, RenderTextureFormat.RFloat, 0, 0) { sRGB = false };
-				var waterDepthDesc = new RenderTextureDescriptor(wholeW, wholeH, RenderTextureFormat.RFloat, 24, 0) { sRGB = false };
-				var waterAlphaDesc = new RenderTextureDescriptor(wholeW, wholeH, RenderTextureFormat.R8, 0, 0) { sRGB = false };
+			snapDeltaUsed = true;
 
-				wholeColor = RenderTexture.GetTemporary(wholeColorDesc);
-				wholeDepth = RenderTexture.GetTemporary(wholeDepthDesc);
-				sceneDepth = RenderTexture.GetTemporary(smallW, smallH, 0, RenderTextureFormat.RFloat);
-				waterDepth = RenderTexture.GetTemporary(waterDepthDesc);
-				waterAlpha = RenderTexture.GetTemporary(waterAlphaDesc);
-			}
-
-			Shader.SetGlobalFloat(_SGT_Downscale, downscale);
-			Shader.SetGlobalTexture(_SGT_SceneDepthTexture, sceneDepth);
-			Shader.SetGlobalTexture(_SGT_WaterDepthTexture, waterDepth);
-			Shader.SetGlobalTexture(_SGT_WaterAlphaTexture, waterAlpha);
-			Shader.SetGlobalTexture(_SGT_Volumetrics_ColorTex, wholeColor);
-			Shader.SetGlobalVector(_SGT_Volumetrics_ColorSize, new Vector4(wholeColor.width, wholeColor.height, 1.0f / wholeColor.width, 1.0f / wholeColor.height));
-			Shader.SetGlobalTexture(_SGT_Volumetrics_DepthTex, wholeDepth);
-			Shader.SetGlobalVector(_SGT_Volumetrics_DepthSize, new Vector4(wholeDepth.width, wholeDepth.height, 1.0f / wholeDepth.width, 1.0f / wholeDepth.height));
+			Shader.SetGlobalVector(_SGT_WindVelocity, windVelocity * Time.deltaTime - snapDelta);
+			Shader.SetGlobalFloat(_SGT_Volumetrics_Downscale, downscale);
+			Shader.SetGlobalFloat(_SGT_Volumetrics_NearClip, nearClip);
+			Shader.SetGlobalTexture(_SGT_SceneDepthTexture, volumeCamera.SceneDepth);
+			Shader.SetGlobalTexture(_SGT_Volumetrics_ColorTex, volumeCamera.WholeColor);
+			Shader.SetGlobalVector(_SGT_Volumetrics_ColorSize, new Vector4(volumeCamera.WholeColor.width, volumeCamera.WholeColor.height, 1.0f / volumeCamera.WholeColor.width, 1.0f / volumeCamera.WholeColor.height));
+			Shader.SetGlobalTexture(_SGT_Volumetrics_DepthTex, volumeCamera.WholeDepth);
+			Shader.SetGlobalVector(_SGT_Volumetrics_DepthSize, new Vector4(volumeCamera.WholeDepth.width, volumeCamera.WholeDepth.height, 1.0f / volumeCamera.WholeDepth.width, 1.0f / volumeCamera.WholeDepth.height));
+			Shader.SetGlobalTexture(_SGT_Volumetrics_OceanTex, volumeCamera.OceanDepth);
+			Shader.SetGlobalTexture(_SGT_Volumetrics_OceanNormalTex, volumeCamera.OceanNormal);
+			Shader.SetGlobalVector(_SGT_Volumetrics_OceanSize, new Vector4(volumeCamera.OceanDepth.width, volumeCamera.OceanDepth.height, 1.0f / volumeCamera.OceanDepth.width, 1.0f / volumeCamera.OceanDepth.height));
+			Shader.SetGlobalTexture(_SGT_Volumetrics_CavityTex, volumeCamera.CavityDepth);
 
 			return true;
 		}
 
-		public void UpdateEffects()
+		private bool TryPrepare(SgtVolumeCamera vc, out SgtVolumeManager vm)
 		{
-			if (CurrentCamera == null)
-			{
-				return;
-			}
+			vm = Instances.Count > 0 ? Instances.First.Value : null;
 
-			var oldNearClip = CurrentCamera.nearClipPlane;
-			var oldFarClip  = CurrentCamera.farClipPlane;
+			return vm != null && vc != null && vc.PrepareBuffers(vm.Downscale, vm.HighPrecision, vm.Taa > 0.0f, vm.Checkerboard) && vm.PrepareEffects(vc);
+		}
 
-			CurrentCamera.nearClipPlane = oldNearClip;
-			CurrentCamera.farClipPlane  = oldFarClip;
-
-			var renderSize = new Vector2Int(wholeColor.width, wholeColor.height);
-
+		private void SortEffects(Camera currentCam)
+		{
 			tempVolumeEffects.Clear();
 
 			foreach (var volumeEffect in SgtVolumeEffect.Instances)
 			{
-				volumeEffect.CalculateSortDistance(CurrentCamera.transform.position);
-
+				volumeEffect.CalculateSortDistance(currentCam.transform.position);
 				tempVolumeEffects.Add(volumeEffect);
 			}
 
 			tempVolumeEffects.Sort((a, b) => b.SortDistance.CompareTo(a.SortDistance));
-			
-			/*
-			var cameraV           = CurrentCamera.worldToCameraMatrix;
-			var cameraV2          = CurrentCamera.worldToCameraMatrix;
-			var cameraP           = CurrentCamera.projectionMatrix;
+		}
 
-			if (Camera.current != null)
+		public static void RenderOcean(SgtVolumeCamera vc)
+		{
+			if (Instances.Count > 0 && Instances.First.Value.TryPrepare(vc, out var vm))
 			{
-				cameraV2 *= Camera.current.cameraToWorldMatrix; // ??
+				vm.UpdateOceanEffects(vc);
+			}
+		}
+
+		public static void RenderVolumetrics(SgtVolumeCamera vc, System.Action<SgtVolumeManager> blitSceneDepth)
+		{
+			if (Instances.Count > 0 && Instances.First.Value.TryPrepare(vc, out var vm))
+			{
+				blitSceneDepth?.Invoke(vm);
+				vm.UpdateVolumeEffects(vc);
+			}
+		}
+
+		public void UpdateOceanEffects(SgtVolumeCamera vc)
+		{
+			var currentCam = vc.CachedCamera;
+			if (currentCam == null) return;
+
+			var fullSize = new Vector2Int(vc.WholeColor.width, vc.WholeColor.height);
+
+			SortEffects(currentCam);
+
+			SgtVolumeCamera.AddMRT(vc.OceanNormal.colorBuffer, vc.OceanDepth.colorBuffer, vc.OceanNormal.depthBuffer, Color.clear);
+			foreach (var volumeEffect in tempVolumeEffects)
+			{
+				volumeEffect.RenderOceanBuffer(this, currentCam, 0, fullSize);
+			}
+		}
+
+		public void UpdateVolumeEffects(SgtVolumeCamera vc)
+		{
+			var currentCam = vc.CachedCamera;
+			if (currentCam == null) return;
+
+			// Check if any volumetric effect in scene requires volumetric ray marching
+			var anyVolumetricActive = false;
+
+			foreach (var volumeEffect in SgtVolumeEffect.Instances)
+			{
+				if (volumeEffect.IsVolumetricActive(currentCam) == true)
+				{
+					anyVolumetricActive = true;
+					break;
+				}
 			}
 
-			var currVP    = cameraP * cameraV;
-			var currInvVP = currVP.inverse;
+			// Release all volumetric render buffers to reclaim GPU memory when out of range
+			if (anyVolumetricActive == false)
+			{
+				Shader.SetGlobalTexture(_SGT_Volumetrics_ColorTex, ClearTexture);
+				vc.HasLastCamPos = false;
+				vc.ReleaseBuffers();
+				return;
+			}
 
-			Shader.SetGlobalMatrix("_SGT_ViewProj", currVP);
-			filterMaterial.SetMatrix("_SGT_InvViewProj", currInvVP);
-			filterMaterial.SetMatrix("_SGT_PrevViewProj", prevVP);
-			filterMaterial.SetFloat("_SGT_TAA", Mathf.Lerp(1.0f, 0.01f, taa));
+			var cameraVelocity = Vector3.zero;
+			var dt             = Time.deltaTime;
+			var camPos         = currentCam.transform.position;
 
-			prevVP = currVP;
-			*/
-			
-			Shader.SetGlobalMatrix(_SGT_Volumetrics_VP, (CurrentCamera.projectionMatrix * CurrentCamera.worldToCameraMatrix));
-			Shader.SetGlobalMatrix(_SGT_Volumetrics_IVP, (CurrentCamera.projectionMatrix * CurrentCamera.worldToCameraMatrix).inverse);
+			if (dt > 0.0f && vc.HasLastCamPos == true)
+			{
+				// Adding snapDelta compensates for the coordinate system shift
+				cameraVelocity = (camPos - vc.LastCamPos - snapDelta) / dt;
+			}
 
-			// Render volume
-			SgtVolumeCamera.AddMRT(waterDepth.colorBuffer, waterAlpha.colorBuffer, waterDepth.depthBuffer, new Color(float.PositiveInfinity, 0.0f, 0.0f, 0.0f));
+			vc.LastCamPos    = camPos;
+			vc.HasLastCamPos = true;
+
+			Shader.SetGlobalVector(_SGT_CameraVelocity, cameraVelocity);
+
+			var cb        = Mathf.Clamp(checkerboard, 1, 8);
+			var fullSize  = new Vector2Int(vc.WholeColor.width, vc.WholeColor.height);
+			var hasCavity = false;
+
+			SortEffects(currentCam);
 
 			foreach (var volumeEffect in tempVolumeEffects)
 			{
-				volumeEffect.RenderWaterBuffers(this, CurrentCamera, 0, renderSize);
+				if (volumeEffect.IsCavity == true)
+				{
+					hasCavity = true;
+					break;
+				}
 			}
 
-			/*
-			if (taa > 0.0f)
+			if (hasCavity == true)
 			{
-				if (tempColor == null) { tempColor = RenderTexture.GetTemporary(wholeColor.descriptor); filterMaterial.SetTexture("_SGT_Volumetrics_ColorTex_Temp", tempColor); }
-				if (tempDepth == null) { tempDepth = RenderTexture.GetTemporary(wholeDepth.descriptor); filterMaterial.SetTexture("_SGT_Volumetrics_DepthTex_Temp", tempDepth); }
+				SgtVolumeCamera.AddMRT(vc.CavityDepth.colorBuffer, vc.CavityDepth.colorBuffer, new Color(99999999.0f, 0f, 0f, 0f));
 
-				if (oldColor == null) { oldColor = RenderTexture.GetTemporary(wholeColor.descriptor); filterMaterial.SetTexture("_SGT_Volumetrics_ColorTex_Old", oldColor); }
-				if (oldDepth == null) { oldDepth = RenderTexture.GetTemporary(wholeDepth.descriptor); filterMaterial.SetTexture("_SGT_Volumetrics_DepthTex_Old", oldDepth); }
-
-				SgtVolumeCamera.AddMRT(tempColor.colorBuffer, tempDepth.colorBuffer, tempDepth.depthBuffer, Color.clear);
-
+				// Pass 0: Front Faces -> Writes to Red channel
 				foreach (var volumeEffect in tempVolumeEffects)
 				{
-					volumeEffect.RenderBuffers(this, CurrentCamera, 0, renderSize);
+					if (volumeEffect.IsCavity) volumeEffect.RenderCavityBuffer(this, currentCam, 0);
 				}
 
-				// TAA
-				SgtVolumeCamera.AddMRT(wholeColor.colorBuffer, wholeDepth.colorBuffer, wholeDepth.depthBuffer, Color.clear);
+				// Pass 1: Back Faces -> Writes to Green channel
+				foreach (var volumeEffect in tempVolumeEffects)
+				{
+					if (volumeEffect.IsCavity) volumeEffect.RenderCavityBuffer(this, currentCam, 1);
+				}
 
-				SgtVolumeCamera.AddDrawMesh(CwHelper.GetQuadMesh(), 0, Matrix4x4.identity, filterMaterial, passTAA, false);
-
-
-				SgtVolumeCamera.AddMRT(oldColor.colorBuffer, oldDepth.colorBuffer, oldDepth.depthBuffer, Color.clear);
-
-				SgtVolumeCamera.AddDrawMesh(CwHelper.GetQuadMesh(), 0, Matrix4x4.identity, filterMaterial, passTAA2, false);
-
-				// TODO: Find out why this needs to be set to wholeColor/wholeDepth at the end
-				SgtVolumeCamera.AddMRT(wholeColor.colorBuffer, wholeDepth.colorBuffer, wholeDepth.depthBuffer);
+				// Globally share the single packed buffer to your project shaders
+				Shader.SetGlobalTexture("_SGT_CavityDepthTex", vc.CavityDepth);
 			}
 			else
-			*/
 			{
-				SgtVolumeCamera.AddMRT(wholeColor.colorBuffer, wholeDepth.colorBuffer, wholeDepth.depthBuffer, Color.clear);
+				SgtVolumeCamera.AddMRT(vc.CavityDepth.colorBuffer, vc.CavityDepth.colorBuffer, new Color(99999999.0f, 0f, 0f, 0f));
+			}
 
+			var v  = currentCam.worldToCameraMatrix;
+			var p  = Matrix4x4.Perspective(currentCam.fieldOfView, currentCam.aspect, currentCam.nearClipPlane, currentCam.farClipPlane);
+			var vp = p * v;
+
+			if (taa > 0.0f || cb > 1)
+			{
+				vc.FilterMaterial.SetFloat(_SGT_TAA, Mathf.Lerp(0.01f, 1.0f, taa));
+				vc.FilterMaterial.SetMatrix(_SGT_InvViewProj, vp.inverse);
+				vc.FilterMaterial.SetMatrix(_SGT_PrevViewProj, vc.PrevVP);
+
+				var renderSize = new Vector2Int(vc.NewColor.width, vc.NewColor.height);
+
+				// Render clouds to temp
+				SgtVolumeCamera.AddMRT(vc.NewColor.colorBuffer, vc.NewDepth.colorBuffer, vc.NewDepth.depthBuffer, Color.clear);
 				foreach (var volumeEffect in tempVolumeEffects)
 				{
-					volumeEffect.RenderBuffers(this, CurrentCamera, 0, renderSize);
+					volumeEffect.RenderBuffers(this, currentCam, 0, renderSize, fullSize);
+				}
+
+				// Combine old + temp to whole
+				SgtVolumeCamera.AddMRT(vc.WholeColor.colorBuffer, vc.WholeDepth.colorBuffer, vc.WholeDepth.depthBuffer, Color.clear);
+				SgtVolumeCamera.AddDrawMesh(CwHelper.GetQuadMesh(), 0, Matrix4x4.identity, vc.FilterMaterial, vc.PassTAA);
+
+				// Copy whole to old
+				SgtVolumeCamera.AddMRT(vc.OldColor.colorBuffer, vc.OldDepth.colorBuffer, vc.OldDepth.depthBuffer, Color.clear);
+				SgtVolumeCamera.AddDrawMesh(CwHelper.GetQuadMesh(), 0, Matrix4x4.identity, vc.FilterMaterial, vc.PassTAA2);
+
+				// TODO: Find out why this needs to be set to wholeColor/wholeDepth at the end
+				SgtVolumeCamera.AddMRT(vc.WholeColor.colorBuffer, vc.WholeDepth.colorBuffer, vc.WholeDepth.depthBuffer);
+			}
+			else
+			{
+				SgtVolumeCamera.AddMRT(vc.WholeColor.colorBuffer, vc.WholeDepth.colorBuffer, vc.WholeDepth.depthBuffer, Color.clear);
+				foreach (var volumeEffect in tempVolumeEffects)
+				{
+					volumeEffect.RenderBuffers(this, currentCam, 0, fullSize, fullSize);
 				}
 			}
+
+			vc.PrevVP = vp;
 		}
 	}
 }
@@ -450,10 +476,12 @@ namespace SpaceGraphicsToolkit.Volumetrics
 	{
 		static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths)
 		{
+			/*
 			foreach (var landscape in SgtVolumeManager.Instances)
 			{
 				landscape.MarkForRebuild();
 			}
+			*/
 		}
 	}
 
@@ -476,37 +504,16 @@ namespace SpaceGraphicsToolkit.Volumetrics
 			}
 		}
 
-		private static bool debug;
-
 		protected override void OnInspector()
 		{
 			SgtVolumeManager tgt; SgtVolumeManager[] tgts; GetTargets(out tgt, out tgts);
 
 			Draw("downscale", "This allows you to specify how the width/height of the volumetric effects are divided. For example, a value of 1 means no downscaling, and 5 means 1/5 width and height or 1/25 of the total pixels.");
-			//Draw("taa", "Smooth volumetric effects over time?");
-			//Draw("smooth", "This allows you to apply a smoothing pass to the clouds.\n\nox5x5 = Aggressive smoothing that can look good up close, but not recommended for distant effects.\n\nBicubic = Retains most detail and provides some smoothing.");
 			Draw("highPrecision", "Use a higher precision color buffer for smoother volumetrics?");
-
-			Separator();
-
-			debug = UnityEditor.EditorGUILayout.Toggle("Debug", debug);
-
-			if (debug == true)
-			{
-				BeginDisabled();
-					UnityEditor.EditorGUILayout.ObjectField("Color", tgt.WholeColor, typeof(RenderTexture), true);
-					UnityEditor.EditorGUILayout.ObjectField("Depth", tgt.WholeDepth, typeof(RenderTexture), true);
-
-					Separator();
-
-					UnityEditor.EditorGUILayout.ObjectField("WaterDepth", tgt.WaterDepth, typeof(RenderTexture), true);
-					UnityEditor.EditorGUILayout.ObjectField("WaterAlpha", tgt.WaterAlpha, typeof(RenderTexture), true);
-
-					Separator();
-
-					UnityEditor.EditorGUILayout.ObjectField("SceneDepth", tgt.SceneDepth, typeof(RenderTexture), true);
-				EndDisabled();
-			}
+			Draw("windVelocity", "Global wind velocity for cloud motion vectors to prevent TAA ghosting.");
+			Draw("taa", "Smooth volumetric effects over time?");
+			Draw("checkerboard", "Renders volumetrics at a lower resolution and temporally reconstructs them over multiple frames. 2 = 1/4th pixels, 3 = 1/9th pixels.");
+			Draw("nearClip", "This allows volumetric effects to render even if they're blocked by a nearby foreground object. This allows screen space reflections to work better in some scenarios.");
 		}
 	}
 }

@@ -1,281 +1,323 @@
-using Unity.Mathematics;
 using UnityEngine;
 using Unity.Collections;
+using Unity.Mathematics;
 using System.Collections.Generic;
 
 namespace SpaceGraphicsToolkit.Landscape
 {
-	/// <summary>This component can be added alongside a terrain to procedurally spawn prefabs on its surface.</summary>
+	/// <summary>Implementation of SgtLandscapeSpawner that spawns GameObjects.</summary>
 	[AddComponentMenu("Space Graphics Toolkit/SGT Landscape Prefab Spawner")]
-	public class SgtLandscapePrefabSpawner : MonoBehaviour
+	public class SgtLandscapePrefabSpawner : SgtLandscapeSpawner
 	{
-		public enum RotateType
-		{
-			Randomly,
-			ToLandscapeCenter,
-			ToSurfaceNormal,
-		}
-
-		public class Chunk
-		{
-			public int RemainingSamples;
-
-			public Unity.Mathematics.Random RNG;
-
-			public SgtLandscape.TriangleHash TriangleHash;
-
-			public List<Transform> Clones = new List<Transform>();
-
-			public List<double3> Points = new List<double3>();
-
-			public List<double3> Directions = new List<double3>();
-
-			public List<double> Heights = new List<double>();
-
-			public List<double4> DataA = new List<double4>();
-
-			public static Stack<Chunk> Pool = new Stack<Chunk>();
-
-			public double3 GetPosition(int index)
-			{
-				return Points[index] + Directions[index] * Heights[index];
-			}
-		}
-
-		/// <summary>This allows you to define the spawn area.
-		/// NOTE: This texture should be <b>Single Channel</b> using either the <b>R8</b> or <b>Alpha8</b> formats.
-		/// NOTE: This texture should have <b>read/write</b> enabled.</summary>
-		public Texture2D MaskTex { set { maskTex = value; } get { return maskTex; } } [SerializeField] private Texture2D maskTex;
-
-		/// <summary>Invert the mask, so 0 values become 255 values, and 255 values become 0 values?</summary>
-		public bool InvertMask { set { invertMask = value; } get { return invertMask; } } [SerializeField] private bool invertMask;
-
-		/// <summary>Prefabs will spawn at the LOD level where triangles are approximately this size.</summary>
-		public float TriangleSize { set { triangleSize = value; } get { return triangleSize; } } [SerializeField] private float triangleSize = 10.0f;
-
-		/// <summary>The amount of prefabs that will be spawned per LOD chunk.</summary>
-		public int Count { set { count = value; } get { return count; } } [SerializeField] private int count = 10;
-
-		/// <summary>The random seed when procedurally spawning the prefabs.</summary>
-		public int Seed { set { seed = value; } get { return seed; } } [SerializeField] [CW.Common.CwSeed] private int seed;
-
-		/// <summary>The spawned prefabs will have their localScale multiplied by at least this number.</summary>
-		public float ScaleMin { set { scaleMin = value; } get { return scaleMin; } } [SerializeField] private float scaleMin = 0.75f;
-
-		/// <summary>The spawned prefabs will have their localScale multiplied by at most this number.</summary>
-		public float ScaleMax { set { scaleMax = value; } get { return scaleMax; } } [SerializeField] private float scaleMax = 1.25f;
-
-		/// <summary>How should the spawned prefabs be rotated?</summary>
-		public RotateType Rotate { set { rotate = value; } get { return rotate; } } [SerializeField] private RotateType rotate;
-
-		/// <summary>The spawned prefabs will have their position offset by this local space distance.</summary>
-		public float Offset { set { offset = value; } get { return offset; } } [SerializeField] private float offset;
-
-		/// <summary>The maximum amount of prefabs that can be spawned per frame.</summary>
-		public int MaxPerFrame { set { maxPerFrame = value; } get { return maxPerFrame; } } [SerializeField] private int maxPerFrame = 2;
-
 		/// <summary>The prefabs that will be picked from.</summary>
 		public List<Transform> Prefabs { get { if (prefabs == null) prefabs = new List<Transform>(); return prefabs; } } [SerializeField] private List<Transform> prefabs;
 
-		[System.NonSerialized]
-		private SgtLandscape parent;
+		/// <summary>Should spawned objects be pooled when they are despawned?</summary>
+		public bool UsePooling { set { usePooling = value; } get { return usePooling; } } [SerializeField] private bool usePooling;
 
-		[System.NonSerialized]
-		private int depth;
+		/// <summary>The maximum number of prefabs that can be spawned per frame across all spawners. -1 = No limit.</summary>
+		public int SpawnRate { set { spawnRate = value; } get { return spawnRate; } } [SerializeField] private int spawnRate = -1;
 
-		[System.NonSerialized]
-		private Dictionary<SgtLandscape.TriangleHash, Chunk> chunks = new Dictionary<SgtLandscape.TriangleHash, Chunk>();
+		private Dictionary<Tile, List<GameObject>> spawnedObjects = new Dictionary<Tile, List<GameObject>>();
 
-		public void MarkForRebuild()
+		private List<PendingSpawn> pendingSpawns = new List<PendingSpawn>();
+		private Stack<PendingSpawn> pendingSpawnPool = new Stack<PendingSpawn>();
+
+		private static LinkedList<SgtLandscapePrefabSpawner> instances = new LinkedList<SgtLandscapePrefabSpawner>();
+
+		private LinkedListNode<SgtLandscapePrefabSpawner> instanceNode;
+
+		private static Transform poolRoot;
+
+		private static Dictionary<Object, List<GameObject>> pool = new Dictionary<Object, List<GameObject>>();
+
+		private static Dictionary<GameObject, Transform> instanceToPrefab = new Dictionary<GameObject, Transform>();
+
+		private static int frameSpawnCount;
+		private static int lastSpawnFrame = -1;
+		private static bool isQuitting;
+
+		private static readonly int _SGT_ImpostorDataC = Shader.PropertyToID("_SGT_ImpostorDataC");
+		private static readonly int _SGT_TintA         = Shader.PropertyToID("_SGT_TintA");
+		private static readonly int _SGT_TintB         = Shader.PropertyToID("_SGT_TintB");
+
+		private static List<Renderer>        tempRenderers = new List<Renderer>();
+		private static MaterialPropertyBlock tempProperties;
+
+		private class PendingSpawn
 		{
-			var t = GetComponentInParent<SgtLandscape>();
+			public Tile                   TargetTile;
+			public int                    NextIndex;
+			public NativeList<double3>    Positions;
+			public NativeList<quaternion> Rotations;
+			public NativeList<float>      Scales;
+			public NativeList<float>      Seeds;
+			public NativeList<float>      Colors;
 
-			if (t != null)
+			public void Init()
 			{
-				t.MarkForRebuild();
+				NextIndex = 0;
+
+				if (!Positions.IsCreated) Positions = new NativeList<double3>(16, Allocator.Persistent);
+				if (!Rotations.IsCreated) Rotations = new NativeList<quaternion>(16, Allocator.Persistent);
+				if (!Scales.IsCreated)    Scales    = new NativeList<float>(16, Allocator.Persistent);
+				if (!Seeds.IsCreated)     Seeds     = new NativeList<float>(16, Allocator.Persistent);
+				if (!Colors.IsCreated)    Colors    = new NativeList<float>(16, Allocator.Persistent);
+
+				Positions.Clear();
+				Rotations.Clear();
+				Scales.Clear();
+				Seeds.Clear();
+				Colors.Clear();
+			}
+
+			public void Dispose()
+			{
+				if (Positions.IsCreated) Positions.Dispose();
+				if (Rotations.IsCreated) Rotations.Dispose();
+				if (Scales.IsCreated)    Scales.Dispose();
+				if (Seeds.IsCreated)     Seeds.Dispose();
+				if (Colors.IsCreated)    Colors.Dispose();
 			}
 		}
 
-		protected virtual void OnEnable()
+		private void OnApplicationQuit()
 		{
-			parent = GetComponentInParent<SgtLandscape>();
-
-			parent.OnAddVisual    += HandleAddVisual;
-			parent.OnRemoveVisual += HandleRemoveVisual;
-
-			depth = parent.CalculateLodDepth(triangleSize);
+			isQuitting = true;
 		}
 
-		protected virtual void OnDisable()
+		protected override void OnEnable()
 		{
-			parent.OnAddVisual    -= HandleAddVisual;
-			parent.OnRemoveVisual -= HandleRemoveVisual;
+			base.OnEnable();
+
+			if (Application.isPlaying) isQuitting = false;
+
+			if (tempProperties == null) tempProperties = new MaterialPropertyBlock();
+
+			instanceNode = instances.AddLast(this);
 		}
 
-		protected virtual void Update()
+		protected override void OnDisable()
 		{
-			var spawnCount = 0;
+			base.OnDisable();
 
-			foreach (var pair in chunks)
+			if (instanceNode != null)
 			{
-				var chunk = pair.Value;
+				instances.Remove(instanceNode);
+				instanceNode = null;
+			}
 
-				while (chunk.RemainingSamples > 0)
+			foreach (var pending in pendingSpawns)
+			{
+				pending.Dispose();
+			}
+			pendingSpawns.Clear();
+
+			foreach (var pending in pendingSpawnPool)
+			{
+				pending.Dispose();
+			}
+			pendingSpawnPool.Clear();
+		}
+
+		protected virtual void LateUpdate()
+		{
+			if (lastSpawnFrame != Time.frameCount)
+			{
+				lastSpawnFrame  = Time.frameCount;
+				frameSpawnCount = 0;
+			}
+
+			if (parent == null || prefabs == null || prefabs.Count == 0)
+			{
+				for (var i = pendingSpawns.Count - 1; i >= 0; i--)
 				{
-					chunk.RemainingSamples -= 1;
+					pendingSpawnPool.Push(pendingSpawns[i]);
+				}
+				pendingSpawns.Clear();
+				return;
+			}
 
-					if (SampleChunk(chunk) == true)
+			var prefabCount = prefabs.Count;
+
+			for (var i = pendingSpawns.Count - 1; i >= 0; i--)
+			{
+				var pending = pendingSpawns[i];
+
+				if (spawnedObjects.TryGetValue(pending.TargetTile, out var list) == false)
+				{
+					pendingSpawns.RemoveAt(i);
+					pendingSpawnPool.Push(pending);
+					continue;
+				}
+
+				while (pending.NextIndex < pending.Positions.Length)
+				{
+					if (spawnRate >= 0 && frameSpawnCount >= spawnRate) return;
+
+					var index       = pending.NextIndex++;
+					var prefabIndex = math.clamp((int)(pending.Seeds[index] * prefabCount), 0, prefabCount - 1);
+					var prefab      = prefabs[prefabIndex];
+
+					if (prefab != null)
 					{
-						spawnCount += 1;
+						var clone = GetInstance(prefab);
 
-						if (spawnCount >= maxPerFrame)
+						instanceToPrefab[clone] = prefab;
+
+						var pos = pending.Positions[index];
+						var rot = pending.Rotations[index];
+						var sca = prefab.localScale * pending.Scales[index];
+
+						parent.AddChild(clone.transform, pos, rot, sca);
+
+						clone.GetComponentsInChildren(true, tempRenderers);
+						for (var r = 0; r < tempRenderers.Count; r++)
 						{
-							return;
+							var renderer = tempRenderers[r];
+							if (renderer == null) continue;
+							renderer.GetPropertyBlock(tempProperties);
+							tempProperties.SetVector(_SGT_ImpostorDataC, new Vector4(pending.Seeds[index], pending.TargetTile.id, pending.Colors[index], 1.0f));
+							tempProperties.SetColor(_SGT_TintA, TintA);
+							tempProperties.SetColor(_SGT_TintB, TintB);
+							renderer.SetPropertyBlock(tempProperties);
+						}
+
+						clone.SetActive(true);
+
+						list.Add(clone);
+						frameSpawnCount++;
+					}
+				}
+
+				pendingSpawns.RemoveAt(i);
+				pendingSpawnPool.Push(pending);
+			}
+		}
+
+		protected override void HandleSpawn(Tile tile, NativeList<double3> positions, NativeList<quaternion> rotations, NativeList<float> scales, NativeList<float> seeds, NativeList<float> colors, NativeList<int> tileIDs)
+		{
+			if (prefabs == null || prefabs.Count == 0 || tile.spawnCount <= 0) return;
+
+			var list = new List<GameObject>(tile.spawnCount);
+			spawnedObjects[tile] = list;
+
+			var pending = pendingSpawnPool.Count > 0 ? pendingSpawnPool.Pop() : new PendingSpawn();
+			pending.Init();
+			pending.TargetTile = tile;
+
+			for (var i = 0; i < tile.spawnCount; i++)
+			{
+				var index = tile.spawnIndex + i;
+				pending.Positions.Add(positions[index]);
+				pending.Rotations.Add(rotations[index]);
+				pending.Scales.Add(scales[index]);
+				pending.Seeds.Add(seeds[index]);
+				pending.Colors.Add(colors[index]);
+			}
+
+			pendingSpawns.Add(pending);
+		}
+
+		protected override void HandleDespawn(Tile tile)
+		{
+			for (var i = pendingSpawns.Count - 1; i >= 0; i--)
+			{
+				if (pendingSpawns[i].TargetTile.Equals(tile))
+				{
+					pendingSpawnPool.Push(pendingSpawns[i]);
+					pendingSpawns.RemoveAt(i);
+				}
+			}
+
+			if (spawnedObjects.Remove(tile, out var list))
+			{
+				foreach (var obj in list)
+				{
+					if (obj != null)
+					{
+						if (usePooling == true)
+						{
+							ReleaseInstance(obj);
+						}
+						else
+						{
+							instanceToPrefab.Remove(obj);
+
+							if (Application.isPlaying == true)
+							{
+								Destroy(obj);
+							}
+							else
+							{
+								DestroyImmediate(obj);
+							}
 						}
 					}
 				}
 			}
 		}
 
-		private float3 GetRandomBary(float2 rand)
+		private GameObject GetInstance(Transform prefab)
 		{
-			var u = rand.x;
-			var v = rand.y;
-
-			if (u + v > 1)
+			if (usePooling == true)
 			{
-				u = 1 - u;
-				v = 1 - v;
-			}
-
-			return new Vector3(u, v, 1.0f - u - v);
-		}
-
-		private bool SampleChunk(Chunk chunk)
-		{
-			var spawned = false;
-			var center  = (float3)transform.position;
-
-			var index  = chunk.RNG.NextInt(0, prefabs.Count);
-			var prefab = prefabs[index];
-
-			if (prefab != null)
-			{
-				var triangle = chunk.RNG.NextInt(0, SgtLandscape.TRIANGLE_COUNT) * 3;
-				var indexA   = SgtLandscape.VERTEX_INDICES[triangle + 0];
-				var indexB   = SgtLandscape.VERTEX_INDICES[triangle + 1];
-				var indexC   = SgtLandscape.VERTEX_INDICES[triangle + 2];
-				var bary     = GetRandomBary(chunk.RNG.NextFloat2());
-				var coord    = chunk.DataA[indexA].xy * bary.x + chunk.DataA[indexB].xy * bary.y + chunk.DataA[indexC].xy * bary.z;
-
-				if (SampleMask(coord) >= chunk.RNG.NextFloat())
+				if (pool.TryGetValue(prefab, out var list) == true)
 				{
-					var clone         = Instantiate(prefab, transform, false);
-					var localPosition = (Vector3)(float3)(chunk.GetPosition(indexA) * bary.x + chunk.GetPosition(indexB) * bary.y + chunk.GetPosition(indexC) * bary.z);
-					var localRotation = Quaternion.identity;
-					var localScale    = clone.transform.localScale * chunk.RNG.NextFloat(scaleMin, scaleMax);
-
-					switch (rotate)
+					while (list.Count > 0)
 					{
-						case RotateType.Randomly:
+						var index    = list.Count - 1;
+						var instance = list[index];
+						list.RemoveAt(index);
+
+						if (instance != null)
 						{
-							localRotation = chunk.RNG.NextQuaternionRotation();
+							return instance;
 						}
-						break;
-
-						case RotateType.ToLandscapeCenter:
-						{
-							var point = chunk.Points[indexA] * bary.x + chunk.Points[indexB] * bary.y + chunk.Points[indexC] * bary.z;
-
-							localRotation = Quaternion.FromToRotation(Vector3.up, (float3)point - center) * Quaternion.Euler(0.0f, chunk.RNG.NextFloat(-180.0f, 180.0f), 0.0f);
-						}
-						break;
-
-						case RotateType.ToSurfaceNormal:
-						{
-							var direction = chunk.Directions[indexA] * bary.x + chunk.Directions[indexB] * bary.y + chunk.Directions[indexC] * bary.z;
-
-							localRotation = Quaternion.FromToRotation(Vector3.up, (float3)direction) * Quaternion.Euler(0.0f, chunk.RNG.NextFloat(-180.0f, 180.0f), 0.0f);
-						}
-						break;
 					}
-
-					localPosition += localRotation * new Vector3(0.0f, offset, 0.0f);
-
-					clone.localPosition = localPosition;
-					clone.localRotation = localRotation;
-					clone.localScale    = localScale;
-
-					chunk.Clones.Add(clone);
-
-					spawned = true;
 				}
 			}
 
-			return spawned;
+			return Instantiate(prefab.gameObject);
 		}
 
-		private float SampleMask(double2 uv)
+		private void ReleaseInstance(GameObject instance)
 		{
-			if (maskTex != null)
+			if (instanceToPrefab.TryGetValue(instance, out var sourcePrefab) && sourcePrefab != null)
 			{
-				var x = math.clamp((int)(uv.x * maskTex.width ), 0, maskTex.width  - 1);
-				var y = math.clamp((int)(uv.y * maskTex.height), 0, maskTex.height - 1);
-				var d = maskTex.GetPixelData<byte>(0);
-				var m = d[x + y * maskTex.width] / 255.0f;
-
-				if (invertMask == true)
+				if (isQuitting == true || gameObject.scene.isLoaded == false || (poolRoot == null && !ReferenceEquals(poolRoot, null)))
 				{
-					m = 1.0f - m;
+					instanceToPrefab.Remove(instance);
+					if (Application.isPlaying == true) Destroy(instance); else DestroyImmediate(instance);
+
+					return;
 				}
 
-				return m;
-			}
-
-			return 1.0f;
-		}
-
-		private void HandleAddVisual(SgtLandscape.Visual visual, SgtLandscape.PendingTriangle pendingTriangle)
-		{
-			if (pendingTriangle.Triangle.Fixer == false && pendingTriangle.Triangle.Depth == depth && prefabs != null && prefabs.Count > 0 && count > 0)
-			{
-				var chunk = Chunk.Pool.Count > 0 ? Chunk.Pool.Pop() : new Chunk();
-				var rand  = (uint)(pendingTriangle.Triangle.Hash.GetHashCode() + seed);
-
-				chunk.RemainingSamples = count;
-				chunk.RNG              = new Unity.Mathematics.Random(rand > 0 ? rand : 1);
-
-				chunk.Points.AddRange(pendingTriangle.Points);
-				chunk.Directions.AddRange(pendingTriangle.Directions);
-				chunk.Heights.AddRange(pendingTriangle.Heights);
-				chunk.DataA.AddRange(pendingTriangle.DataA);
-
-				chunks.Add(visual.Hash, chunk);
-			}
-		}
-
-		private void HandleRemoveVisual(SgtLandscape.Visual visual)
-		{
-			var chunk = default(Chunk);
-
-			if (chunks.Remove(visual.Hash, out chunk) == true)
-			{
-				foreach (var clone in chunk.Clones)
+				if (poolRoot == null)
 				{
-					if (clone != null)
+					poolRoot = new GameObject("SGT Landscape Pool").transform;
+					poolRoot.gameObject.SetActive(false);
+
+					if (Application.isPlaying == true)
 					{
-						DestroyImmediate(clone.gameObject);
+						DontDestroyOnLoad(poolRoot.gameObject);
 					}
 				}
 
-				chunk.Points.Clear();
-				chunk.Directions.Clear();
-				chunk.Heights.Clear();
-				chunk.DataA.Clear();
+				if (pool.TryGetValue(sourcePrefab, out var list) == false)
+				{
+					list = new List<GameObject>();
+					pool.Add(sourcePrefab, list);
+				}
 
-				chunk.Clones.Clear();
-
-				Chunk.Pool.Push(chunk);
+				instance.SetActive(false);
+				instance.transform.SetParent(poolRoot, false);
+				list.Add(instance);
+			}
+			else
+			{
+				instanceToPrefab.Remove(instance);
+				if (Application.isPlaying == true) Destroy(instance); else DestroyImmediate(instance);
 			}
 		}
 	}
@@ -286,45 +328,28 @@ namespace SpaceGraphicsToolkit.Landscape
 {
 	[UnityEditor.CanEditMultipleObjects]
 	[UnityEditor.CustomEditor(typeof(SgtLandscapePrefabSpawner))]
-	public class SgtLandscapePrefabSpawner_Editor : CW.Common.CwEditor
+	public class SgtLandscapePrefabSpawner_Editor : SgtLandscapeSpawner_Editor
 	{
 		protected override void OnInspector()
 		{
+			base.OnInspector();
+
 			SgtLandscapePrefabSpawner tgt; SgtLandscapePrefabSpawner[] tgts; GetTargets(out tgt, out tgts);
 
 			var markAsDirty = false;
 
-			Draw("maskTex", ref markAsDirty, "This allows you to define the spawn area.\n\t\t/// NOTE: This texture should be <b>Single Channel</b> using either the <b>R8</b> or <b>Alpha8</b> formats.\n\t\t/// NOTE: This texture should have <b>read/write</b> enabled.");
-			Draw("invertMask", ref markAsDirty, "Invert the mask, so 0 values become 255 values, and 255 values become 0 values?");
-			BeginError(Any(tgts, t => t.TriangleSize <= 0.0f));
-				Draw("triangleSize", ref markAsDirty, "Prefabs will spawn at the LOD level where triangles are approximately this size.");
-			EndError();
-			BeginError(Any(tgts, t => t.Count <= 0));
-				Draw("count", ref markAsDirty, "The amount of prefabs that will be spawned per LOD chunk.");
-			EndError();
-			Draw("seed", ref markAsDirty, "The random seed when procedurally spawning the prefabs.");
-
 			Separator();
 
-			Draw("scaleMin", ref markAsDirty, "The spawned prefabs will have their localScale multiplied by at least this number.");
-			Draw("scaleMax", ref markAsDirty, "The spawned prefabs will have their localScale multiplied by at most this number.");
-			Draw("rotate", ref markAsDirty, "How should the spawned prefabs be rotated?");
-			Draw("offset", ref markAsDirty, "The spawned prefabs will have their position offset by this local space distance.");
-
-			Separator();
-
-			Draw("maxPerFrame", "The maximum amount of prefabs that can be spawned per frame.");
+			Draw("usePooling", ref markAsDirty, "Should spawned objects be pooled when they are despawned?");
+			Draw("spawnRate", "The maximum number of prefabs that can be spawned per frame across all spawners. -1 = No limit.");
 
 			Separator();
 
 			BeginError(Any(tgts, t => t.Prefabs.Count == 0));
-				Draw("prefabs", ref markAsDirty, "The prefabs that will be picked from.");
+				Draw("prefabs", ref markAsDirty, "Prefabs to spawn.");
 			EndError();
 
-			if (markAsDirty == true)
-			{
-				Each(tgts, t => t.MarkForRebuild());
-			}
+			if (markAsDirty) Each(tgts, t => t.MarkAsDirty());
 		}
 	}
 }

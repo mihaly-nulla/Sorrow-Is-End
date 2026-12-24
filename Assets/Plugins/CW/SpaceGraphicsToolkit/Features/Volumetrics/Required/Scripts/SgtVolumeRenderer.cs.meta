@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: cc26d24a026829e429b370fa85b8a335
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 127671
+  packageName: Planet Forge
+  packageVersion: 1.8.5
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Volumetrics/Required/Scripts/SgtVolumeRenderer.cs
+  uploadId: 1091526

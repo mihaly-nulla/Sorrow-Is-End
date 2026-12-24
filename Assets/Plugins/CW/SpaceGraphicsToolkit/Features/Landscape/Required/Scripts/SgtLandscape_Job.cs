@@ -14,6 +14,7 @@ namespace SpaceGraphicsToolkit.Landscape
 			[ReadOnly] public NativeList<Triangle> Topology;
 			[ReadOnly] public NativeList<double3>  CameraPositions;
 			[ReadOnly] public double               CameraDetailSq;
+			[ReadOnly] public double               BoostMultiplier;
 			[ReadOnly] public DeformType           Deform;
 			[ReadOnly] public double               Radius;
 			[ReadOnly] public int                  MaxDepth;
@@ -24,46 +25,40 @@ namespace SpaceGraphicsToolkit.Landscape
 			public NativeList<Triangle> DeleteDiffs;
 			public NativeList<Triangle> StatusDiffs;
 
-			private bool TooLarge(double3 a, double3 b, double3 c, double3 e)
+			private bool TooLarge(double3 a, double3 b, double3 c, double3 e, double scaleSq)
 			{
-				var m = (a + b + c) / 3.0f;
-
-				var r2 = math.max(math.distancesq(m, a), math.max(math.distancesq(m, b), math.distancesq(m, c)));
-
+				var m  = (a + b + c) / 3.0;
+				var r2 = math.max(math.distancesq(m, a), math.max(math.distancesq(m, b), math.distancesq(m, c))) * scaleSq;
 				var d2 = math.distancesq(e, m);
 
-				if (d2 > r2)
-				{
-					return (r2 / d2) > CameraDetailSq;
-				}
-				else
-				{
-					return true;
-				}
+				return d2 > r2 ? (r2 / d2) > CameraDetailSq : true;
 			}
 
 			public bool AnyTooLarge(double3 a, double3 b, double3 c, int depth)
 			{
-				switch (Deform)
+				if (Deform == DeformType.Sphere)
 				{
-					case DeformType.Sphere:
-					{
-						a = math.normalize(a) * Radius;
-						b = math.normalize(b) * Radius;
-						c = math.normalize(c) * Radius;
-					}
-					break;
+					a = math.normalize(a) * Radius;
+					b = math.normalize(b) * Radius;
+					c = math.normalize(c) * Radius;
 				}
+
+				var scaleSq = depth < 2 ? BoostMultiplier * BoostMultiplier : 1.0;
 
 				for (var i = 0; i < CameraPositions.Length; i++)
 				{
-					if (TooLarge(a, b, c, CameraPositions[i]) == true)
-					{
-						return true;
-					}
+					if (TooLarge(a, b, c, CameraPositions[i], scaleSq)) return true;
 				}
 
 				return false;
+			}
+
+			private void SplitTriangle(int index, Triangle tri, double3 pivot, double3 p0, double3 p1, double3 p2, bool fixer)
+			{
+				tri.Split = true;
+				Triangles[index] = tri;
+				Triangles.Add(new Triangle(pivot, p0, p1, tri.Depth + 1, false, fixer));
+				Triangles.Add(new Triangle(pivot, p2, p0, tri.Depth + 1, false, fixer));
 			}
 
 			private void CheckTriangles(NativeParallelHashSet<TriangleHash> oldHashes, NativeParallelHashSet<double3> pivots)
@@ -74,28 +69,20 @@ namespace SpaceGraphicsToolkit.Landscape
 				{
 					var triangle = Triangles[i];
 
-					if (triangle.Depth < MaxDepth && AnyTooLarge(triangle.PositionA, triangle.PositionB, triangle.PositionC, triangle.Depth) == true)
+					if (triangle.Depth < MaxDepth && AnyTooLarge(triangle.PositionA, triangle.PositionB, triangle.PositionC, triangle.Depth))
 					{
 						var childA = new Triangle(triangle.Pivot2, triangle.PositionA, triangle.PositionB, triangle.Depth + 1, false, false);
 						var childB = new Triangle(triangle.Pivot2, triangle.PositionC, triangle.PositionA, triangle.Depth + 1, false, false);
+						var cached = oldHashes.Contains(childA.Hash) && oldHashes.Contains(childB.Hash);
 
-						if (oldHashes.Contains(childA.Hash) == true && oldHashes.Contains(childB.Hash) == true)
+						if (cached || newCount < MaxSteps)
 						{
-							triangle.Split = true; Triangles[i] = triangle;
+							if (cached == false) newCount++;
+
+							triangle.Split = true;
+							Triangles[i]   = triangle;
 
 							pivots.Add(triangle.Pivot2);
-
-							Triangles.Add(childA);
-							Triangles.Add(childB);
-						}
-						else if (newCount < MaxSteps)
-						{
-							newCount += 1;
-
-							triangle.Split = true; Triangles[i] = triangle;
-
-							pivots.Add(triangle.Pivot2);
-
 							Triangles.Add(childA);
 							Triangles.Add(childB);
 						}
@@ -109,30 +96,11 @@ namespace SpaceGraphicsToolkit.Landscape
 				{
 					var tri = Triangles[i];
 
-					if (tri.Split == false)
-					{
-						if (pivots.Contains(tri.Pivot1) == true)
-						{
-							tri.Split = true; Triangles[i] = tri;
+					if (tri.Split) continue;
 
-							Triangles.Add(new Triangle(tri.Pivot1, tri.PositionC, tri.PositionA, tri.Depth + 1, false, true));
-							Triangles.Add(new Triangle(tri.Pivot1, tri.PositionB, tri.PositionC, tri.Depth + 1, false, true));
-						}
-						else if (pivots.Contains(tri.Pivot2) == true)
-						{
-							tri.Split = true; Triangles[i] = tri;
-
-							Triangles.Add(new Triangle(tri.Pivot2, tri.PositionA, tri.PositionB, tri.Depth + 1, false, false));
-							Triangles.Add(new Triangle(tri.Pivot2, tri.PositionC, tri.PositionA, tri.Depth + 1, false, false));
-						}
-						else if (pivots.Contains(tri.Pivot3) == true)
-						{
-							tri.Split = true; Triangles[i] = tri;
-
-							Triangles.Add(new Triangle(tri.Pivot3, tri.PositionB, tri.PositionC, tri.Depth + 1, false, true));
-							Triangles.Add(new Triangle(tri.Pivot3, tri.PositionA, tri.PositionB, tri.Depth + 1, false, true));
-						}
-					}
+					if      (pivots.Contains(tri.Pivot1)) SplitTriangle(i, tri, tri.Pivot1, tri.PositionC, tri.PositionA, tri.PositionB, true);
+					else if (pivots.Contains(tri.Pivot2)) SplitTriangle(i, tri, tri.Pivot2, tri.PositionA, tri.PositionB, tri.PositionC, false);
+					else if (pivots.Contains(tri.Pivot3)) SplitTriangle(i, tri, tri.Pivot3, tri.PositionB, tri.PositionC, tri.PositionA, true);
 				}
 			}
 
@@ -141,33 +109,19 @@ namespace SpaceGraphicsToolkit.Landscape
 				var oldHashes = new NativeParallelHashMap<TriangleHash, Triangle>(oldTriangles.Length, Allocator.Temp);
 				var newHashes = new NativeParallelHashMap<TriangleHash, Triangle>(newTriangles.Length, Allocator.Temp);
 
-				for (var i = 0; i < oldTriangles.Length; i++)
-				{
-					var oldTriangle = oldTriangles[i]; oldHashes.Add(oldTriangle.Hash, oldTriangle);
-				}
-
-				for (var i = 0; i < newTriangles.Length; i++)
-				{
-					var newTriangle = newTriangles[i]; newHashes.Add(newTriangle.Hash, newTriangle);
-				}
+				for (var i = 0; i < oldTriangles.Length; i++) oldHashes.Add(oldTriangles[i].Hash, oldTriangles[i]);
+				for (var i = 0; i < newTriangles.Length; i++) newHashes.Add(newTriangles[i].Hash, newTriangles[i]);
 
 				for (var i = 0; i < oldTriangles.Length; i++)
 				{
-					var newTriangle = default(Triangle);
-					var oldTriangle = oldTriangles[i];
-
-					if (newHashes.TryGetValue(oldTriangle.Hash, out newTriangle) == false)
-					{
-						DeleteDiffs.Add(oldTriangle);
-					}
+					if (newHashes.ContainsKey(oldTriangles[i].Hash) == false) DeleteDiffs.Add(oldTriangles[i]);
 				}
 
 				for (var i = 0; i < newTriangles.Length; i++)
 				{
 					var newTriangle = newTriangles[i];
-					var oldTriangle = default(Triangle);
 
-					if (oldHashes.TryGetValue(newTriangle.Hash, out oldTriangle) == false)
+					if (oldHashes.TryGetValue(newTriangle.Hash, out var oldTriangle) == false)
 					{
 						CreateDiffs.Add(newTriangle);
 					}
@@ -186,17 +140,12 @@ namespace SpaceGraphicsToolkit.Landscape
 
 				oldTriangles.CopyFrom(Triangles);
 
-				for (var i = 0; i < oldTriangles.Length; i++)
-				{
-					var oldTriangle = oldTriangles[i]; oldHashes.Add(oldTriangle.Hash);
-				}
+				for (var i = 0; i < oldTriangles.Length; i++) oldHashes.Add(oldTriangles[i].Hash);
 
 				Triangles.Clear();
-
 				Triangles.AddRange(Topology.AsArray());
 
 				CheckTriangles(oldHashes, pivots);
-
 				FixTriangles(pivots);
 
 				CreateDiffs.Clear();
@@ -227,20 +176,18 @@ namespace SpaceGraphicsToolkit.Landscape
 		[BurstCompile]
 		public struct PixelJob : IJob
 		{
-			[ReadOnly] public NativeArray<double3>  Points;
-			[ReadOnly] public NativeArray<double3>  Directions;
-			[ReadOnly] public NativeArray<double>   Heights;
-			[ReadOnly] public NativeArray<double3>  Weights;
-
-			[WriteOnly] public NativeArray<float4> PixelP;
+			[ReadOnly]  public NativeArray<double3> Points;
+			[ReadOnly]  public NativeArray<double3> Directions;
+			[ReadOnly]  public NativeArray<double>  Heights;
+			[WriteOnly] public NativeArray<float4>  PixelP;
 
 			public void Execute()
 			{
 				var origin = math.floor(GetPosition(0));
 
-				for (var i = 0; i < Directions.Length; i++)
+				for (var i = 0; i < Points.Length; i++)
 				{
-					PixelP[i] = new float4((float3)(GetPosition(i) - origin), 0.0f);
+					PixelP[i] = new float4((float3)(GetPosition(i) - origin), (float)Heights[i]);
 				}
 			}
 
@@ -254,13 +201,12 @@ namespace SpaceGraphicsToolkit.Landscape
 		{
 			public NativeArray<double3> Points;
 			public NativeArray<double3> Directions;
-			public NativeArray<double > Heights;
+			public NativeArray<double>  Heights;
 			public NativeArray<double4> Coords;
 			public NativeArray<double4> DataA;
 			public NativeArray<double4> DataB;
-
-			public int       Count;
-			public JobHandle Handle;
+			public int                  Count;
+			public JobHandle            Handle;
 
 			public PendingPoints(int total)
 			{
@@ -273,6 +219,11 @@ namespace SpaceGraphicsToolkit.Landscape
 				DataB      = new NativeArray<double4>(total, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
 			}
 
+			public double3 GetPosition(int i)
+			{
+				return Points[i] + Directions[i] * Heights[i];
+			}
+
 			public virtual void Dispose()
 			{
 				Points.Dispose();
@@ -282,31 +233,24 @@ namespace SpaceGraphicsToolkit.Landscape
 				DataA.Dispose();
 				DataB.Dispose();
 			}
-
-			public double3 GetPosition(int index)
-			{
-				return Points[index] + Directions[index] * Heights[index];
-			}
 		}
 
 		public class PendingUpdate
 		{
 			public JobHandle Handle;
-
-			public bool Running;
+			public bool      Running;
 
 			public void Schedule(JobHandle handle)
 			{
-				Handle = handle;
+				Handle  = handle;
 				Running = true;
 			}
 
 			public void Complete()
 			{
-				if (Running == true)
+				if (Running)
 				{
 					Handle.Complete();
-
 					Running = false;
 				}
 			}
@@ -314,14 +258,13 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		public class PendingTriangle : PendingPoints
 		{
-			public NativeArray<float4> PixelP = new NativeArray<float4>(VERTEX_COUNT, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
-
+			public NativeArray<float4>                                 PixelP         = new NativeArray<float4>(VERTEX_COUNT, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
 			public Dictionary<SgtLandscapeFeature, System.IDisposable> AdditionalData = new Dictionary<SgtLandscapeFeature, System.IDisposable>();
+			public System.IDisposable                                  ColliderData;
+			public SgtLandscape                                        Core;
+			public Triangle                                            Triangle;
 
 			public static Stack<PendingTriangle> Pool = new Stack<PendingTriangle>();
-
-			public SgtLandscape Core;
-			public Triangle     Triangle;
 
 			public PendingTriangle() : base(VERTEX_COUNT)
 			{
@@ -329,24 +272,22 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			public T GetAdditionalDataAndRemove<T>(SgtLandscapeFeature feature)
 			{
-				System.IDisposable o;
-
-				AdditionalData.Remove(feature, out o);
-
+				AdditionalData.Remove(feature, out var o);
 				return (T)o;
 			}
 
 			public override void Dispose()
 			{
 				base.Dispose();
-
 				PixelP.Dispose();
 
-				foreach (var pair in AdditionalData)
+				if (ColliderData != null)
 				{
-					pair.Value.Dispose();
+					ColliderData.Dispose();
+					ColliderData = null;
 				}
 
+				foreach (var pair in AdditionalData) pair.Value.Dispose();
 				AdditionalData.Clear();
 			}
 		}
@@ -359,41 +300,35 @@ namespace SpaceGraphicsToolkit.Landscape
 			pending.Triangle = triangle;
 
 			Schedule(pending);
+			OnScheduleTriangle?.Invoke(pending);
 
 			return pending;
 		}
 
 		protected virtual void Schedule(PendingTriangle pending)
 		{
-			var pixelJob = new PixelJob();
-
-			pixelJob.Weights    = VERTEX_WEIGHTS;
-			pixelJob.Points     = pending.Points;
-			pixelJob.Directions = pending.Directions;
-			pixelJob.Heights    = pending.Heights;
-			pixelJob.PixelP     = pending.PixelP;
+			var pixelJob = new PixelJob {
+				Points     = pending.Points,
+				Directions = pending.Directions,
+				Heights    = pending.Heights,
+				PixelP     = pending.PixelP
+			};
 
 			pending.Handle = pixelJob.Schedule(pending.Handle);
 		}
 
 		protected void ScheduleFeatures(PendingPoints pending)
 		{
-			if (bundle != null)
-			{
-				foreach (var feature in features)
-				{
-					feature.ScheduleCpu(pending);
-				}
-			}
+			foreach (var feature in features) feature.ScheduleCpu(pending);
 		}
 
 		protected void ScheduleAdjustCameraPositions(PendingPoints pending)
 		{
-			var job = new AdjustCameraPositionsJob();
-
-			job.CameraPositions = cameraPositions;
-			job.Directions      = pending.Directions;
-			job.Heights         = pending.Heights;
+			var job = new AdjustCameraPositionsJob {
+				CameraPositions = cameraPositions,
+				Directions      = pending.Directions,
+				Heights         = pending.Heights
+			};
 
 			pending.Handle = job.Schedule(pending.Handle);
 		}
@@ -401,14 +336,11 @@ namespace SpaceGraphicsToolkit.Landscape
 		private Visual CompleteAndAddVisual(PendingTriangle pending)
 		{
 			pending.Handle.Complete();
-
 			var visual = AddVisual(pending);
-
 			PendingTriangle.Pool.Push(pending);
-
 			return visual;
 		}
 
-		protected abstract JobHandle ScheduleUpdateTriangles(float detail, int maxSteps);
+		protected abstract JobHandle ScheduleUpdateTriangles(float detail, float boostMultiplier, int maxSteps);
 	}
 }

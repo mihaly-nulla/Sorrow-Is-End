@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 57e77490d6ff246429d5d973447c83df
+ShaderIncludeImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 127671
+  packageName: Planet Forge
+  packageVersion: 1.8.5
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Cloud/Required/Shaders/SGT_CloudPrecipitation.cginc
+  uploadId: 1091526

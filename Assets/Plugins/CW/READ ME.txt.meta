@@ -1,15 +1,14 @@
 fileFormatVersion: 2
 guid: f6ff8a5c80a68bc458c5d91349bf10ed
-timeCreated: 1547977084
-licenseType: Store
 TextScriptImporter:
+  externalObjects: {}
   userData: 
   assetBundleName: 
   assetBundleVariant: 
 AssetOrigin:
   serializedVersion: 1
-  productId: 323821
-  packageName: Gas Giant Forge
-  packageVersion: 1.3.1
+  productId: 127671
+  packageName: Planet Forge
+  packageVersion: 1.8.5
   assetPath: Assets/Plugins/CW/READ ME.txt
-  uploadId: 793624
+  uploadId: 1091526

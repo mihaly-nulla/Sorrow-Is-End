@@ -6,38 +6,33 @@ Shader "Hidden/SgtVolumeFilter"
 			#include "UnityCG.cginc"
 
 			float4 _SGT_Volumetrics_ColorSize;
+			float4 _SGT_Volumetrics_NewSize;
 
-			sampler2D_float _SGT_Volumetrics_DepthTex;
-			sampler2D       _SGT_Volumetrics_ColorTex;
+			Texture2D _SGT_Volumetrics_DepthTex;
+			Texture2D _SGT_Volumetrics_ColorTex;
 
-			sampler2D_float _SGT_Volumetrics_DepthTex_Temp;
-			sampler2D       _SGT_Volumetrics_ColorTex_Temp;
+			Texture2D _SGT_Volumetrics_DepthTex_New;
+			Texture2D _SGT_Volumetrics_ColorTex_New;
 
-			sampler2D_float _SGT_Volumetrics_DepthTex_Old;
-			sampler2D       _SGT_Volumetrics_ColorTex_Old;
+			Texture2D _SGT_Volumetrics_DepthTex_Old;
+			Texture2D _SGT_Volumetrics_ColorTex_Old;
 
-			sampler2D _SGT_Volumetrics_ShaftMask;
+			Texture2D _SGT_SceneDepthTexture;
 
-			sampler2D_float _SGT_SceneDepthTexture;
+			SamplerState sampler_point_clamp;
+			SamplerState sampler_linear_clamp;
 
 			// DITHER
 			sampler2D _SGT_BlueNoiseTex; // Global
 			float     _SGT_Frame; // Global
+
+			float3 _SGT_WindVelocity;
 	
 			float SGT_DitherBlue(float2 screenUV)
 			{
 				float2 pixel = floor(screenUV * _ScreenParams.xy);
 				float  noise = tex2D(_SGT_BlueNoiseTex, pixel / 64.0f).r;
 				return frac(noise + _SGT_Frame / sqrt(0.5f));
-			}
-
-			float4 GetFullScreenTriangleVertexPosition(uint vertexID, float z)
-			{
-				// note: the triangle vertex position coordinates are x2 so the returned UV coordinates are in range -1, 1 on the screen.
-				float2 uv = float2((vertexID << 1) & 2, vertexID & 2);
-				float4 pos = float4(uv * 2.0 - 1.0, z, 1.0);
-
-				return pos;
 			}
 
 			struct Attributes
@@ -62,7 +57,7 @@ Shader "Hidden/SgtVolumeFilter"
 			struct MRT2
 			{
 				float4 color : SV_Target0;
-				float2 depth : SV_Target1;
+				float  depth : SV_Target1;
 			};
 
 			Varyings Vert(Attributes input)
@@ -70,7 +65,6 @@ Shader "Hidden/SgtVolumeFilter"
 				Varyings output;
 				UNITY_SETUP_INSTANCE_ID(input);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-				output.positionCS = GetFullScreenTriangleVertexPosition(input.vertexID, 0.0f);
 				output.positionCS = float4(input.texcoord0.xy * 2.0f - 1.0f, 0.5f, 1.0f);
 				output.texcoord0  = input.texcoord0;
 
@@ -78,16 +72,6 @@ Shader "Hidden/SgtVolumeFilter"
 					output.positionCS.y = -output.positionCS.y;
 				#endif
 				return output;
-			}
-
-			float4 SGT_SampleCloudColor0(sampler2D colorTex, float2 screenUV)
-			{
-				return tex2D(colorTex, screenUV);
-			}
-
-			float2 SGT_SampleCloudDepth0(sampler2D_float depthTex, float2 screenUV)
-			{
-				return tex2D(depthTex, screenUV).xy;
 			}
 		ENDHLSL
 
@@ -106,83 +90,265 @@ Shader "Hidden/SgtVolumeFilter"
 				float4x4 _SGT_InvViewProj;
 				float4x4 _SGT_PrevViewProj;
 				float    _SGT_TAA;
+				float4   _SGT_Checkerboard; // Global
 
-				float4 SGT_ClampColorRegion(float2 uv, float4 prevColor)
+				float2 GetReprojectedUV(float2 uv, float depth)
 				{
-					float4 minColor = float4( 9999.0,  9999.0,  9999.0,  9999.0);
-					float4 maxColor = float4(-9999.0, -9999.0, -9999.0, -9999.0);
+					float4 clip = float4(uv * 2.0f - 1.0f, 1.0f, 1.0f);
+					float4 wp   = mul(_SGT_InvViewProj, clip);
+					float3 dir  = normalize(wp.xyz / wp.w - _WorldSpaceCameraPos);
 
-					for (int x = -2; x <= 2; ++x)
+					float4 pc = (depth > 0.001f)
+						? mul(_SGT_PrevViewProj, float4(_WorldSpaceCameraPos + dir * depth + _SGT_WindVelocity, 1.0f))
+						: mul(_SGT_PrevViewProj, float4(dir, 0.0f));
+
+					if (pc.w <= 0.0001f) return float2(-1.0f, -1.0f);
+					return (pc.xy / pc.w) * 0.5f + 0.5f;
+				}
+
+				// Returns true if the UV is within the visible screen bounds
+				bool IsValidHistory(float2 uv)
+				{
+					return all(uv >= 0.0f && uv <= 1.0f);
+				}
+
+				float4 RGBToYCoCg(float4 c)
+				{
+					float Y  = dot(c, float3( 0.25, 0.50, 0.25));
+					float Co = dot(c, float3( 0.50, 0.00,-0.50));
+					float Cg = dot(c, float3(-0.25, 0.50,-0.25));
+					return float4(Y, Co, Cg, c.a);
+				}
+
+				float4 YCoCgToRGB(float4 c)
+				{
+					float r = c.x + c.y - c.z;
+					float g = c.x + c.z;
+					float b = c.x - c.y - c.z;
+					return float4(r, g, b, c.a);
+				}
+
+				float4 ClampNeighborhoodYCoCg(float4 center, float2 uv)
+				{
+					float4 minC =  1e9;
+					float4 maxC = -1e9;
+
+					[unroll]
+					for (int y = -1; y <= 1; y++)
 					{
-						for (int y = -2; y <= 2; ++y)
+						[unroll]
+						for (int x = -1; x <= 1; x++)
 						{
-							float4 color = tex2Dlod(_SGT_Volumetrics_ColorTex_Temp, float4(uv + float2(x, y) * _SGT_Volumetrics_ColorSize.zw * 1.5f, 0.0f, 0.0f));
+							float2 o = float2(x, y) * _SGT_Volumetrics_NewSize.zw;
+							float4 s = _SGT_Volumetrics_ColorTex_New.SampleLevel(sampler_point_clamp, uv + o, 0);
 
-							if (color.w > 0.0f)
+							//if (s.w > 0.1)
 							{
-								minColor = min(minColor, color);
-								maxColor = max(maxColor, color);
+								float4 ycocg = RGBToYCoCg(s);
+
+								minC = min(minC, ycocg);
+								maxC = max(maxC, ycocg);
 							}
 						}
 					}
-					float validityFactor = 0;
-					//return ClipCloudsToRegion(prevColor, minColor, maxColor, validityFactor);
-					return clamp(prevColor, minColor, maxColor);
+
+					float4 c = clamp(RGBToYCoCg(center), minC, maxC);
+					return YCoCgToRGB(c);
 				}
 
-				float LinearDepthToNDC(float linearDepthWS)
+				float4 ClipVarianceYCoCg(float4 historyColor, float2 uv)
 				{
-					float viewZ = -linearDepthWS; // Unity view space is RH
-					return UNITY_MATRIX_P._33 + UNITY_MATRIX_P._43 / viewZ;
+					float4 m1 = 0.0;
+					float4 m2 = 0.0;
+					float sampleCount = 0.0;
+
+					[unroll]
+					for (int y = -1; y <= 1; y++)
+					{
+						[unroll]
+						for (int x = -1; x <= 1; x++)
+						{
+							float2 o = float2(x, y) * _SGT_Volumetrics_NewSize.zw;
+							float4 s = _SGT_Volumetrics_ColorTex_New.SampleLevel(sampler_point_clamp, uv + o, 0);
+            
+							// Only include valid cloud pixels in our statistics
+							//if (s.a > 0.0) 
+							{
+								float4 ycocg = RGBToYCoCg(s);
+								m1 += ycocg;
+								m2 += ycocg * ycocg;
+								sampleCount += 1.0;
+							}
+						}
+					}
+
+					if (sampleCount < 1.0) return historyColor; // Fallback if neighborhood is entirely empty sky
+
+					float4 mu = m1 / sampleCount;
+					float4 sigma = sqrt(abs(m2 / sampleCount - mu * mu));
+    
+					// Gamma dictates the size of the clipping box. 1.0 to 1.5 is standard.
+					float gamma = 1.5; 
+					float4 minC = mu - gamma * sigma;
+					float4 maxC = mu + gamma * sigma;
+
+					float4 historyYCoCg = RGBToYCoCg(historyColor);
+					float4 clippedYCoCg = clamp(historyYCoCg, minC, maxC);
+    
+					return YCoCgToRGB(clippedYCoCg);
 				}
 
-				float4 SGT_SampleOldColor(float2 uv, float4 newColor)
+				float4 ClampNeighborhoodDepth(float center, float2 uv)
 				{
-					float depth = tex2Dlod(_SGT_Volumetrics_DepthTex_Old, float4(uv, 0.0f, 0.0f)).y;
+					float minC =  1e9;
+					float maxC = -1e9;
 
-					if (depth <= 0.0) return newColor;
+					[unroll]
+					for (int y = -1; y <= 1; y++)
+					{
+						[unroll]
+						for (int x = -1; x <= 1; x++)
+						{
+							float2 o = float2(x, y) * _SGT_Volumetrics_NewSize.zw;
+							float  d = _SGT_Volumetrics_DepthTex_New.SampleLevel(sampler_point_clamp, uv + o, 0).x;
 
-					// Reconstruct NDC and clip space
-					float4 clipPos = float4(uv * 2.0 - 1.0, depth, 1.0);
+							minC = min(minC, d);
+							maxC = max(maxC, d);
+						}
+					}
 
-					// World position
-					float4 worldPos = mul(_SGT_InvViewProj, clipPos);
-					worldPos /= worldPos.w;
-
-					// Reproject to previous frame
-					float4 prevClip = mul(_SGT_PrevViewProj, worldPos);
-					float2 uvPrev   = prevClip.xy / prevClip.w * 0.5 + 0.5;
-
-					// If out of bounds, fallback
-					if (any(uvPrev < 0.0) || any(uvPrev > 1.0)) return newColor;
-
-					float4 prevColor = tex2Dlod(_SGT_Volumetrics_ColorTex_Old, float4(uvPrev, 0.0f, 0.0f));
-					//float  prevDepth = tex2Dlod(_SGT_Volumetrics_DepthTex_Old, float4(uvPrev, 0.0f, 0.0f)).y;
-
-					//if (abs(depth - prevDepth) > 0.05) return newColor;
-
-					prevColor.rgb = SGT_ClampColorRegion(uv, prevColor);
-
-					return prevColor;
+					return clamp(center, minC, maxC);
 				}
 
-				// write whole
+				float4 ClampNeighborhoodYCoCg2(float4 centerColor, float2 uv)
+				{
+					float4 minC =  1e9;
+					float4 maxC = -1e9;
+
+					[unroll]
+					for (int y = -1; y <= 1; y++)
+					{
+						[unroll]
+						for (int x = -1; x <= 1; x++)
+						{
+							float2 o = float2(x, y) * _SGT_Volumetrics_NewSize.zw;
+							float4 s = _SGT_Volumetrics_ColorTex_New.SampleLevel(sampler_point_clamp, uv + o, 0);
+							float  d = _SGT_Volumetrics_DepthTex_New.SampleLevel(sampler_point_clamp, uv + o, 0).x;
+
+							if (s.w > 0.01)
+							{
+								float4 ycocg = RGBToYCoCg(s);
+
+								minC = min(minC, ycocg);
+								maxC = max(maxC, ycocg);
+							}
+						}
+					}
+
+					float4 c = clamp(RGBToYCoCg(centerColor), minC, maxC);
+					return YCoCgToRGB(c);
+				}
+
 				MRT2 Frag(Varyings varyings)
 				{
 					UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(varyings);
-			
 					MRT2 m;
 
-					float4 newColor = SGT_SampleCloudColor0(_SGT_Volumetrics_ColorTex_Temp, varyings.texcoord0);
-					float4 oldColor = SGT_SampleOldColor(varyings.texcoord0, newColor);
-			
-					m.color = lerp(oldColor, newColor, _SGT_TAA);
-					m.depth = SGT_SampleCloudDepth0(_SGT_Volumetrics_DepthTex_Temp, varyings.texcoord0);
-			
+					float2 pixelPos = floor(varyings.positionCS.xy);
+					float2 uvFull   = (pixelPos + 0.5) * _SGT_Volumetrics_ColorSize.zw;
+					float2 lowPixel = floor(pixelPos / _SGT_Checkerboard.z);
+					float2 lowUV    = (lowPixel + 0.5f) * _SGT_Volumetrics_NewSize.zw;
+
+					float4 newColor = _SGT_Volumetrics_ColorTex_New.SampleLevel(sampler_point_clamp, lowUV, 0);
+					float  newDepth = _SGT_Volumetrics_DepthTex_New.SampleLevel(sampler_point_clamp, lowUV, 0).x;
+
+					uint cb      = (uint)max(1.0, _SGT_Checkerboard.z);
+					bool isFresh = ((uint)pixelPos.x % cb == (uint)_SGT_Checkerboard.x) &&
+								   ((uint)pixelPos.y % cb == (uint)_SGT_Checkerboard.y);
+
+					// Reproject non-fresh sub-pixels using their own previous depth when available
+					float histDepthAtUV = _SGT_Volumetrics_DepthTex_Old.SampleLevel(sampler_point_clamp, uvFull, 0).x;
+					float reprojDepth   = (!isFresh && histDepthAtUV > 0.0) ? histDepthAtUV : newDepth;
+
+					float2 prevUV   = GetReprojectedUV(uvFull, reprojDepth);
+					bool   oldValid = IsValidHistory(prevUV);
+					bool   useTAA   = (_SGT_TAA > 0.015);
+
+					if (cb > 1)
+					{
+						float4 oldColor = useTAA
+							? _SGT_Volumetrics_ColorTex_Old.SampleLevel(sampler_linear_clamp, prevUV, 0)
+							: _SGT_Volumetrics_ColorTex_Old.SampleLevel(sampler_point_clamp, prevUV, 0);
+						float  oldDepth = useTAA
+							? _SGT_Volumetrics_DepthTex_Old.SampleLevel(sampler_linear_clamp, prevUV, 0).x
+							: _SGT_Volumetrics_DepthTex_Old.SampleLevel(sampler_point_clamp, prevUV, 0).x;
+
+						if (isFresh)
+						{
+							if (oldValid && useTAA && newColor.a > 0.0 && oldColor.a > 0.0)
+							{
+								oldColor = ClipVarianceYCoCg(oldColor, lowUV);
+								oldDepth = ClampNeighborhoodDepth(oldDepth, lowUV);
+
+								m.color = lerp(newColor, oldColor, _SGT_TAA);
+								m.depth = newDepth;
+							}
+							else
+							{
+								m.color = newColor;
+								m.depth = newDepth;
+							}
+						}
+						else
+						{
+							if (oldValid)
+							{
+								if (useTAA)
+								{
+									oldColor = ClipVarianceYCoCg(oldColor, lowUV);
+									oldDepth = ClampNeighborhoodDepth(oldDepth, lowUV);
+
+									if (oldColor.a <= 0.001)
+									{
+										oldColor = 0.0;
+									}
+								}
+
+								m.color = oldColor;
+								m.depth = oldDepth;
+							}
+							else
+							{
+								m.color = newColor;
+								m.depth = newDepth;
+							}
+						}
+					}
+					else // TAA Only
+					{
+						if (oldValid && useTAA)
+						{
+							float4 oldColor = _SGT_Volumetrics_ColorTex_Old.SampleLevel(sampler_linear_clamp, prevUV, 0);
+							float  oldDepth = _SGT_Volumetrics_DepthTex_Old.SampleLevel(sampler_linear_clamp, prevUV, 0).x;
+
+							oldColor = ClampNeighborhoodYCoCg2(oldColor, lowUV);
+
+							float blend = _SGT_TAA * (newColor.w > 0);
+
+							m.color = lerp(newColor, oldColor, blend);
+							m.depth = newDepth;
+						}
+						else
+						{
+							m.color = newColor;
+							m.depth = newDepth;
+						}
+					}
+
 					return m;
 				}
 			ENDHLSL
-		}
+		} // Pass TAA
 
 		Pass
 		{
@@ -200,103 +366,16 @@ Shader "Hidden/SgtVolumeFilter"
 				MRT2 Frag(Varyings varyings)
 				{
 					UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(varyings);
-			
+
 					MRT2 m;
-			
-					m.color = SGT_SampleCloudColor0(_SGT_Volumetrics_ColorTex     , varyings.texcoord0);
-					m.depth = SGT_SampleCloudDepth0(_SGT_Volumetrics_DepthTex_Temp, varyings.texcoord0);
-			
-					return m;
-				}
-			ENDHLSL
-		}
+					float2 uvFull = (floor(varyings.positionCS.xy) + 0.5) * _SGT_Volumetrics_ColorSize.zw;
 
-		Pass
-		{
-			Name "SunMask"
-			ZWrite Off
-			ZTest Always
-			Blend Off
-			Cull Off
-
-			HLSLPROGRAM
-				#pragma vertex   Vert
-				#pragma fragment Frag
-
-				MRT1 Frag(Varyings varyings)
-				{
-					UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(varyings);
-
-					MRT1 m;
-
-					float occlusion = 0.0f;
-
-					// Clouds
-					float clouds = SGT_SampleCloudColor0(_SGT_Volumetrics_ColorTex, varyings.texcoord0).w;
-
-					occlusion = lerp(occlusion, 1.0f, saturate(clouds));
-
-					// Geometry
-					float sceneDepth = tex2D(_SGT_SceneDepthTexture, varyings.texcoord0).x;
-					float geometry   = sceneDepth > 0.0f && sceneDepth < 1000000000.0f;
-
-					occlusion = lerp(occlusion, 1.0f, saturate(geometry));
-
-					// Output
-					m.color = float4(occlusion, 0.0f, 0.0f, 1.0f);
+					m.color = _SGT_Volumetrics_ColorTex.SampleLevel(sampler_point_clamp, uvFull, 0);
+					m.depth = _SGT_Volumetrics_DepthTex.SampleLevel(sampler_point_clamp, uvFull, 0).x;
 
 					return m;
 				}
 			ENDHLSL
-		}
-
-		Pass
-		{
-			Name "SunShafts"
-			ZWrite Off
-			ZTest Always
-			Blend Off
-			Cull Off
-
-			HLSLPROGRAM
-				#pragma vertex   Vert
-				#pragma fragment Frag
-
-				float3 _SGT_SunUV;
-
-				MRT1 Frag(Varyings varyings)
-				{
-					UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(varyings);
-			
-					MRT1 m;
-
-					float shafts = 1.0f;
-
-					if (_SGT_SunUV.z > 0.0f)
-					{
-						int    stepCount = 32;
-						float2 delta     = (_SGT_SunUV - varyings.texcoord0) / stepCount;
-						float  total     = 0.0f;
-						float  dither    = SGT_DitherBlue(varyings.texcoord0);
-						float2 uv        = varyings.texcoord0 + delta * dither;
-
-						for (int i = 0; i < stepCount; i++)
-						{
-							total += tex2D(_SGT_Volumetrics_ShaftMask, uv).x;
-
-							uv += delta;
-						}
-
-						shafts = 1.0f - total / stepCount;
-
-						shafts = lerp(1.0f, shafts, _SGT_SunUV.z);
-					}
-			
-					m.color = float4(shafts, 0.0f, 0.0f, 1.0f);
-			
-					return m;
-				}
-			ENDHLSL
-		}
+		} // Pass TAA2
 	}
 }

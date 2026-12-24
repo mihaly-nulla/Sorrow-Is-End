@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 1ce3e1e39a2aa354a9cac4e8c835eca4
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 323821
+  packageName: Gas Giant Forge
+  packageVersion: 1.5.4
+  assetPath: Assets/Plugins/CW/Gas Giant Forge/Materials/Aurora Lumex.mat
+  uploadId: 1091728

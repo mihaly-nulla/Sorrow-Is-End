@@ -38,9 +38,6 @@ namespace SpaceGraphicsToolkit.Landscape
 		public float Strata { set { strata = value; } get { return strata; } } [SerializeField] protected float strata = 1.0f;
 
 		[System.NonSerialized]
-		private Material blitMaterial;
-
-		[System.NonSerialized]
 		private HeightData heightData;
 
 		[System.NonSerialized]
@@ -131,14 +128,14 @@ namespace SpaceGraphicsToolkit.Landscape
 				{
 					for (var i = 0; i < Heights.Length; i++)
 					{
-						Heights[i] = HeightRange.x + HeightRange.y * Sample_Cubic(HeightData16, HeightSize, HeightSize * DataA[i].xy);
+						Heights[i] = HeightRange.x + HeightRange.y * Sample_Cubic(HeightData16, HeightSize, DataA[i].xy);
 					}
 				}
 				else if (HeightData08.Length > 0)
 				{
 					for (var i = 0; i < Heights.Length; i++)
 					{
-						Heights[i] = HeightRange.x + HeightRange.y * Sample_Cubic(HeightData08, HeightSize, HeightSize * DataA[i].xy);
+						Heights[i] = HeightRange.x + HeightRange.y * Sample_Cubic(HeightData08, HeightSize, DataA[i].xy);
 					}
 				}
 				else
@@ -194,7 +191,7 @@ namespace SpaceGraphicsToolkit.Landscape
 
 		private double2 CalculateCoord(double3 position, float size)
 		{
-			return position.xz / size;
+			return position.xz / size + 0.5;
 		}
 
 		protected override Material GetVisualBlitMaterial(PendingTriangle pending)
@@ -203,31 +200,32 @@ namespace SpaceGraphicsToolkit.Landscape
 			blitMaterial.SetVector(_CwPositionB, (Vector3)(float3)pending.Triangle.PositionB);
 			blitMaterial.SetVector(_CwPositionC, (Vector3)(float3)pending.Triangle.PositionC);
 
-			var coordX = math.floor(CalculateCoord(pending.Triangle.PositionA, globalSizes.x));
-			var coordY = math.floor(CalculateCoord(pending.Triangle.PositionA, globalSizes.y));
-			var coordZ = math.floor(CalculateCoord(pending.Triangle.PositionA, globalSizes.z));
-			var coordW = math.floor(CalculateCoord(pending.Triangle.PositionA, globalSizes.w));
+			var coordX = math.floor(CalculateCoord(pending.Triangle.PositionA, globalSizesNormalized.x));
+			var coordY = math.floor(CalculateCoord(pending.Triangle.PositionA, globalSizesNormalized.y));
+			var coordZ = math.floor(CalculateCoord(pending.Triangle.PositionA, globalSizesNormalized.z));
+			var coordW = math.floor(CalculateCoord(pending.Triangle.PositionA, globalSizesNormalized.w));
 
-			var coordXA = CalculateCoord(pending.Triangle.PositionA, globalSizes.x) - coordX;
-			var coordXB = CalculateCoord(pending.Triangle.PositionB, globalSizes.x) - coordX;
-			var coordXC = CalculateCoord(pending.Triangle.PositionC, globalSizes.x) - coordX;
+			var coordXA = CalculateCoord(pending.Triangle.PositionA, globalSizesNormalized.x) - coordX;
+			var coordXB = CalculateCoord(pending.Triangle.PositionB, globalSizesNormalized.x) - coordX;
+			var coordXC = CalculateCoord(pending.Triangle.PositionC, globalSizesNormalized.x) - coordX;
 
-			var coordYA = CalculateCoord(pending.Triangle.PositionA, globalSizes.y) - coordY;
-			var coordYB = CalculateCoord(pending.Triangle.PositionB, globalSizes.y) - coordY;
-			var coordYC = CalculateCoord(pending.Triangle.PositionC, globalSizes.y) - coordY;
+			var coordYA = CalculateCoord(pending.Triangle.PositionA, globalSizesNormalized.y) - coordY;
+			var coordYB = CalculateCoord(pending.Triangle.PositionB, globalSizesNormalized.y) - coordY;
+			var coordYC = CalculateCoord(pending.Triangle.PositionC, globalSizesNormalized.y) - coordY;
 
-			var coordZA = CalculateCoord(pending.Triangle.PositionA, globalSizes.z) - coordZ;
-			var coordZB = CalculateCoord(pending.Triangle.PositionB, globalSizes.z) - coordZ;
-			var coordZC = CalculateCoord(pending.Triangle.PositionC, globalSizes.z) - coordZ;
+			var coordZA = CalculateCoord(pending.Triangle.PositionA, globalSizesNormalized.z) - coordZ;
+			var coordZB = CalculateCoord(pending.Triangle.PositionB, globalSizesNormalized.z) - coordZ;
+			var coordZC = CalculateCoord(pending.Triangle.PositionC, globalSizesNormalized.z) - coordZ;
 
-			var coordWA = CalculateCoord(pending.Triangle.PositionA, globalSizes.w) - coordW;
-			var coordWB = CalculateCoord(pending.Triangle.PositionB, globalSizes.w) - coordW;
-			var coordWC = CalculateCoord(pending.Triangle.PositionC, globalSizes.w) - coordW;
+			var coordWA = CalculateCoord(pending.Triangle.PositionA, globalSizesNormalized.w) - coordW;
+			var coordWB = CalculateCoord(pending.Triangle.PositionB, globalSizesNormalized.w) - coordW;
+			var coordWC = CalculateCoord(pending.Triangle.PositionC, globalSizesNormalized.w) - coordW;
 
 			blitMaterial.SetMatrix(_CwCoordX, new Matrix4x4((Vector2)(float2)coordXA, (Vector2)(float2)coordXB, (Vector2)(float2)coordXC, default(Vector4)));
 			blitMaterial.SetMatrix(_CwCoordY, new Matrix4x4((Vector2)(float2)coordYA, (Vector2)(float2)coordYB, (Vector2)(float2)coordYC, default(Vector4)));
 			blitMaterial.SetMatrix(_CwCoordZ, new Matrix4x4((Vector2)(float2)coordZA, (Vector2)(float2)coordZB, (Vector2)(float2)coordZC, default(Vector4)));
 			blitMaterial.SetMatrix(_CwCoordW, new Matrix4x4((Vector2)(float2)coordWA, (Vector2)(float2)coordWB, (Vector2)(float2)coordWC, default(Vector4)));
+			blitMaterial.SetInt(_CwDepth, pending.Triangle.Depth);
 
 			return blitMaterial;
 		}
@@ -296,11 +294,6 @@ namespace SpaceGraphicsToolkit.Landscape
 			ScheduleBase(pending);
 			ScheduleFeatures(pending);
 
-			foreach (var feature in features)
-			{
-				feature.ScheduleCpu(pending);
-			}
-
 			pending.Handle.Complete();
 
 			localPosition = pending.GetPosition(0);
@@ -308,6 +301,29 @@ namespace SpaceGraphicsToolkit.Landscape
 			pending.Dispose();
 
 			return localPosition;
+		}
+
+		public override PendingPoints SchedulePoints(NativeList<double3> localPoints)
+		{
+			var pending = new PendingPoints(localPoints.Length);
+
+			pending.Points.CopyFrom(localPoints.AsArray());
+
+			SchedulePoints(pending);
+			ScheduleBase(pending);
+			ScheduleFeatures(pending);
+
+			return pending;
+		}
+
+		public override double3 GetLocalDirection(double3 localPoint)
+		{
+			return new double3(0.0, 1.0, 0.0);
+		}
+
+		public override double3 GetWorldDirection(double3 worldPoint)
+		{
+			return (float3)transform.up;
 		}
 
 		public override double3 GetWorldPivot(double3 worldPoint)
@@ -319,26 +335,35 @@ namespace SpaceGraphicsToolkit.Landscape
 			return (float3)transform.TransformPoint(localPoint);
 		}
 
+		protected override Bounds GetWorldBounds()
+		{
+			var m = transform.localToWorldMatrix;
+			var h = new Vector3(size, heightRange * 2 + size * 0.1f, size) * 0.5f;
+    
+			Vector3 worldHalfExtents = new Vector3(
+				Mathf.Abs(m.m00 * h.x) + Mathf.Abs(m.m01 * h.y) + Mathf.Abs(m.m02 * h.z),
+				Mathf.Abs(m.m10 * h.x) + Mathf.Abs(m.m11 * h.y) + Mathf.Abs(m.m12 * h.z),
+				Mathf.Abs(m.m20 * h.x) + Mathf.Abs(m.m21 * h.y) + Mathf.Abs(m.m22 * h.z)
+			);
+    
+			return new Bounds(transform.position, worldHalfExtents * 2.0f);
+		}
+
 		protected override void Prepare()
 		{
 			var tile = math.max(math.round(size / (double4)(float4)globalSizes), 1);
 
-			globalSizesNormalized = (float4)(size / tile);
+			globalTiling           = (float4)tile;
+			globalTilingNormalized = (float4)(tile / size);
+			globalSizesNormalized  = (float4)(size / tile);
 
-			globalTiling = (float4)tile;
-
-			globalTilingNormalized = (float4)(tile / size) * 1000.0f;
-			//globalTiling = size / (float4)globalSizes;
-
-			//globalTilingNormalized = globalSizes * 1000.0f;
+			PrepareBlitMaterial("SgtSquareLandscape");
 
 			base.Prepare();
 
 			heightData.Create(heightTex, heightMidpoint, heightRange);
 
 			topologyData.Create(heightTex, heightMidpoint, heightRange, size, strata);
-
-			blitMaterial = CW.Common.CwHelper.CreateTempMaterial("SgtSquareLandscape", "Hidden/SgtSquareLandscape");
 
 			blitMaterial.SetTexture(_CwAlbedo, albedoTex);
 			blitMaterial.SetVector(_CwAlbedoSize, albedoTex != null ? new Vector2(albedoTex.width, albedoTex.height) : Vector2.one);
@@ -349,18 +374,6 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			blitMaterial.SetFloat(_CwSquareSize, size);
 
-			if (registeredBundle != null)
-			{
-				blitMaterial.SetTexture(_CwHeightTopologyAtlas, registeredBundle.HeightTopologyAtlas);
-				blitMaterial.SetVector(_CwHeightTopologyAtlasSize, new Vector4(registeredBundle.HeightTopologyAtlas.width, registeredBundle.HeightTopologyAtlas.height, 1.0f / registeredBundle.HeightTopologyAtlas.width, 1.0f / registeredBundle.HeightTopologyAtlas.height));
-				blitMaterial.SetTexture(_CwMaskTopologyAtlas, registeredBundle.MaskTopologyAtlas);
-				blitMaterial.SetVector(_CwMaskTopologyAtlasSize, new Vector4(registeredBundle.MaskTopologyAtlas.width, registeredBundle.MaskTopologyAtlas.height, 1.0f / registeredBundle.MaskTopologyAtlas.width, 1.0f / registeredBundle.MaskTopologyAtlas.height));
-				blitMaterial.SetTexture(_CwGradientAtlas, registeredBundle.GradientAtlas);
-				blitMaterial.SetVector(_CwGradientAtlasSize, new Vector4(registeredBundle.GradientAtlas.width, registeredBundle.GradientAtlas.height, 1.0f / registeredBundle.GradientAtlas.width, 1.0f / registeredBundle.GradientAtlas.height));
-				blitMaterial.SetTexture(_CwDetailAtlas, registeredBundle.DetailAtlas);
-				blitMaterial.SetVector(_CwDetailAtlasSize, new Vector4(registeredBundle.DetailAtlas.width, registeredBundle.DetailAtlas.height, 1.0f / registeredBundle.DetailAtlas.width, 1.0f / registeredBundle.DetailAtlas.height));
-			}
-
 			var siz = size * 0.5;
 
 			var coordBL = new double3(-siz, 0.0, -siz);
@@ -370,8 +383,6 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			topology.Add(new Triangle(coordBL, coordBR, coordTL, 0, false, false));
 			topology.Add(new Triangle(coordTR, coordTL, coordBR, 0, false, false));
-
-			ApplyBlitVariables(blitMaterial);
 		}
 
 		protected override void Dispose()
@@ -384,7 +395,7 @@ namespace SpaceGraphicsToolkit.Landscape
 			DestroyImmediate(blitMaterial);
 		}
 
-		protected override JobHandle ScheduleUpdateTriangles(float detail, int maxSteps)
+		protected override JobHandle ScheduleUpdateTriangles(float detail, float boostMultiplier, int maxSteps)
 		{
 			SchedulePoints(cameraPoints);
 			ScheduleBase(cameraPoints);
@@ -396,6 +407,7 @@ namespace SpaceGraphicsToolkit.Landscape
 			job.Topology        = topology;
 			job.CameraPositions = cameraPositions;
 			job.CameraDetailSq  = 1.0f / (detail * detail);
+			job.BoostMultiplier = boostMultiplier;
 			job.CreateDiffs     = createDiffs;
 			job.DeleteDiffs     = deleteDiffs;
 			job.StatusDiffs     = statusDiffs;

@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: ef68eb93e3675db45b47896cd0b0fa3b
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _SGT_OffsetTex: {instanceID: 0}
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 127671
+  packageName: Planet Forge
+  packageVersion: 1.8.5
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Ocean/Required/Shaders/Resources/SgtOceanCavity.shader
+  uploadId: 1091526

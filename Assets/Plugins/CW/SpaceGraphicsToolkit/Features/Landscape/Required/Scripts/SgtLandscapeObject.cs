@@ -140,6 +140,8 @@ namespace SpaceGraphicsToolkit.Landscape
 				var surfacePoint  = finalLandscape.GetWorldPoint((float3)worldPoint);
 				var surfaceNormal = finalLandscape.GetWorldNormal((float3)worldPoint, (float3)worldRight, (float3)worldForward);
 
+				if (math.any(math.isnan((float3)surfacePoint)) || math.any(math.isnan((float3)surfaceNormal))) return;
+
 				delta    = (float3)surfaceNormal * offset;
 				deltaSet = true;
 

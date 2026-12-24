@@ -22,6 +22,7 @@ Shader "Hidden/SgtSquareLandscape"
 			float _SGT_OceanHeight;
 			float _SGT_OceanDensity;
 
+			int   _CwDepth;
 			float _CwSquareSize;
 
 			float3 _CwPositionA;
@@ -45,14 +46,18 @@ Shader "Hidden/SgtSquareLandscape"
 			void CW_Frag(v2f i, out f2g o)
 			{
 				float3 weights    = tex2Dlod(_SGT_WeightTex, float4(i.coord, 0.0f, 0.0f)).xyz;
-				float3 position   = _CwPositionA * weights.x + _CwPositionB * weights.y + _CwPositionC * weights.z;
-				float2 coord      = position.xz / _CwSquareSize + 0.5f;
+				float3 positionH  = i.localPos.xyz + _CwOffset;
+				float3 positionL  = _CwPositionA * weights.x + _CwPositionB * weights.y + _CwPositionC * weights.z;
+				float2 coord      = positionL.xz / _CwSquareSize + 0.5f;
 				float4 albedo     = CW_SampleCubic(_CwAlbedo, coord, _CwAlbedoSize);
-				float  occlusion  = 0.0f;
+				float  occlusion  = 1.0f;
 				float  emission   = 0.0f;
 				float  smoothness = 0.0f;
 				float4 topology   = CW_SampleCubic(_CwTopology, coord, _CwTopologySize);
 				float  strata     = _CwTopologyData.z * topology.w;
+
+				topology.xy -= 0.5;
+				topology.xy /= _CwTopologyData.xy;
 
 				float2 coordX = mul(_CwCoordX, float4(weights, 0)).xy;
 				float2 coordY = mul(_CwCoordY, float4(weights, 0)).xy;
@@ -65,22 +70,26 @@ Shader "Hidden/SgtSquareLandscape"
 					0,0,0,0,
 					0,0,0,0);
 
-				topology.xyz = normalize(float3(topology.xy / _CwTopologyData.xy, 1.0f));
-
-				float4 localPos = float4(position, 1.0f);
-
 				float4 globalCoord = float4(coord, coord);
 
 				float2 globalOffset = float2(0.0f, 0.0f);
 
-				CW_ContributeFeatures(albedo, occlusion, emission, smoothness, topology, strata, coordM, localPos, globalCoord, globalOffset, float2(1.0f, 1.0f), 0.0f);
+				CW_ContributeTopologyFeatures(albedo, occlusion, emission, smoothness, topology, strata, coordM, positionL, globalCoord, globalOffset, float2(1.0f, 1.0f), 0.0f);
+
+				topology.xyz = normalize(float3(topology.xy, 1.0));
+
+				float height = lerp(topology.w, i.localPos.w, _CwDepth > 25);
+
+				CW_ContributeColorFeatures(albedo, occlusion, emission, smoothness, topology, strata, coordM, positionL, globalCoord, globalOffset, float2(1.0f, 1.0f), 0.0f, height);
 
 				albedo *= occlusion;
 
-				float ocean = 1-exp(min(0.0f, (topology.w - _SGT_OceanHeight) * _SGT_OceanDensity));
+				float ocean = CW_EncodeWaterAndSnow(_SGT_OceanHeight - topology.w, topology.w, coord, globalOffset);
 
 				o.rgbo = float4(albedo.xyz, ocean);
 				o.nnes = float4(topology.xy * 0.5f + 0.5f, emission, smoothness);
+
+				CW_ContributeHoles(o.rgbo, o.nnes, positionH);
 			}
 			ENDCG
 		}

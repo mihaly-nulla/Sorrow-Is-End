@@ -51,19 +51,7 @@ namespace SpaceGraphicsToolkit
 			GetInstance().CreateGasGiant_FullFluidSim(5000.0f);
 		}
 
-		[UnityEditor.MenuItem("GameObject/CW/Gas Giant Forge/Gas Giant (Full Fluid Sim) (radius = 8,000)", false, 10)]
-		public static void CreateFullFluidSim8000()
-		{
-			GetInstance().CreateGasGiant_FullFluidSim(8000.0f);
-		}
-
-            [UnityEditor.MenuItem("GameObject/CW/Gas Giant Forge/Gas Giant (Full Fluid Sim) (radius = 15,000)", false, 10)]
-        public static void CreateFullFluidSim15000()
-        {
-            GetInstance().CreateGasGiant_FullFluidSim(15000.0f);
-        }
-
-        [UnityEditor.MenuItem("GameObject/CW/Gas Giant Forge/Gas Giant (Full Fluid Sim) (radius = 5,000,000)", false, 10)]
+		[UnityEditor.MenuItem("GameObject/CW/Gas Giant Forge/Gas Giant (Full Fluid Sim) (radius = 5,000,000)", false, 10)]
 		public static void CreateFullFluidSim5000000()
 		{
 			GetInstance().CreateGasGiant_FullFluidSim(5000000.0f);
@@ -217,7 +205,7 @@ namespace SpaceGraphicsToolkit
 					return;
 				}
 
-				var lights        = FindObjectsByType<Light>();
+				var lights        = CwHelper.FindObjectsByType<Light>();
 				var bestLight     = default(Light);
 				var bestIntensity = default(float);
 
@@ -249,16 +237,6 @@ namespace SpaceGraphicsToolkit
 			}
 
 			return false;
-		}
-
-		public static T[] FindObjectsByType<T>()
-			where T : Object
-		{
-#if CW_HAS_NEW_FIND
-			return Object.FindObjectsByType<T>(FindObjectsSortMode.None);
-#else
-			return Object.FindObjectsOfType<T>();
-#endif
 		}
     }
 }

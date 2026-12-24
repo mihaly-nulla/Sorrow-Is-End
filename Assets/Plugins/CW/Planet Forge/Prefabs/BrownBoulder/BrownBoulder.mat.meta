@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: b2324d82353deee489d76b9bc8d2eb6b
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 127671
+  packageName: Planet Forge
+  packageVersion: 1.8.5
+  assetPath: Assets/Plugins/CW/Planet Forge/Prefabs/BrownBoulder/BrownBoulder.mat
+  uploadId: 1091526

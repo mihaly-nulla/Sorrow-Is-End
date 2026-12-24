@@ -1,4 +1,4 @@
-//<HASH>-1019141095</HASH>
+//<HASH>2111471653</HASH>
 ////////////////////////////////////////
 // Generated with Better Shaders
 //
@@ -590,6 +590,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -2112,6 +2144,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -3480,6 +3544,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)
@@ -4869,6 +4965,38 @@ ZWrite Off
                float3 wpos = (eye * div) + GetCameraWorldPosition();
                return wpos;
             }
+			
+			float3 GetSceneWorldPosition(float2 screenUV, float sceneDepth)
+			{
+				#if _STANDARD
+					float4 clipPos  = float4(screenUV * 2.0f - 1.0f, 0.0f, 1.0f);
+					float4 viewPos  = mul(unity_CameraInvProjection, clipPos);
+					float3 worldDir = mul((float3x3)UNITY_MATRIX_I_V, viewPos);
+					
+					return _WorldSpaceCameraPos + worldDir * LinearEyeDepth(sceneDepth);
+				#else
+					float4 clipPos = float4(screenUV * 2.0 - 1.0, sceneDepth, 1.0);
+					
+					#if UNITY_UV_STARTS_AT_TOP
+						clipPos.y = -clipPos.y;
+					#endif
+					
+					float4 worldPos = mul(UNITY_MATRIX_I_VP, clipPos);
+					
+					worldPos.xyz /= worldPos.w;
+					
+					#if _HDRP
+						worldPos.xyz = GetAbsolutePositionWS(worldPos.xyz);
+					#endif
+					
+					return worldPos.xyz;
+				#endif
+			}
+			
+			float GetSceneWorldDistance(float2 screenUV, float sceneDepth)
+			{
+				return distance(_WorldSpaceCameraPos, GetSceneWorldPosition(screenUV, sceneDepth));
+			}
 
             #if _HDRP
             float3 ObjectToWorldSpacePosition(float3 pos)

@@ -242,7 +242,7 @@ namespace SpaceGraphicsToolkit.LightAndShadow
 						}
 						else
 						{
-							position = center + direction * 10000000.0f;
+							position = center + direction * 1000000000.0f;
 						}
 					}
 					break;

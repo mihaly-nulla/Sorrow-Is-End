@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: e448e5428ef65b640b7333c5fd95ef3c
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _SGT_ColorTex: {instanceID: 0}
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 323821
+  packageName: Gas Giant Forge
+  packageVersion: 1.5.4
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Auroras/Required/Shaders/SgtAuroraVolume.shader
+  uploadId: 1091728

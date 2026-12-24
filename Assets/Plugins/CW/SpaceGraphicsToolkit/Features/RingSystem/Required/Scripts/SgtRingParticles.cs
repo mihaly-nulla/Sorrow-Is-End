@@ -234,7 +234,7 @@ namespace SpaceGraphicsToolkit.RingSystem
 		private static LinkedList<SgtRingParticles> instances = new LinkedList<SgtRingParticles>();
 
 		[System.NonSerialized]
-		private static LinkedListNode<SgtRingParticles> node;
+		private LinkedListNode<SgtRingParticles> node;
 
 		[System.NonSerialized]
 		private NativeParallelHashMap<ChunkCoord, Chunk> curChunks;
@@ -462,6 +462,12 @@ namespace SpaceGraphicsToolkit.RingSystem
 			var tempCameraCount = Camera.GetAllCameras(tempCameras);
 			var layerMask       = 1 << gameObject.layer;
 			var handle          = default(JobHandle);
+			var localToWorld    = (double4x4)(float4x4)cachedRingSystem.transform.localToWorldMatrix;
+			var worldToLocal    = math.inverse(localToWorld);
+			var scale           = math.max(0.000001f, math.cmax(math.abs((float3)cachedRingSystem.transform.lossyScale)));
+			var scaledRange     = range * scale;
+			var scaledRadius    = radius * scale;
+			var scaledDrift     = driftDistance * scale;
 
 			for (var i = 0; i < tempCameraCount; i++)
 			{
@@ -475,21 +481,21 @@ namespace SpaceGraphicsToolkit.RingSystem
 
 						var chunkJob = new ChunkJob();
 
-						chunkJob.Data              = jobData;
-						chunkJob.Seed              = seed;
-						chunkJob.WorldPlane0       = new float4(tempPlanes[0].normal, tempPlanes[0].distance);
-						chunkJob.WorldPlane1       = new float4(tempPlanes[1].normal, tempPlanes[1].distance);
-						chunkJob.WorldPlane2       = new float4(tempPlanes[2].normal, tempPlanes[2].distance);
-						chunkJob.WorldPlane3       = new float4(tempPlanes[3].normal, tempPlanes[3].distance);
-						chunkJob.WorldPlane4       = new float4(tempPlanes[4].normal, tempPlanes[4].distance);
-						chunkJob.WorldPlane5       = new float4(tempPlanes[5].normal, tempPlanes[5].distance);
-						chunkJob.LocalToWorld      = (float4x4)cachedRingSystem.transform.localToWorldMatrix;
-						chunkJob.CellSize          = range * 0.5f;
-						chunkJob.LocalCamera       = (float3)cachedRingSystem.transform.InverseTransformPoint(tempCamera.transform.position);
-						chunkJob.Octaves           = octaves;
-						chunkJob.OldChunks         = oldChunks;
-						chunkJob.CurChunks         = curChunks;
-						chunkJob.ChunkPool         = chunkPool;
+						chunkJob.Data         = jobData;
+						chunkJob.Seed         = seed;
+						chunkJob.WorldPlane0  = new float4(tempPlanes[0].normal, tempPlanes[0].distance);
+						chunkJob.WorldPlane1  = new float4(tempPlanes[1].normal, tempPlanes[1].distance);
+						chunkJob.WorldPlane2  = new float4(tempPlanes[2].normal, tempPlanes[2].distance);
+						chunkJob.WorldPlane3  = new float4(tempPlanes[3].normal, tempPlanes[3].distance);
+						chunkJob.WorldPlane4  = new float4(tempPlanes[4].normal, tempPlanes[4].distance);
+						chunkJob.WorldPlane5  = new float4(tempPlanes[5].normal, tempPlanes[5].distance);
+						chunkJob.LocalToWorld = localToWorld;
+						chunkJob.CellSize     = range * 0.5f;
+						chunkJob.LocalCamera  = math.transform(worldToLocal, (double3)(float3)tempCamera.transform.position);
+						chunkJob.Octaves      = octaves;
+						chunkJob.OldChunks    = oldChunks;
+						chunkJob.CurChunks    = curChunks;
+						chunkJob.ChunkPool    = chunkPool;
 
 						handle = chunkJob.Schedule(handle);
 					}
@@ -501,6 +507,7 @@ namespace SpaceGraphicsToolkit.RingSystem
 			spawnJob.Data              = jobData;
 			spawnJob.SpawnRate         = spawnRate;
 			spawnJob.MaxSamples        = density;
+			spawnJob.Octaves           = octaves;
 			spawnJob.CurChunks         = curChunks;
 			spawnJob.RingAlphaData     = cachedRingSystem.AlphaData;
 			spawnJob.RingThicknessData = cachedRingSystem.ThicknessData;
@@ -517,14 +524,14 @@ namespace SpaceGraphicsToolkit.RingSystem
 			spinOffset  +=  spinSpeed * Time.deltaTime;
 
 			properties.SetTexture(_SGT_MainTex, mainTex != null ? mainTex : Texture2D.whiteTexture);
-			properties.SetVector(_SGT_WrapSize, new Vector4(range * 2.0f, CwHelper.Reciprocal(range * 2.0f), 0.0f, 0.0f));
+			properties.SetVector(_SGT_WrapSize, new Vector4(scaledRange * 2.0f, CwHelper.Reciprocal(scaledRange * 2.0f), 0.0f, 0.0f));
 			properties.SetMatrix(_SGT_WorldToLocal, cachedRingSystem.transform.worldToLocalMatrix);
-			properties.SetVector(_SGT_Data, new Vector4(brightness, radius, 0.0f, 1.0f / range));
+			properties.SetVector(_SGT_Data, new Vector4(brightness, scaledRadius, 0.0f, 1.0f / scaledRange));
 			properties.SetVector(_SGT_Cells, new Vector4(cells.x, cells.y, 0.0f, 0.0f));
 			properties.SetVector(_SGT_AxisX, cachedRingSystem.transform.right  );
 			properties.SetVector(_SGT_AxisY, cachedRingSystem.transform.up     );
 			properties.SetVector(_SGT_AxisZ, cachedRingSystem.transform.forward);
-			properties.SetVector(_SGT_AnimationData, new Vector4(driftOffset, driftDistance, spinOffset, 0.0f));
+			properties.SetVector(_SGT_AnimationData, new Vector4(driftOffset, scaledDrift, spinOffset, 0.0f));
 
 			cachedRingSystem.ApplyRingSettings(properties, false, true);
 		}
@@ -689,7 +696,7 @@ namespace SpaceGraphicsToolkit.RingSystem
 			[ReadOnly] public float4                  WorldPlane3;
 			[ReadOnly] public float4                  WorldPlane4;
 			[ReadOnly] public float4                  WorldPlane5;
-			[ReadOnly] public double3      LocalCamera;
+			[ReadOnly] public double3                 LocalCamera;
 
 			private bool TestPlanesAABB(NativeArray<double4> localPlanes, double3 aabbMin, double3 aabbMax)
 			{
@@ -728,7 +735,7 @@ namespace SpaceGraphicsToolkit.RingSystem
 				localPlanes[2] = ConvertPlane(inverseTranspose, WorldPlane2);
 				localPlanes[3] = ConvertPlane(inverseTranspose, WorldPlane3);
 				localPlanes[4] = ConvertPlane(inverseTranspose, WorldPlane4);
-				localPlanes[5] = ConvertPlane(inverseTranspose, WorldPlane5);
+				localPlanes[5] = ConvertPlane(inverseTranspose, new float4(WorldPlane5.xyz, 1e27f));
 
 				for (var o = 0; o < Octaves; o++)
 				{
@@ -803,6 +810,7 @@ namespace SpaceGraphicsToolkit.RingSystem
 
 			[ReadOnly] public int                     MaxSamples;
 			[ReadOnly] public int                     SpawnRate;
+			[ReadOnly] public int                     Octaves;
 			[ReadOnly] public float4                  RingSize;
 			[ReadOnly] public float4                  RingData;
 			[ReadOnly] public NativeArray<float>      RingAlphaData;
@@ -837,57 +845,68 @@ namespace SpaceGraphicsToolkit.RingSystem
 
 			public void Execute()
 			{
-				var jobData          = Data[0]; jobData.ParticleCount = 0;
-				var remainingSamples = 0;
-				var samplesPerCell   = math.max(1, MaxSamples / 64);
-				var tempChunks       = new NativeList<Chunk>(CurChunks.Count(), Allocator.Temp);
+				var jobData        = Data[0]; jobData.ParticleCount = 0;
+				var samplesPerCell = math.max(1, MaxSamples / 64);
+				var tempChunks     = new NativeList<Chunk>(CurChunks.Count(), Allocator.Temp);
 
 				foreach (var pair in CurChunks)
 				{
-					var chunk = pair.Value;
-
-					remainingSamples += math.max(0, samplesPerCell - chunk.Samples);
-
-					tempChunks.Add(chunk);
+					tempChunks.Add(pair.Value);
 				}
 
 				CurChunks.Clear();
 
-				// Write chunks
-				var spawnScale = remainingSamples > 0 ? SpawnRate / (float)remainingSamples : 0.0f; // Prevent spawning too many particles
+				var spawnBudget = SpawnRate;
 
-				for (var c = 0; c < tempChunks.Length; c++)
+				for (var o = 0; o < Octaves; o++)
 				{
-					var chunk    = tempChunks[c];
-					var localMin = chunk.LocalMin;
-					var localMax = chunk.LocalMax;
+					var octaveRemaining = 0;
 
-					// Spawn new particles?
-					var remaining = math.max(0, samplesPerCell - chunk.Samples);
-
-					if (remaining > 0)
+					for (var c = 0; c < tempChunks.Length; c++)
 					{
-						var scaledRemaining = (int)math.ceil(remaining * spawnScale);
-
-						remaining = math.clamp(scaledRemaining, 1, remaining);
-
-						for (var i = 0; i < remaining; i++)
+						if (tempChunks[c].Coord.o == o)
 						{
-							var rand     = chunk.Rng.NextFloat4();
-							var localPos = (float3)math.lerp(localMin, localMax, rand.xyz);
-
-							if (rand.w < GetDensity(localPos))
-							{
-								chunk.Billboards.Add(new float4(rand.xyz, chunk.Index));
-							}
-
-							chunk.Samples += 1;
+							octaveRemaining += math.max(0, samplesPerCell - tempChunks[c].Samples);
 						}
 					}
 
-					jobData.ParticleCount += chunk.Billboards.Length;
+					var spawnScale = octaveRemaining > 0 && spawnBudget > 0 ? math.min(1.0f, spawnBudget / (float)octaveRemaining) : 0.0f;
 
-					CurChunks.Add(chunk.Coord, chunk);
+					for (var c = 0; c < tempChunks.Length; c++)
+					{
+						var chunk = tempChunks[c];
+
+						if (chunk.Coord.o == o)
+						{
+							var remaining = math.max(0, samplesPerCell - chunk.Samples);
+
+							if (remaining > 0 && spawnBudget > 0)
+							{
+								var scaledRemaining = (int)math.ceil(remaining * spawnScale);
+								remaining   = math.clamp(scaledRemaining, 1, math.min(remaining, spawnBudget));
+								spawnBudget -= remaining;
+
+								var localMin = chunk.LocalMin;
+								var localMax = chunk.LocalMax;
+
+								for (var i = 0; i < remaining; i++)
+								{
+									var rand     = chunk.Rng.NextFloat4();
+									var localPos = (float3)math.lerp(localMin, localMax, rand.xyz);
+
+									if (rand.w < GetDensity(localPos))
+									{
+										chunk.Billboards.Add(new float4(rand.xyz, chunk.Index));
+									}
+
+									chunk.Samples += 1;
+								}
+							}
+
+							jobData.ParticleCount += chunk.Billboards.Length;
+							CurChunks.Add(chunk.Coord, chunk);
+						}
+					}
 				}
 
 				Data[0] = jobData;
@@ -900,30 +919,33 @@ namespace SpaceGraphicsToolkit.RingSystem
 			{
 				TryCompleteChunkJob();
 
-				var localPos     = cachedRingSystem.transform.InverseTransformPoint(camera.transform.position);
 				var localToWorld = (double4x4)(float4x4)cachedRingSystem.transform.localToWorldMatrix;
-				var octaveSize   = range * 0.5f;
-				var octaveRadius = radius;
+				var worldToLocal = math.inverse(localToWorld);
+				var localPos     = math.transform(worldToLocal, (double3)(float3)camera.transform.position);
+				var scale        = math.max(0.000001f, math.cmax(math.abs((float3)cachedRingSystem.transform.lossyScale)));
+				var localSize    = (double)range * 0.5;
+				var worldSize    = localSize * scale;
+				var octaveRadius = radius * scale;
 
 				for (var i = 0; i < 8; i++)
 				{
-					var cameraX  = (long)math.floor(localPos.x / (double)octaveSize);
-					var cameraY  = (long)math.floor(localPos.y / (double)octaveSize);
-					var cameraZ  = (long)math.floor(localPos.z / (double)octaveSize);
+					var cameraX  = (long)math.floor(localPos.x / localSize);
+					var cameraY  = (long)math.floor(localPos.y / localSize);
+					var cameraZ  = (long)math.floor(localPos.z / localSize);
 					var cameraC  = new ChunkCoord(cameraX, cameraY, cameraZ, (byte)i);
-					var worldPos = (float3)math.transform(localToWorld, new double3(cameraX, cameraY, cameraZ) * octaveSize);
+					var worldPos = (float3)math.transform(localToWorld, new double3(cameraX, cameraY, cameraZ) * localSize);
 
-					octavePivots[i] = new Vector4(worldPos.x, worldPos.y, worldPos.z, octaveSize);
-					octaveRanges[i] = new Vector4(octaveRadius, 1.0f / (octaveSize * 2.0f), 0.0f, 0.0f);
+					octavePivots[i] = new Vector4(worldPos.x, worldPos.y, worldPos.z, (float)worldSize);
+					octaveRanges[i] = new Vector4(octaveRadius, 1.0f / ((float)worldSize * 2.0f), 0.0f, 0.0f);
 					octaveCoords[i] = cameraC;
 
-					octaveSize   *= 2;
-					octaveRadius *= 2;
+					localSize    *= 2.0;
+					worldSize    *= 2.0;
+					octaveRadius *= 2.0f;
 				}
 
 				var particleCount = jobData[0].ParticleCount;
 
-				// Expand texture?
 				if (particleCount > instanceData.width * instanceData.height)
 				{
 					var missingPixels  = particleCount - instanceData.width * instanceData.height;
@@ -1018,8 +1040,7 @@ namespace SpaceGraphicsToolkit.RingSystem
 					rparams.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.BlendProbes;
 					rparams.receiveShadows       = true;
 					rparams.shadowCastingMode    = UnityEngine.Rendering.ShadowCastingMode.On;
-					rparams.worldBounds          = new Bounds(Vector3.zero, Vector3.one * 10000000);
-					rparams.matProps             = properties;
+					rparams.worldBounds          = new Bounds(camera.transform.position + camera.transform.forward * (camera.farClipPlane * 0.25f), Vector3.one * (camera.farClipPlane * 0.5f));
 
 					Graphics.RenderMeshPrimitives(rparams, generatedMesh, 0, (particleCount + 23) / 24);
 				}

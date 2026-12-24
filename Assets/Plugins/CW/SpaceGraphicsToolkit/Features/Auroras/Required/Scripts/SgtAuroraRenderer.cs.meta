@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: cee94fdf82a3c5a42a68ced5edfdc72a
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 323821
+  packageName: Gas Giant Forge
+  packageVersion: 1.5.4
+  assetPath: Assets/Plugins/CW/SpaceGraphicsToolkit/Features/Auroras/Required/Scripts/SgtAuroraRenderer.cs
+  uploadId: 1091728

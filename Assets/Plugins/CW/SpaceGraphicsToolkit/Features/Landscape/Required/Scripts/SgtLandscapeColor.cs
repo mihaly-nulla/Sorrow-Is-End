@@ -18,11 +18,8 @@ namespace SpaceGraphicsToolkit.Landscape
 		/// Local = A small section of the landscape defined by the <b>Transform</b> component's position, rotation, and scale.</summary>
 		public SpaceType Space { set { space = value; } get { return space; } } [SerializeField] private SpaceType space;
 
-		/// <summary>Should this layer of detail be masked?</summary>
-		public bool Mask { set { mask = value; } get { return mask; } } [SerializeField] protected bool mask;
-
 		/// <summary>The mask texture used by this component.</summary>
-		public int MaskIndex { set { maskIndex = value; } get { return maskIndex; } } [SerializeField] protected int maskIndex;
+		public Texture2D Mask { set { mask = value; } get { return mask; } } [SerializeField] protected Texture2D mask;
 
 		/// <summary>This allows you to invert the mask.</summary>
 		public bool MaskInvert { set { maskInvert = value; } get { return maskInvert; } } [SerializeField] private bool maskInvert;
@@ -34,10 +31,7 @@ namespace SpaceGraphicsToolkit.Landscape
 		public float MaskGlobalShift { set { maskGlobalShift = value; } get { return maskGlobalShift; } } [SerializeField] [Range(-1.0f, 1.0f)] private float maskGlobalShift;
 
 		/// <summary>This allows you to enhance the detail around the edges of the mask.</summary>
-		public bool MaskDetail { set { maskDetail = value; } get { return maskDetail; } } [SerializeField] private bool maskDetail;
-
-		/// <summary>This allows you to enhance the detail around the edges of the mask.</summary>
-		public int MaskDetailIndex { set { maskDetailIndex = value; } get { return maskDetailIndex; } } [SerializeField] private int maskDetailIndex;
+		public Texture2D MaskDetail { set { maskDetail = value; } get { return maskDetail; } } [SerializeField] private Texture2D maskDetail;
 
 		/// <summary>This allows you to adjust the mask detail texture tiling.</summary>
 		public Vector2 MaskDetailTiling { set { maskDetailTiling = value; } get { return maskDetailTiling; } } [SerializeField] private Vector2 maskDetailTiling = new Vector2(10.0f, 10.0f);
@@ -46,7 +40,7 @@ namespace SpaceGraphicsToolkit.Landscape
 		public float MaskDetailOffset { set { maskDetailOffset = value; } get { return maskDetailOffset; } } [SerializeField] [Range(0.0001f, 0.1f)] private float maskDetailOffset = 0.1f;
 
 		/// <summary>This allows you to specify which gradient texture is used.</summary>
-		public int GradientIndex { set { gradientIndex = value; } get { return gradientIndex; } } [SerializeField] private int gradientIndex;
+		public Texture2D GradientTexture { set { gradientTexture = value; } get { return gradientTexture; } } [SerializeField] private Texture2D gradientTexture;
 
 		/// <summary>This allows you to adjust which part of the <b>GradientTex</b> is used.</summary>
 		public float Variation { set { variation = value; } get { return variation; } } [SerializeField] [Range(0.0f, 1.0f)] private float variation = 0.0f;
@@ -81,6 +75,11 @@ namespace SpaceGraphicsToolkit.Landscape
 		/// <summary>This allows you to set the sharpness of the emission relative to how close the gradient color is to the <b>EmissionMidpoint</b>.</summary>
 		public float EmissionPower { set { emissionPower = value; } get { return emissionPower; } } [SerializeField] [Range(0.01f, 100.0f)] private float emissionPower = 2.0f;
 
+		// OLD
+		[SerializeField] private int maskIndex; public int MaskIndex { get { return maskIndex; } }
+		[SerializeField] private int maskDetailIndex; public int MaskDetailIndex { get { return maskDetailIndex; } }
+		[SerializeField] private int gradientIndex; public int GradientIndex { get { return gradientIndex; } }
+
 		public static SgtLandscapeColor Create(int layer = 0, Transform parent = null)
 		{
 			return Create(layer, parent, Vector3.zero, Quaternion.identity, Vector3.one);
@@ -89,6 +88,13 @@ namespace SpaceGraphicsToolkit.Landscape
 		public static SgtLandscapeColor Create(int layer, Transform parent, Vector3 localPosition, Quaternion localRotation, Vector3 localScale)
 		{
 			return CW.Common.CwHelper.CreateGameObject("SgtLandscapeColor", layer, parent, localPosition, localRotation, localScale).AddComponent<SgtLandscapeColor>();
+		}
+
+		public override void RegisterTextures()
+		{
+			SgtLandscapeTextures.RegisterMask(mask);
+			SgtLandscapeTextures.RegisterDetail(maskDetail);
+			SgtLandscapeTextures.RegisterGradient(gradientTexture);
 		}
 
 		public override void Prepare()
@@ -115,18 +121,12 @@ namespace SpaceGraphicsToolkit.Landscape
 				Gizmos.DrawWireCube(Vector3.zero, new Vector3(1.0f, 1.0f, 0.0f));
 				Gizmos.DrawWireCube(Vector3.zero, new Vector3(1.0f, 1.0f, 1.0f));
 
-				if (mask == true)
+				if (mask != null)
 				{
-					var maskTex = cachedLandscape.GetMaskTexture(maskIndex);
-
-					if (maskTex != null)
+					for (var i = 0; i < 16; i++)
 					{
-						for (var i = 0; i < 16; i++)
-						{
-							var subMatrix = m * Matrix4x4.Translate(new Vector3(0.0f, 0.0f, Mathf.Lerp(-0.5f, 0.5f, i / 15.0f)));
-
-							CW.Common.CwHelper.DrawShapeOutline(maskTex, 0, subMatrix);
-						}
+						var subMatrix = m * Matrix4x4.Translate(new Vector3(0.0f, 0.0f, Mathf.Lerp(-0.5f, 0.5f, i / 15.0f)));
+						CW.Common.CwHelper.DrawShapeOutline(mask, 0, subMatrix);
 					}
 				}
 			}
@@ -149,12 +149,11 @@ namespace SpaceGraphicsToolkit.Landscape
 			var markForRebuild = false;
 
 			Draw("space", ref markForRebuild, "Where should the color be applied?\n\nGlobal = The whole landscape.\n\nLocal = A small section of the landscape defined by the <b>Transform</b> component's position, rotation, and scale.");
-			Draw("mask", ref markForRebuild, "Should this layer of detail be masked?");
+			Draw("mask", ref markForRebuild, "The mask texture used by this component.");
 
-			if (Any(tgts, t => t.Mask == true))
+			if (Any(tgts, t => t.Mask != null))
 			{
 				BeginIndent();
-					Draw("maskIndex", ref markForRebuild, "The mask texture used by this component.");
 					Draw("maskInvert", ref markForRebuild, "This allows you to invert the mask.");
 					Draw("maskSharpness", ref markForRebuild, "This allows you to set how sharp or smooth the mask transition is.");
 					if (Any(tgts, t => t.Space == SgtLandscapeColor.SpaceType.Global))
@@ -163,10 +162,9 @@ namespace SpaceGraphicsToolkit.Landscape
 					}
 					Draw("maskDetail", ref markForRebuild, "This allows you to enhance the detail around the edges of the mask.");
 
-					if (Any(tgts, t => t.MaskDetail == true))
+					if (Any(tgts, t => t.MaskDetail != null))
 					{
 						BeginIndent();
-							Draw("maskDetailIndex", ref markForRebuild, "This allows you to enhance the detail around the edges of the mask.");
 							Draw("maskDetailTiling", ref markForRebuild, "This allows you to adjust the mask detail texture tiling.");
 							Draw("maskDetailOffset", ref markForRebuild, "This allows you to maximum amount the mask can be shifted based on the <b>MaskDetail</b> texture in UV space.");
 						EndIndent();
@@ -176,7 +174,7 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			Separator();
 
-			Draw("gradientIndex", ref markForRebuild, "This allows you to specify which gradient texture is used.\n\nNOTE: The actual texture is in the <b>SgtLandscapeBundle</b> component set in the parent landscape component's <b>Bundle</b> setting.");
+			Draw("gradientTexture", ref markForRebuild, "This allows you to specify which gradient texture is used.");
 			Draw("variation", ref markForRebuild, "This allows you to adjust which part of the <b>GradientTex</b> is used.");
 			Draw("offset", ref markForRebuild, "This allows you to adjust which part of the <b>GradientTex</b> is used.");
 			Draw("occlusion", ref markForRebuild, "This allows you to adjust the amount of ambient occlusion darkening applied to the slopes of terrain features.");
@@ -191,14 +189,14 @@ namespace SpaceGraphicsToolkit.Landscape
 
 			Separator();
 
-			if (Any(tgts, t => t.Mask == true) && Button("Randomize MaskIndex") == true)
+			if (Any(tgts, t => t.Mask == true) && Button("Randomize MaskTexture") == true)
 			{
-				Each(tgts, t => t.MaskIndex = UnityEngine.Random.Range(0, int.MaxValue), true); markForRebuild = true;
+				Each(tgts, t => t.Mask = SgtLandscape_Editor.Randomize(t.Mask, ref markForRebuild), true);
 			}
 
-			if (Button("Randomize GradientIndex") == true)
+			if (Button("Randomize GradientTexture") == true)
 			{
-				Each(tgts, t => t.GradientIndex = UnityEngine.Random.Range(0, int.MaxValue), true); markForRebuild = true;
+				Each(tgts, t => t.GradientTexture = SgtLandscape_Editor.Randomize(t.GradientTexture, ref markForRebuild), true);
 			}
 
 			if (Button("Randomize Variation") == true)

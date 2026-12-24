@@ -16,17 +16,38 @@ namespace SpaceGraphicsToolkit.Volumetrics
 			}
 		}
 
+		public virtual bool IsCavity
+		{
+			get
+			{
+				return false;
+			}
+		}
+
 		[System.NonSerialized]
 		protected float sortDistance;
 
-		[System.NonSerialized]
-		private LinkedListNode<SgtVolumeEffect> node;
+		[System.NonSerialized] private LinkedListNode<SgtVolumeEffect> node;
 
 		public abstract void CalculateSortDistance(Vector3 worldPoint);
 
-		public abstract void RenderWaterBuffers(SgtVolumeManager manager, Camera finalCamera, int frame, Vector2Int renderSize);
+		/// <summary>Returns true if the volumetric effect is currently within active rendering range.</summary>
+		public virtual bool IsVolumetricActive(Camera camera)
+		{
+			return true;
+		}
 
-		public abstract void RenderBuffers(SgtVolumeManager manager, Camera finalCamera, int frame, Vector2Int renderSize);
+		public virtual void RenderBuffers(SgtVolumeManager manager, Camera finalCamera, int frame, Vector2Int renderSize, Vector2Int fullSize)
+		{
+		}
+
+		public virtual void RenderOceanBuffer(SgtVolumeManager manager, Camera finalCamera, int frame, Vector2Int renderSize)
+		{
+		}
+
+		public virtual void RenderCavityBuffer(SgtVolumeManager manager, Camera finalCamera, int pass)
+		{
+		}
 
 		protected virtual void OnEnable()
 		{

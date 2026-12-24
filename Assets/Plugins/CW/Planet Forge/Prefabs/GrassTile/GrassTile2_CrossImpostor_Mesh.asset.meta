@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 4994d2c48c123ee489755671ef1f3f86
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 127671
+  packageName: Planet Forge
+  packageVersion: 1.8.5
+  assetPath: Assets/Plugins/CW/Planet Forge/Prefabs/GrassTile/GrassTile2_CrossImpostor_Mesh.asset
+  uploadId: 1091526

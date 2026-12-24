@@ -20,8 +20,8 @@ Shader "Hidden/SgtSphereLandscape"
 			#define CW_TWO_COORDS
 			#include "SgtFeature.cginc"
 
-			float _SGT_OceanHeight;
-			float _SGT_OceanDensity;
+			float  _SGT_OceanHeight;
+			float4 _SGT_OceanDensity;
 
 			float  _CwRadius;
 			int    _CwDepth;
@@ -44,6 +44,7 @@ Shader "Hidden/SgtSphereLandscape"
 			sampler2D_float _CwTopology;
 			float2          _CwTopologySize;
 			float3          _CwTopologyData;
+			float2          _CwTopologyRange;
 
 			float3 CW_FixDirection(float3 direction)
 			{
@@ -79,8 +80,9 @@ Shader "Hidden/SgtSphereLandscape"
 			void CW_Frag(v2f i, out f2g o)
 			{
 				float3 weights    = tex2Dlod(_SGT_WeightTex, float4(i.coord, 0.0f, 0.0f)).xyz;
-				float3 position   = normalize(_CwPositionA * weights.x + _CwPositionB * weights.y + _CwPositionC * weights.z) * _CwRadius;
-				float3 direction  = CW_FixDirection(_CwPositionA * weights.x + _CwPositionB * weights.y + _CwPositionC * weights.z); 
+				float3 positionH  = i.localPos.xyz + _CwOffset;
+				float3 positionL  = _CwPositionA * weights.x + _CwPositionB * weights.y + _CwPositionC * weights.z;
+				float3 direction  = CW_FixDirection(positionL); 
 				float2 coord      = CW_CalculateDetailCoords1(direction).xy; coord.y *= 2.0f;
 				float4 albedo     = CW_SampleCubic(_CwAlbedo, coord.xy, _CwAlbedoSize);
 				float  occlusion  = 1.0f;
@@ -90,14 +92,17 @@ Shader "Hidden/SgtSphereLandscape"
 				float  pole       = smoothstep(0.0f, 1.0f, saturate((abs(direction.y) - 0.7f) * 30.0f));
 				float  strata     = _CwTopologyData.z * topology.w;
 
+				topology.xy -= 0.5;
+				topology.x  /= length(direction.xz);
+				topology.xy /= _CwTopologyData.xy;
+				topology.w = _CwTopologyRange.x + _CwTopologyRange.y * topology.w;
+				//topology.w = topology.w - 0.5f;
+
 				float4 coordX = mul(_CwCoordX, float4(weights, 0));
 				float4 coordY = mul(_CwCoordY, float4(weights, 0));
 				float4 coordZ = mul(_CwCoordZ, float4(weights, 0));
 				float4 coordW = mul(_CwCoordW, float4(weights, 0));
 
-				//float3 directionM = max(max(direction0, direction1), direction2) - min(min(direction0, direction1), direction2);
-
-				//if (_CwDepth < 15)
 				float3 direction0 = normalize(_CwPositionA);
 				float3 direction1 = normalize(_CwPositionB);
 				float3 direction2 = normalize(_CwPositionC);
@@ -120,10 +125,7 @@ Shader "Hidden/SgtSphereLandscape"
 					coordX.z, coordY.z, coordZ.z, coordW.z,
 					coordX.w, coordY.w, coordZ.w, coordW.w);
 
-				topology.x  /= length(direction.xz);
-				topology.xyz = normalize(float3(topology.xy / _CwTopologyData.xy, 1.0f));
-
-				float4 localPos = float4(direction * _CwRadius, 1.0f);
+				float3 localPos = float3(direction * _CwRadius);
 
 				float4 globalCoord = float4(coord.xy, coord.x, coord.y * 0.5f);
 
@@ -133,14 +135,29 @@ Shader "Hidden/SgtSphereLandscape"
 
 				float ang1 = atan2(-direction.x, -direction.z);
 
-				CW_ContributeFeatures(albedo, occlusion, emission, smoothness, topology, strata, coordM, localPos, globalCoord, globalOffset, pole2, ang1);
+				CW_ContributeTopologyFeatures(albedo, occlusion, emission, smoothness, topology, strata, coordM, localPos, globalCoord, globalOffset, pole2, ang1);
+
+				float4 distortion = 1.0;
+
+				distortion.x /= length(direction.xz);
+				distortion.zw = float2(length(direction.yz * 1.6), length(direction.xy * 1.6));
+				distortion.w *= direction.y > 0.0 ? 1.0 : -1.0;
+
+				topology.xy *= distortion.xy * pole2.x + distortion.zw * pole2.y;
+				topology.xyz = normalize(float3(topology.xy, 1.0));
+
+				float height = lerp(topology.w, i.localPos.w, _CwDepth > 25);
+
+				CW_ContributeColorFeatures(albedo, occlusion, emission, smoothness, topology, strata, coordM, localPos, globalCoord, globalOffset, pole2, ang1, height);
 
 				albedo *= occlusion;
 
-				float ocean = 1-exp(min(0.0f, (topology.w - _SGT_OceanHeight) * _SGT_OceanDensity));
+				float ocean = CW_EncodeWaterAndSnow(_SGT_OceanHeight - topology.w, topology.w, coord, globalOffset);
 
 				o.rgbo = float4(albedo.xyz, ocean);
 				o.nnes = float4(topology.xy * 0.5f + 0.5f, emission, smoothness);
+
+				CW_ContributeHoles(o.rgbo, o.nnes, positionH);
 			}
 			ENDCG
 		}

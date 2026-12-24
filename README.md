@@ -46,16 +46,3 @@ unity command console status --project-path "."
 # Run EditMode tests
 unity command test run --mode editor --project-path "."
 ```
-
----
-
-## CI/CD (GitHub Actions)
-
-`.github/workflows/unity-check.yml` runs compilation checks and EditMode tests on pushes and pull requests to `develop` and `main` using `game-ci/unity-test-runner@v4` (`unityVersion: auto` from `ProjectSettings/ProjectVersion.txt`).
-
-### Required Repository Secrets
-- **Unity Personal**: `UNITY_LICENSE` (contents of your `.ulf` license file)
-- **Unity Pro / Enterprise**: `UNITY_EMAIL`, `UNITY_PASSWORD`, and `UNITY_SERIAL`
-
-> [!NOTE]
-> When migrating `ProjectSettings/ProjectVersion.txt` to a new Unity 6 LTS patch, verify that the corresponding `unityci/editor` Docker image tag exists on Docker Hub.

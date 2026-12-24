@@ -16,7 +16,6 @@ Material:
   - _SGT_SHAPE_SPHERE
   - _SGT_WEATHER_OFF
   m_InvalidKeywords:
-  - _ALPHATEST_ON
   - _CW_SHAPE_SPHERE
   - _DISABLE_SSR
   - _DISABLE_SSR_TRANSPARENT
@@ -26,13 +25,11 @@ Material:
   m_CustomRenderQueue: 2450
   stringTagMap:
     MotionVector: User
-    RenderType: TransparentCutout
   disabledShaderPasses:
   - TransparentDepthPrepass
   - TransparentDepthPostpass
   - TransparentBackface
   - RayTracingPrepass
-  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -96,6 +93,8 @@ Material:
     - _MaterialTypeMask: 2
     - _OpaqueCullMode: 2
     - _PerPixelSorting: 0
+    - _QueueControl: 1
+    - _QueueOffset: 0
     - _RayTracing: 0
     - _ReceivesSSR: 0
     - _ReceivesSSRTransparent: 0
@@ -103,6 +102,7 @@ Material:
     - _RenderQueueType: 1
     - _RequireSplitLighting: 0
     - _SGT_Clouds: 1
+    - _SGT_Contrast: 1
     - _SGT_FadeDensity: 0
     - _SGT_FadeDistance: 0
     - _SGT_Occlusion: 0
@@ -113,6 +113,7 @@ Material:
     - _SGT_OceanSmoothness: 0
     - _SGT_OceanSmoothness2: 0
     - _SGT_OceanTiling: 0
+    - _SGT_Saturation: 1
     - _SGT_Shape: 1
     - _SGT_Sky: 0
     - _SGT_Weather: 0
@@ -154,3 +155,4 @@ Material:
     - _SGT_Off: {r: 0.5, g: 0.5, b: -3, a: -1}
     - _Shift: {r: 0, g: 0, b: 1, a: 1}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

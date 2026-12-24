@@ -20,12 +20,10 @@ Material:
   m_CustomRenderQueue: 3000
   stringTagMap:
     MotionVector: User
-    RenderType: Transparent
   disabledShaderPasses:
   - TransparentDepthPrepass
   - TransparentDepthPostpass
   - TransparentBackface
-  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -135,7 +133,11 @@ Material:
     - _OpaqueCullMode: 2
     - _Parallax: 0.02
     - _PerPixelSorting: 0
+    - _QueueControl: 1
+    - _QueueOffset: 0
     - _RenderQueueType: 4
+    - _SGT_AnimationBrightness: 10
+    - _SGT_AnimationMidpoint: 0.1
     - _SGT_AtlasCols: 2
     - _SGT_AtlasRows: 2
     - _SGT_Brightness: 0
@@ -188,3 +190,4 @@ Material:
     - _SGT_StretchDirection: {r: 0, g: 0, b: 0, a: 0}
     - _SGT_WrapSize: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

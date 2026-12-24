@@ -1,0 +1,24 @@
+{
+    "name": "SorrowIsEnd.UI",
+    "rootNamespace": "",
+    "references": [
+        "SorrowIsEnd.Core",
+        "SorrowIsEnd.Physics",
+        "SorrowIsEnd.Exploration",
+        "SorrowIsEnd.Input",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,12 +1,19 @@
 ﻿<Solution>
-  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="SorrowIsEnd.Exploration.csproj" />
   <Project Path="SpaceGraphicsToolkit.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Assembly-CSharp-firstpass.csproj" />
   <Project Path="CW.SimpleOriginSystem.csproj" />
+  <Project Path="SorrowIsEnd.Atlas.csproj" />
   <Project Path="CW.Common.csproj" />
-  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="SorrowIsEnd.Core.csproj" />
+  <Project Path="SorrowIsEnd.Physics.csproj" />
   <Project Path="CW.SimpleShaderSystem.csproj" />
+  <Project Path="SorrowIsEnd.Input.csproj" />
   <Project Path="GasGiantForge.csproj" />
+  <Project Path="SorrowIsEnd.UI.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="CW.ShaderBundle.csproj" />
+  <Project Path="SorrowIsEnd.Tests.EditMode.csproj" />
   <Project Path="PlanetForge.csproj" />
 </Solution>
